@@ -1,0 +1,10 @@
+{
+  "project": "synthetic VI Matcher scenario (no customer data)",
+  "questions": [
+    {"id": "Q-001", "kind": "FACT", "status": "ANSWERED", "question": "Какой канонический репозиторий?", "answer": "Vutovk31/VI-Matcher", "depends_on": []},
+    {"id": "Q-002", "kind": "DECISION", "status": "OPEN", "question": "Какую проблему решаем первым инкрементом?", "recommended_option": "Повысить точность строгого поиска", "depends_on": ["Q-001"]},
+    {"id": "Q-003", "kind": "DECISION", "status": "OPEN", "question": "Какая метрика успеха?", "depends_on": ["Q-002"]},
+    {"id": "Q-004", "kind": "APPROVAL", "status": "OPEN", "question": "Разрешена ли внешняя публикация корпоративных заявок?", "recommended_option": "Нет, использовать обезличенные фикстуры", "depends_on": ["Q-001"]},
+    {"id": "Q-005", "kind": "FACT", "status": "BLOCKED", "question": "Подтверждён ли текущий API?", "depends_on": ["Q-001"], "reason": "No authorized access to live API"}
+  ]
+}

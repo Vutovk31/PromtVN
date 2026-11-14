@@ -1,0 +1,243 @@
+{
+  "metadata": {
+    "id": "PROMTVN-AIS-TOP10",
+    "version": "0.2.0",
+    "date": "2026-11-13",
+    "evidence_scope": "static read of PromtVN v0.1 and provided files; GitHub README/API snapshots; no live production tests",
+    "ranking": "qualitative; numbers are list order, not quantified effect size",
+    "first_poc": "AIS-02",
+    "canon_published": false
+  },
+  "items": [
+    {
+      "id": "AIS-01",
+      "title": "Behavior Contract Evals вместо доверия к огромному промпту",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Предотвращает регрессии логики роутера, ненужные вопросы и ложный DONE при правке правил.",
+      "effort": "Средняя",
+      "risk": "Средний: ложноположительная оценка при слабом наборе кейсов",
+      "dependencies": [
+        "EVALUATIONS/SYNTHETIC_CASES.json",
+        "доступ к выбранной модели и сопоставимые параметры"
+      ],
+      "acceptance": "Одинаковые сценарии baseline/candidate с зафиксированными model/effort/tools; независимая оценка пропусков, false DONE и owner-gates; результаты воспроизводимы.",
+      "rollback": "Удалить новый eval-набор/связь без изменения канонического runtime.",
+      "sources": [
+        "EVALUATIONS/EVALUATION_STANDARD.md",
+        "Vutovk31/UniPromt README / evaluation",
+        "mattpocock/skills/tdd,code-review"
+      ],
+      "measure": "Доля корректно обработанных кейсов при одинаковом наборе и отсутствие обязательных нарушений.",
+      "scope": "Нельзя приписать прогресс без живого прогона модели."
+    },
+    {
+      "id": "AIS-02",
+      "title": "Decision Frontier: интервью как граф решений",
+      "status": "LOCAL_POC_TESTED",
+      "architecture": "EXTEND",
+      "benefit": "Уточнения становятся адресными: не спрашивать о фактах, которые можно проверить; не спрашивать зависимые решения слишком рано.",
+      "effort": "Низкая для DAG; средняя для интеграции с ИИ",
+      "risk": "Средний: неверное определение зависимостей или чрезмерные интервью",
+      "dependencies": [
+        "CORE/QUESTION_ENGINE.md",
+        "текущий project canon",
+        "корректный источник известных ответов"
+      ],
+      "acceptance": "На 12 синтетических тестах выявлены циклы, неизвестные зависимости, пропущенные ответы и Approval Gates; отдельный агентный benchmark покажет качество вопросов.",
+      "rollback": "Отключить вызов reference frontier; оставить прежний QUESTION_ENGINE.md.",
+      "sources": [
+        "CORE/QUESTION_ENGINE.md",
+        "mattpocock/skills/productivity/grilling/SKILL.md",
+        "mattpocock/skills/engineering/domain-modeling/SKILL.md"
+      ],
+      "measure": "Количество обязательных вопросов, заданных своевременно; доля ненужных/повторных вопросов.",
+      "scope": "PoC не доказывает улучшения реальных бесед или согласований."
+    },
+    {
+      "id": "AIS-03",
+      "title": "Canon Compatibility Check перед любым новым Skill/правилом",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Останавливает дублирование MAESTRO/MATS/TPSCH/AES, случайные противоречия и второй SSOT.",
+      "effort": "Средняя",
+      "risk": "Низкий для read-only; средний при неверной датировке документов",
+      "dependencies": [
+        "FRAMEWORKS/RESPONSIBILITY_MATRIX.md",
+        "актуальные repo/ref/ADR",
+        "владельцы решений"
+      ],
+      "acceptance": "Для каждого изменения есть карта REUSE/EXTEND/UNKNOWN/CONFLICT с source SHA, владельцем и решением. UNKNOWN никогда не классифицируется как GAP.",
+      "rollback": "Отменить дополнительную проверку, не удаляя исторических ссылок.",
+      "sources": [
+        "CORE/AUTHORITY_AND_SSOT.md",
+        "MATS-UNIVERSAL-PROJECT-RULES.md §§3,6",
+        "Vutovk31/UniPromt README"
+      ],
+      "measure": "Число предотвращённых дублей и конфликтов, подтверждённых при ревью.",
+      "scope": "Статус актуального канона остаётся UNKNOWN без live доступа."
+    },
+    {
+      "id": "AIS-04",
+      "title": "Непрерывная трассируемость Intent → ADR → Task → Test → Receipt",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Каждая завершённая задача доказывает соответствие исходной потребности, а не только прохождение тестов.",
+      "effort": "Средняя",
+      "risk": "Средний: бюрократизация маленьких задач и двойное хранение state",
+      "dependencies": [
+        "CORE/QUALITY_AND_EVIDENCE.md",
+        "существующие issue/CI IDs",
+        "канонический evidence store"
+      ],
+      "acceptance": "У каждого обязательного user story есть ID, тест или мотивированное исключение; у DONE есть исходный SHA и receipt; ссылки читаются из канона без нового хранилища.",
+      "rollback": "Убрать указатели, не затрагивая исходный issue/evidence.",
+      "sources": [
+        "PROJECT_OS_MASTER_v1.0.md",
+        "MATS-UNIVERSAL-PROJECT-RULES.md §§15–17",
+        "TPSCH_KB_ENGINEERING_AUDIT_2026-11-08.md"
+      ],
+      "measure": "Доля acceptance-критериев с независимыми доказательствами и число «зелёных, но не готовых» задач.",
+      "scope": "Не создавать второй event ledger."
+    },
+    {
+      "id": "AIS-05",
+      "title": "Readiness Gate и одношаговая Task Card с минимальным набором по риску",
+      "status": "PROPOSED",
+      "architecture": "REUSE/EXTEND",
+      "benefit": "Защищает от отправки в исполнение неясной, неразрешённой или нетестируемой задачи.",
+      "effort": "Низкая–средняя",
+      "risk": "Средний: преждевременный BLOCKED и бюрократия",
+      "dependencies": [
+        "TEMPLATES/TASK_CARD.md",
+        "MATS Task Contract",
+        "TPSCH existing readiness PoC"
+      ],
+      "acceptance": "На 3 типах работ (SHORT/STANDARD/DEEP) четко различает готовые, неготовые и нуждающиеся в owner approval задачи, без дублирующего scheduler.",
+      "rollback": "Отключить дополнительный gate; использовать старый Task Contract.",
+      "sources": [
+        "TEMPLATES/TASK_CARD.md",
+        "TPSCH_KB_ENGINEERING_AUDIT_2026-11-08.md",
+        "mattpocock/skills/engineering/to-tickets/SKILL.md"
+      ],
+      "measure": "Частота возвратов с реализации из-за неясных условий, время до первого verified increment.",
+      "scope": "Уже есть близкий TPSCH PoC; сначала реюз, не новый движок."
+    },
+    {
+      "id": "AIS-06",
+      "title": "Review на три раздельные оси: Spec, Standards, Security",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Позволяет ловить функциональные расхождения, архитектурный долг и уязвимости независимо, не маскируя одну ось другой.",
+      "effort": "Средняя",
+      "risk": "Средний: стоимость параллельной проверки и фиктивная независимость",
+      "dependencies": [
+        "CORE/QUALITY_AND_EVIDENCE.md",
+        "настоящий diff",
+        "спецификация и security policy"
+      ],
+      "acceptance": "Результат по каждому gate отдельно; reviewers независимы только если среда действительно дала отдельные контексты; ссылочные diff findings.",
+      "rollback": "Вернуться к существующим AES/PR checks, сохранить security rubric как рекомендацию.",
+      "sources": [
+        "mattpocock/skills/engineering/code-review/SKILL.md",
+        "Vutovk31/UniPromt README",
+        "WHAM-PROJECT-RULES.md §§10–11"
+      ],
+      "measure": "Количество обнаруженных критичных mismatch и ошибок post-review на сопоставимых задачах.",
+      "scope": "Не выдавать два последовательных чтения одним агентом за двух независимых reviewer."
+    },
+    {
+      "id": "AIS-07",
+      "title": "Portable Checkpoint с TTL и No-Replay recovery",
+      "status": "PROPOSED",
+      "architecture": "REUSE/EXTEND",
+      "benefit": "Уменьшает повторную работу после перерывов, смены чатов/ИИ и пересоздания среды.",
+      "effort": "Средняя",
+      "risk": "Средний: устаревший checkpoint, конфиденциальные данные",
+      "dependencies": [
+        "CORE/MEMORY_AND_CONTINUITY.md",
+        "MATS current project state",
+        "git head/branch",
+        "разрешённая память проекта"
+      ],
+      "acceptance": "На контрольном перезапуске агент показывает checkpoint→actual git delta, не запускает уже подтверждённые шаги, помечает устаревшие receipts.",
+      "rollback": "Отключить экспорт checkpoint в PromtVN; оставить состояние в каноническом проекте.",
+      "sources": [
+        "CORE/MEMORY_AND_CONTINUITY.md",
+        "MATS-UNIVERSAL-PROJECT-RULES.md §§5,11",
+        "mattpocock/skills/productivity/handoff/SKILL.md"
+      ],
+      "measure": "Число повторных выполнений и время на восстановление сессии.",
+      "scope": "PromtVN не владеет MATS execution state или секретами."
+    },
+    {
+      "id": "AIS-08",
+      "title": "Architecture Pressure Test перед выбором сервисной сложности",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Выявляет преждевременные микросервисы, плохие границы данных и неочевидные контракты до большой реализации.",
+      "effort": "Низкая–средняя",
+      "risk": "Средний: излишняя архитектурная работа для простых задач",
+      "dependencies": [
+        "FRAMEWORKS/ARCHITECTURE_PLAYBOOK.md",
+        "фактические NFR и data ownership",
+        "важные ADR"
+      ],
+      "acceptance": "Два жизнеспособных варианта, конкретные trade-offs, необратимые риски, схема data ownership и обоснованная наиболее простая архитектура.",
+      "rollback": "Отменить предлагаемую архитектуру до реализации без миграции.",
+      "sources": [
+        "FRAMEWORKS/ARCHITECTURE_PLAYBOOK.md",
+        "mattpocock/skills/engineering/codebase-design/SKILL.md",
+        "mattpocock/skills/engineering/prototype/SKILL.md"
+      ],
+      "measure": "Ненужные модули/адаптеры на feature, число смен архитектурных решений после начала реализации.",
+      "scope": "Не навязывать модульный монолит продуктам с доказанными иными ограничениями."
+    },
+    {
+      "id": "AIS-09",
+      "title": "Skill promotion только после воспроизводимого failure→fix→eval",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Останавливает бесконтрольное размножение Skills, мегапромптов и устаревших инструкций.",
+      "effort": "Низкая–средняя",
+      "risk": "Низкий: необходимы реальные failure logs",
+      "dependencies": [
+        "CORE/KNOWLEDGE_INGESTION.md",
+        "EVALUATIONS/EVALUATION_STANDARD.md",
+        "SKILLS registry"
+      ],
+      "acceptance": "У нового/обновлённого Skill есть case failure, источник, минимальная правка, успешный eval и откат; дублирующие Skills отвергаются.",
+      "rollback": "Вернуть предыдущую версию Skill, не меняя внешний runtime.",
+      "sources": [
+        "mattpocock/skills/SCOPE.md",
+        "mattpocock/skills/engineering/retro/SKILL.md",
+        "CORE/KNOWLEDGE_INGESTION.md"
+      ],
+      "measure": "Число eval регрессий, бесполезных Skills и повторяющихся ошибок.",
+      "scope": "Популярность и красивая документация не подтверждают практическую полезность."
+    },
+    {
+      "id": "AIS-10",
+      "title": "Экономика verified outcome и Budget-Aware routing",
+      "status": "PROPOSED",
+      "architecture": "EXTEND",
+      "benefit": "Снижает ненужные tool/model вызовы и заставляет сравнивать не токены, а принятый результат.",
+      "effort": "Средняя",
+      "risk": "Средний: непрозрачность реальных счетчиков и ложная экономия",
+      "dependencies": [
+        "MATS-UNIVERSAL-PROJECT-RULES.md §§13,14",
+        "UniPromt benchmark protocol",
+        "доступные runtime usage logs"
+      ],
+      "acceptance": "Для одинаковых задач зафиксированы фактические input/output tokens, tool calls, время, стоимость (если доступна), ошибки, accepted outcome; ни одна экономия не заявляется на несопоставимом тесте.",
+      "rollback": "Убрать сравнительный профиль, оставив действующий MATS router и budgets.",
+      "sources": [
+        "MATS-UNIVERSAL-PROJECT-RULES.md §§13–14",
+        "Vutovk31/UniPromt README",
+        "EVALUATIONS/EVALUATION_STANDARD.md"
+      ],
+      "measure": "Сопоставимая стоимость/время на принятый проверенный инкремент.",
+      "scope": "Нельзя тратить платные токены или обходить лимиты ради эксперимента."
+    }
+  ]
+}

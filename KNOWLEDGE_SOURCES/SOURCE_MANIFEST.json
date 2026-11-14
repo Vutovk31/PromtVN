@@ -1,0 +1,473 @@
+{
+  "name": "PromtVN engineering sources",
+  "status": "local reference only",
+  "generated_at": "2026-11-13",
+  "source_copies": [
+    {
+      "source": "TPSCH-Codespaces-Starter(1).zip",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "36113d566d1126946cd739f5b68d89cfa5018ed1bb67647dca6d7925b179d2b8",
+      "size": 4499,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/TPSCH-Codespaces-Starter(1).zip"
+    },
+    {
+      "source": "VHM_SEARCH_RULES (1).md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "1b13ab400884f0f782643cc5cf677cef4d86191e38b61077355f76c3dd6a3098",
+      "size": 17741,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/VHM_SEARCH_RULES (1).md"
+    },
+    {
+      "source": "VHM_TRANSFER.zip",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "7680de44ebb49541d09391fc0abb357a9f4f4b873e17d419ed7028d6f58eed34",
+      "size": 26551,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/VHM_TRANSFER.zip"
+    },
+    {
+      "source": "Agent-Network-Functional-Guide.md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "c872639f94978d67ecb792718f6f31b3ce82a6e54b973e7ec08eaf830e35dfcb",
+      "size": 7074,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/Agent-Network-Functional-Guide.md"
+    },
+    {
+      "source": "Agent-Network-Intro.html",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "c798101a46579ef12427d63803509ee9cb13e93da7658356e61f575185cb8c81",
+      "size": 11779,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/Agent-Network-Intro.html"
+    },
+    {
+      "source": "WHAM-PROJECT-RULES.md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "6daccea8baea7987152e94e5b3127d6bd0642304abd4a2b0a3be0b2836c4f869",
+      "size": 125863,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/WHAM-PROJECT-RULES.md"
+    },
+    {
+      "source": "WHAM-INTRO.html",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "101155f336a37e506d2e6f77deefddc006a2b54a0201527282f8b3bbcbe6323f",
+      "size": 258450,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/WHAM-INTRO.html"
+    },
+    {
+      "source": "MATS-UNIVERSAL-PROJECT-RULES.md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "177153a05f1dd7dfeb3b9c03b84902a6bffa62d4724a89f5fcf6153ac23de574",
+      "size": 113503,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/MATS-UNIVERSAL-PROJECT-RULES.md"
+    },
+    {
+      "source": "MATS-INTRO.html",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "903a71cf66877087773c973dcaaa82bd62a302bc564e44a8c3bf1fe83f92c607",
+      "size": 186935,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/MATS-INTRO.html"
+    },
+    {
+      "source": "VHM_SEARCH_INTERACTIVE.html",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "5b17d3fb25e938105eca18bff1e404b17ff1654910d39c831b17ba6a93129b56",
+      "size": 35572,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/VHM_SEARCH_INTERACTIVE.html"
+    },
+    {
+      "source": "VHM_SEARCH_RULES.md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "918c009ec5cf21ac6fd734ebf5ba7f3a63ec043a38bf87b377ff9a5626027d54",
+      "size": 15234,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/VHM_SEARCH_RULES.md"
+    },
+    {
+      "source": "SQVMCP_VI_Hunter_Matcher_Актуальные_пользовательские_инструкции_2026-11-08 (2).md",
+      "category": "user_2026-11-13",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "15f9cff85a0e231519a8c79d609325b880dded7168aa2fcd1b241298f62785ae",
+      "size": 29243,
+      "pack_path": "SOURCE_ARCHIVE/user_2026-11-13/SQVMCP_VI_Hunter_Matcher_Актуальные_пользовательские_инструкции_2026-11-08 (2).md"
+    },
+    {
+      "source": "DD_AUDIT_COMPLETE_PACK_2026-11-08.zip",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "9ba80cba6199e6d100230a9d7e872c3ee6df131dc126a2a1ee3fd3b2c27d6b6c",
+      "size": 197249,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/DD_AUDIT_COMPLETE_PACK_2026-11-08.zip"
+    },
+    {
+      "source": "DD_KNOWLEDGE_BASE_FULL_AUDIT_2026-11-08.md",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "8e2f87c06abef5761727efe93ae5552db189562ba61d4620984e6a5c819cd1c0",
+      "size": 61226,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/DD_KNOWLEDGE_BASE_FULL_AUDIT_2026-11-08.md"
+    },
+    {
+      "source": "DD_AUDIT_DATA_2026-11-08.json",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "0f0103e20afcf9d29c7d61d138ac891bd305ad21231a784893c57b5b76355b89",
+      "size": 106477,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/DD_AUDIT_DATA_2026-11-08.json"
+    },
+    {
+      "source": "DD_KNOWLEDGE_BASE_CATALOG_2026-11-08.xlsx",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "f027be2e74b4a06ee9aa9192ef176445c6293e3fbebd2bafe4a5a09410f57c5c",
+      "size": 73729,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/DD_KNOWLEDGE_BASE_CATALOG_2026-11-08.xlsx"
+    },
+    {
+      "source": "TPSCH_KB_AUDIT_PACK_2026-11-08.zip",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "171cb6eb4d4ccbd59e76474c0e7813fc1b4ebe1ec2f3bb9cb067247d8dbdac54",
+      "size": 82839,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/TPSCH_KB_AUDIT_PACK_2026-11-08.zip"
+    },
+    {
+      "source": "TPSCH_KB_ENGINEERING_AUDIT_2026-11-08.md",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "6267cb76827b9d1a0a2307a3e634027c54ef7d6af7366e0bc0b7aad350fe7125",
+      "size": 111291,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/TPSCH_KB_ENGINEERING_AUDIT_2026-11-08.md"
+    },
+    {
+      "source": "TPSCH_KB_FINDINGS_2026-11-08.json",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "fff646563b47eb66dd2d51137aa4981cf415ba18a42378d6ea70ae045132ea61",
+      "size": 93687,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/TPSCH_KB_FINDINGS_2026-11-08.json"
+    },
+    {
+      "source": "TPSCH_KB_REGISTRY_2026-11-08.xlsx",
+      "category": "historical_2026-11-08",
+      "status": "COPIED_UNMODIFIED",
+      "original_sha256": "9b726a32122cb693d8ad90e20bba7499b72fed64d087cd74a5cf498df613ee33",
+      "size": 37651,
+      "pack_path": "SOURCE_ARCHIVE/historical_2026-11-08/TPSCH_KB_REGISTRY_2026-11-08.xlsx"
+    }
+  ],
+  "zip_inspections": [
+    {
+      "zip": "TPSCH-Codespaces-Starter(1).zip",
+      "entries": 11,
+      "uncompressed_bytes": 3533,
+      "unsafe_path_or_link_or_large_files": [],
+      "members": [
+        {
+          "path": "TPSCH-Codespaces-Starter/",
+          "bytes": 0,
+          "sha256": null
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/.devcontainer/",
+          "bytes": 0,
+          "sha256": null
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/.devcontainer/devcontainer.json",
+          "bytes": 301,
+          "sha256": "a0c081a9af1382b5137e2ae18d7d45f93c8e52ef996c6f46a058019274dfda52"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/scripts/",
+          "bytes": 0,
+          "sha256": null
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/scripts/03-openspec.sh",
+          "bytes": 284,
+          "sha256": "e6b32207388f0a6b6c5b0ef691a6c6404d68afad8102a27fdcddffff8f8b46b9"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/scripts/04-bmad.sh",
+          "bytes": 198,
+          "sha256": "30aafbe08c0398536a8327669cb5b11a7d891d09e4df583a69664b059974db30"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/scripts/02-spec-kit.sh",
+          "bytes": 331,
+          "sha256": "049063f1bb883f0bf7331c324b3311a4b3d0cff334b63f60aaae6df740a67ef1"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/scripts/01-check-environment.sh",
+          "bytes": 398,
+          "sha256": "45a13441f289e5a097a3e4750bcca7b513864398f5b22c6b00e46010618dfe7d"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/README.md",
+          "bytes": 1714,
+          "sha256": "837431aa2ec497e767c83fb66d83604f0be64ad326bbf62ff265857ee508cb93"
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/docs/",
+          "bytes": 0,
+          "sha256": null
+        },
+        {
+          "path": "TPSCH-Codespaces-Starter/docs/INSTALLATION_REPORT.md",
+          "bytes": 307,
+          "sha256": "131bd0b4031678461282e9e4d3eed8385d74060d53d42081bf18cac13cadf847"
+        }
+      ]
+    },
+    {
+      "zip": "VHM_TRANSFER.zip",
+      "entries": 8,
+      "uncompressed_bytes": 64121,
+      "unsafe_path_or_link_or_large_files": [],
+      "members": [
+        {
+          "path": "00_README_START_HERE.md",
+          "bytes": 2820,
+          "sha256": "16705620a5ad69ed81f8a0caf8936213e5e6427a5cb9a85d043d1ab1c42d83bc"
+        },
+        {
+          "path": "01_PROJECT_INSTRUCTIONS.md",
+          "bytes": 3786,
+          "sha256": "8ff9380b1f02b7b2465cf6e8e76c1ccf493935e5a3a7402425ad5fade4202ee1"
+        },
+        {
+          "path": "02_FIRST_MESSAGE.md",
+          "bytes": 1720,
+          "sha256": "4fd113d3545749ee9f0f216ecac60dfb0364c0de6c64094db3c7b0570fa14fbf"
+        },
+        {
+          "path": "03_VERIFIED_CONTEXT_AND_GAPS.md",
+          "bytes": 1897,
+          "sha256": "940b3440c956c32597b27c1d8187c007a813743b8532a92a90a756d93b363c4b"
+        },
+        {
+          "path": "VHM_CODEX_PROMPT_ADDENDUM_v2.md",
+          "bytes": 3584,
+          "sha256": "9ee4ad66585185055869eb100790d221b47ccff895e62dbbee5ac2db7eb7793b"
+        },
+        {
+          "path": "VHM_MASTER_BLUEPRINT_v0.2.md",
+          "bytes": 22794,
+          "sha256": "27d2fec01eb79705d499a5ae252b06ffe56327ce2c30427760313ee7abe07b2f"
+        },
+        {
+          "path": "VI_Matcher_Hunter_MCP_Architecture_TZ_v1.md",
+          "bytes": 11366,
+          "sha256": "1713f05e7bf54be25d2482abe089008f5c031e26b2bf054d9693435961385189"
+        },
+        {
+          "path": "VTMC_Hunter_Universal_Execution_Prompt_v1.md",
+          "bytes": 16154,
+          "sha256": "c87a851fc8668d7ab19b4af17378ac595cf401cc97713899aec655dd224a12d3"
+        }
+      ]
+    },
+    {
+      "zip": "DD_AUDIT_COMPLETE_PACK_2026-11-08.zip",
+      "entries": 13,
+      "uncompressed_bytes": 454582,
+      "unsafe_path_or_link_or_large_files": [],
+      "members": [
+        {
+          "path": "DD_KNOWLEDGE_BASE_FULL_AUDIT_2026-11-08.md",
+          "bytes": 61226,
+          "sha256": "8e2f87c06abef5761727efe93ae5552db189562ba61d4620984e6a5c819cd1c0"
+        },
+        {
+          "path": "DD_KNOWLEDGE_BASE_FULL_AUDIT_2026-11-08.txt",
+          "bytes": 58542,
+          "sha256": "ffdf5e876c749c8e64f6163623988afe0dda3f6ce99f325639ace05812a09531"
+        },
+        {
+          "path": "DD_KNOWLEDGE_BASE_CATALOG_2026-11-08.xlsx",
+          "bytes": 73729,
+          "sha256": "f027be2e74b4a06ee9aa9192ef176445c6293e3fbebd2bafe4a5a09410f57c5c"
+        },
+        {
+          "path": "DD_AUDIT_DATA_2026-11-08.json",
+          "bytes": 106477,
+          "sha256": "0f0103e20afcf9d29c7d61d138ac891bd305ad21231a784893c57b5b76355b89"
+        },
+        {
+          "path": "DD_AUDIT_README_2026-11-08.md",
+          "bytes": 1523,
+          "sha256": "a75efc2f1f84ce49c11ecb940d044ef60678eb930f51f3b32665b36f734ce691"
+        },
+        {
+          "path": "sources/CASEBOOK_SUCCESS_FAILURE.md",
+          "bytes": 4859,
+          "sha256": "a11a2a82c16fcdc44b389ae2447bb180a41996578aae65d09a702c1e933776e3"
+        },
+        {
+          "path": "sources/HISTORY_TIMELINE.md",
+          "bytes": 4071,
+          "sha256": "a0a4f731253b368e345b1b46d00fdc8518dc842ffa4e3ad0ebb84b3a3ba77d41"
+        },
+        {
+          "path": "sources/PROJECT_OS_MASTER_v1.0.md",
+          "bytes": 24081,
+          "sha256": "801f900baf2dd43933539017b831dc6b510f4cd5848646bdf60b8f7e012884c4"
+        },
+        {
+          "path": "sources/READY_TO_USE_PROMPTS.md",
+          "bytes": 3256,
+          "sha256": "b9931f4391c6fe91d400901bb3c133cdf8093108c032c22a3c6bc7f61f9f1c63"
+        },
+        {
+          "path": "sources/TOP100_RULES.md",
+          "bytes": 66715,
+          "sha256": "19ae032e8b173b8f2a7130cf609abaef1b3ef04b6f7c8e74af12942ec3ccf902"
+        },
+        {
+          "path": "sources/TPSCH_ENGINEERING_DIALOGUE_LOG.md",
+          "bytes": 6963,
+          "sha256": "e2b711e9a7712d90d43e89cb7b89fdbba914b9b2e5497a9033cc799db2125b07"
+        },
+        {
+          "path": "sources/Вставленный текст(20261101-142815).txt",
+          "bytes": 40667,
+          "sha256": "3fb40808ac508b6b3ff293329b7ccb7da555320abc7c60b8ce959c24fca7ef02"
+        },
+        {
+          "path": "manifest.json",
+          "bytes": 2473,
+          "sha256": "4df5a710ecee356af07d06cc3f16fd0f6a96adba40084f576e02e83e0bcc8054"
+        }
+      ]
+    },
+    {
+      "zip": "TPSCH_KB_AUDIT_PACK_2026-11-08.zip",
+      "entries": 10,
+      "uncompressed_bytes": 256799,
+      "unsafe_path_or_link_or_large_files": [],
+      "members": [
+        {
+          "path": "TPSCH_KB_ENGINEERING_AUDIT_2026-11-08.md",
+          "bytes": 111291,
+          "sha256": "6267cb76827b9d1a0a2307a3e634027c54ef7d6af7366e0bc0b7aad350fe7125"
+        },
+        {
+          "path": "TPSCH_KB_FINDINGS_2026-11-08.json",
+          "bytes": 93687,
+          "sha256": "fff646563b47eb66dd2d51137aa4981cf415ba18a42378d6ea70ae045132ea61"
+        },
+        {
+          "path": "TPSCH_KB_REGISTRY_2026-11-08.xlsx",
+          "bytes": 37651,
+          "sha256": "9b726a32122cb693d8ad90e20bba7499b72fed64d087cd74a5cf498df613ee33"
+        },
+        {
+          "path": "pilot/README.md",
+          "bytes": 1143,
+          "sha256": "9d2fe0fe223d4060be26322d08c7a1a95d715bfe9087cf49aa2fa8c0d08a5455"
+        },
+        {
+          "path": "pilot/readiness_validator.py",
+          "bytes": 2451,
+          "sha256": "577b1b0865d63c3855817f8547ec2605014b702d198de87eedb7384fe2d088d3"
+        },
+        {
+          "path": "pilot/test_readiness_validator.py",
+          "bytes": 1931,
+          "sha256": "deee4931e06f4e26934fa67eb53e919f28033088b747988b3198bfed80fe2ccb"
+        },
+        {
+          "path": "pilot/sample_cases.json",
+          "bytes": 4279,
+          "sha256": "220a73c7838d2fc7029c49a702d4559c05ce591303517eb709665da070847c77"
+        },
+        {
+          "path": "pilot/sample_output.json",
+          "bytes": 1515,
+          "sha256": "ac084b4676069f7806bace9dcf85b549e4fce486fee09d2fd70302c23e234ea6"
+        },
+        {
+          "path": "pilot/test.log",
+          "bytes": 1115,
+          "sha256": "b7a9d87544d06cb4f93c51bf76b04b8767f7a062059c344b2446b2f818c6cfc2"
+        },
+        {
+          "path": "TPSCH_KB_AUDIT_MANIFEST_2026-11-08.json",
+          "bytes": 1736,
+          "sha256": "96cc2eb67001f884c19f2fc4aef612061602a45012617f97bf8f52edae30f6f1"
+        }
+      ]
+    }
+  ],
+  "upstream": {
+    "repo": "https://github.com/mattpocock/skills",
+    "checked_on": "2026-11-13",
+    "ref": "main",
+    "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa",
+    "license": "MIT (verified by directly reading LICENSE)",
+    "README_sha": "f7038f139299985eea6c3e18398dbafb379a0010",
+    "published_plugin_version": "1.3.2",
+    "published_skill_count": 27,
+    "total_skillmd_count": 39,
+    "paths": [
+      "skills/engineering/ask-matt/SKILL.md",
+      "skills/engineering/code-review/SKILL.md",
+      "skills/engineering/codebase-design/SKILL.md",
+      "skills/engineering/diagnosing-bugs/SKILL.md",
+      "skills/engineering/domain-modeling/SKILL.md",
+      "skills/engineering/grill-with-docs/SKILL.md",
+      "skills/engineering/implement-spec/SKILL.md",
+      "skills/engineering/implement/SKILL.md",
+      "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "skills/engineering/pr/SKILL.md",
+      "skills/engineering/prototype/SKILL.md",
+      "skills/engineering/research/SKILL.md",
+      "skills/engineering/retro/SKILL.md",
+      "skills/engineering/setup-matt-pocock-skills/SKILL.md",
+      "skills/engineering/tdd/SKILL.md",
+      "skills/engineering/to-spec/SKILL.md",
+      "skills/engineering/to-tickets/SKILL.md",
+      "skills/engineering/triage/SKILL.md",
+      "skills/engineering/wayfinder/SKILL.md",
+      "skills/engineering/wizard/SKILL.md",
+      "skills/in-progress/chief-of-staff/SKILL.md",
+      "skills/in-progress/claude-handoff/SKILL.md",
+      "skills/in-progress/loop-me/SKILL.md",
+      "skills/in-progress/setup-ts-deep-modules/SKILL.md",
+      "skills/in-progress/software-factory/SKILL.md",
+      "skills/in-progress/writing-beats/SKILL.md",
+      "skills/in-progress/writing-fragments/SKILL.md",
+      "skills/in-progress/writing-shape/SKILL.md",
+      "skills/misc/git-guardrails-claude-code/SKILL.md",
+      "skills/misc/migrate-to-shoehorn/SKILL.md",
+      "skills/misc/scaffold-exercises/SKILL.md",
+      "skills/misc/setup-pre-commit/SKILL.md",
+      "skills/productivity/grill-me/SKILL.md",
+      "skills/productivity/grilling/SKILL.md",
+      "skills/productivity/handoff/SKILL.md",
+      "skills/productivity/teach/SKILL.md",
+      "skills/productivity/to-questionnaire/SKILL.md",
+      "skills/productivity/wait-what/SKILL.md",
+      "skills/productivity/writing-for-agents/SKILL.md"
+    ],
+    "repo_cloned": false,
+    "reason": "Container DNS error resolving github.com, checked README and key SKILL.md contents through GitHub connector; no byte-for-byte full copy made",
+    "source_status": "SOURCE-RECOVERED_metadata"
+  },
+  "known_gaps": [
+    "Full Matt Pocock source repo not cloned due container DNS; upstream pinned index only",
+    "Not every historical conversation/video available as byte-accurate export",
+    "Exact 123 KB 2174 line November 6 TAS Master not present as input",
+    "No latest production runtime/CI or owner smoke was executed during consolidation",
+    "Pack is not yet published to GitHub PromtVN"
+  ]
+}

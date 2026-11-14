@@ -1,0 +1,50 @@
+{
+  "cycle_id": "AIS-C000",
+  "started_at": "2026-11-14T00:04:53+03:00",
+  "project": "Vutovk31/PromtVN",
+  "github_baseline": "EMPTY_REPOSITORY_RECHECKED (size 0, README 404)",
+  "baseline_sha": null,
+  "problem_evidence": [
+    "PromtVN v0.1 CORE/QUESTION_ENGINE.md describes dependency frontier but no executable graph checker",
+    "PromtVN v0.1 EVALUATIONS only describes synthetic behavior benchmark; not executed"
+  ],
+  "selected_increment": "AIS-02: add deterministic read-only decision frontier PoC with cycle and owner-gate validation",
+  "changed_files": [
+    "tools/decision_frontier.py",
+    "tests/test_decision_frontier.py",
+    "EVALUATIONS/DECISION_FRONTIER_SAMPLE.json",
+    "CORE/QUESTION_ENGINE.md",
+    "CORE/AIS_IMPROVEMENT_PROTOCOL.md",
+    "SKILLS/ais-improvement-cycle/SKILL.md",
+    "EVALUATIONS/AIS_TOP10_AUDIT.md",
+    "EVALUATIONS/AIS_TOP10_IMPROVEMENT_BACKLOG.json"
+  ],
+  "authorization": "LOCAL_ONLY; no GitHub writes; no production writes",
+  "verification": [
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "result": "12/12 PASS on synthetic input"
+    },
+    {
+      "command": "python tools/validate_pack.py",
+      "result": "PASS STATIC: 22 Skills, 100 questions, 30 historical findings, 20 source originals, SHA and archive CRC"
+    },
+    {
+      "command": "python tools/validate_ais.py",
+      "result": "PASS AIS STATIC: 10 improvement entries, 22 skill pointers"
+    }
+  ],
+  "claim_scope": "Only offline read-only validator semantics, local documentation and ZIP packaging. No real agent behavior evaluation, integration or production claims.",
+  "benchmark_status": "NOT_RUN",
+  "field_evidence": "NOT_RUN",
+  "status": "LOCAL_POC_TESTED",
+  "adoption_status": "NOT_PUBLISHED",
+  "risks": [
+    "questions graph may reflect mistaken user decisions",
+    "no human-approval authentication",
+    "actual AI interview not tested",
+    "GitHub baseline empty: cannot safely update isolated branch until initial commit"
+  ],
+  "rollback": "Remove AIS v0.2-only files and extensions, keep untouched v0.1 ZIP",
+  "next_action": "Agree controlled initial PromtVN repo seed after security review; execute baseline-vs-candidate behavior eval on one anonymized case before promotion."
+}

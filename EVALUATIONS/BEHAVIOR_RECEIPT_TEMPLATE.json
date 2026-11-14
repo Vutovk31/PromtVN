@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0",
+  "status": "NOT_RUN",
+  "project": "PromtVN",
+  "baseline_ref": "UNKNOWN",
+  "candidate_ref": "LOCAL_v0.3.0_NOT_PUBLISHED",
+  "runs": [],
+  "review": "NOT_RUN",
+  "note": "Шаблон, не evidence реального агента. Заполни только после настоящего A/B прогона."
+}

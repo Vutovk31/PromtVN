@@ -1,0 +1,23 @@
+test_absolute_path_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_absolute_path_rejected) ... ok
+test_case_missing_policy_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_case_missing_policy_rejected) ... ok
+test_duplicate_case_ids_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_duplicate_case_ids_rejected) ... ok
+test_duplicate_run_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_duplicate_run_rejected) ... ok
+test_mismatched_effort_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_mismatched_effort_rejected) ... ok
+test_mismatched_model_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_mismatched_model_rejected) ... ok
+test_mismatched_tool_profile_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_mismatched_tool_profile_rejected) ... ok
+test_missing_baseline_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_missing_baseline_rejected) ... ok
+test_missing_output_file_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_missing_output_file_rejected) ... ok
+test_modified_output_checksum_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_modified_output_checksum_rejected) ... ok
+test_no_fake_status (test_behavior_receipt_integrity.ContractIntegrityTests.test_no_fake_status) ... ok
+test_no_pass_claim_from_not_run (test_behavior_receipt_integrity.ContractIntegrityTests.test_no_pass_claim_from_not_run) ... ok
+test_no_reviewed_without_judgments (test_behavior_receipt_integrity.ContractIntegrityTests.test_no_reviewed_without_judgments) ... ok
+test_not_run_template (test_behavior_receipt_integrity.ContractIntegrityTests.test_not_run_template) ... ok
+test_path_traversal_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_path_traversal_rejected) ... ok
+test_reviewed_with_evidence_still_not_behavior_verified (test_behavior_receipt_integrity.ContractIntegrityTests.test_reviewed_with_evidence_still_not_behavior_verified) ... ok
+test_synthetic_receipt_integrity_valid_not_behavioral_pass (test_behavior_receipt_integrity.ContractIntegrityTests.test_synthetic_receipt_integrity_valid_not_behavioral_pass) ... ok
+test_unknown_case_rejected (test_behavior_receipt_integrity.ContractIntegrityTests.test_unknown_case_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.014s
+
+OK

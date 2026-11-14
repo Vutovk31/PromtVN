@@ -1,0 +1,23 @@
+{
+  "schema": "promtvn.evidence.receipt.v0.1",
+  "receipt_id": "UNASSIGNED",
+  "task_id": "UNASSIGNED",
+  "repo": "UNKNOWN",
+  "branch": "UNKNOWN",
+  "commit_sha": "UNKNOWN",
+  "platform": "UNKNOWN",
+  "timestamp_utc": null,
+  "command_or_scenario": "UNKNOWN",
+  "exit_code": null,
+  "passes": null,
+  "fails": null,
+  "skips": null,
+  "artifact_sha256": {},
+  "evidence_files": [],
+  "scope_of_claim": "UNKNOWN",
+  "verdict": "UNVERIFIED",
+  "independent_reviewer": "UNKNOWN",
+  "remaining_gates": [],
+  "rollback": "UNKNOWN",
+  "next_action": "UNKNOWN"
+}

@@ -1,0 +1,28 @@
+project:
+  name: UNKNOWN
+  id: UNKNOWN
+  owner: UNKNOWN
+  objective: UNKNOWN
+  non_goals: []
+  users: []
+  canonical_repo: UNKNOWN
+  branch: UNKNOWN
+  base_sha: UNKNOWN
+  current_milestone: UNKNOWN
+  runtime_environment: UNKNOWN
+  ssot_by_artifact: {}
+  existing_orchestrator: UNKNOWN
+  status: UNKNOWN
+permissions:
+  allowed_actions: [READ_ONLY]
+  forbidden_actions: []
+  owner_gates: []
+  paid_calls: FORBIDDEN_UNLESS_APPROVED
+acceptance:
+  criteria: []
+  smoke_platforms: []
+  evidence_store: UNKNOWN
+continuity:
+  checkpoint: UNKNOWN
+  first_remaining_red: UNKNOWN
+  next_action: UNKNOWN

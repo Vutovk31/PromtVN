@@ -1,0 +1,23 @@
+﻿Skill,Description,Path,Status
+ask-promtvn,Map the user goal to the smallest useful PromtVN workflow; no execution by default.,SKILLS/ask-promtvn/SKILL.md,PROPOSED
+project-preflight,"Restore current project, baseline, authority, previous evidence, and first remaining RED.",SKILLS/project-preflight/SKILL.md,PROPOSED
+discovery-interview,Run adaptive deep interview with dependencies and recommendations; preserve decisions.,SKILLS/discovery-interview/SKILL.md,PROPOSED
+domain-model,"Clarify ubiquitous language, domain invariants, ambiguous labels, and ADRs.",SKILLS/domain-model/SKILL.md,PROPOSED
+research-with-citations,Research primary sources and label direct evidence versus recommendation.,SKILLS/research-with-citations/SKILL.md,PROPOSED
+project-definition,Convert accepted dialogue to concise Project Charter / PRD / NFR / acceptance.,SKILLS/project-definition/SKILL.md,PROPOSED
+architecture-review,"Design or review modular architecture, contracts, database ownership, migration/ADR.",SKILLS/architecture-review/SKILL.md,PROPOSED
+to-task-cards,"Split spec into small vertical, verifiable Task Cards and dependency DAG.",SKILLS/to-task-cards/SKILL.md,PROPOSED
+prototype-decision,Build a throwaway UI/logic proof only to resolve a specified ambiguity.,SKILLS/prototype-decision/SKILL.md,PROPOSED
+tdd-vertical-slice,Use test-first behavior validation at agreed observable seams.,SKILLS/tdd-vertical-slice/SKILL.md,PROPOSED
+implement-verified,Execute a bounded approved Task Card through existing authorized runtime.,SKILLS/implement-verified/SKILL.md,PROPOSED
+diagnose-rca,Reproduce and prove root cause before minimal corrective action.,SKILLS/diagnose-rca/SKILL.md,PROPOSED
+two-axis-review,"Review standards and requirement fidelity separately, with proof.",SKILLS/two-axis-review/SKILL.md,PROPOSED
+verify-evidence,"Judge readiness using actual test, artifact and owner evidence.",SKILLS/verify-evidence/SKILL.md,PROPOSED
+release-check,Prepare non-mutating release readiness assessment with rollback.,SKILLS/release-check/SKILL.md,PROPOSED
+design-system-review,"Evaluate CD design direction and real usability, not decorative concept alone.",SKILLS/design-system-review/SKILL.md,PROPOSED
+context-handoff,Compress work into a portable checkpoint that can restore another AI session.,SKILLS/context-handoff/SKILL.md,PROPOSED
+knowledge-ingest,Extract portable methods from untrusted attachments via explicit provenance.,SKILLS/knowledge-ingest/SKILL.md,PROPOSED
+skill-evaluation,Evaluate whether candidate skill improves outcomes on comparable inputs.,SKILLS/skill-evaluation/SKILL.md,PROPOSED
+project-retro,"Turn observed coding failures into narrower guards, not longer prompts.",SKILLS/project-retro/SKILL.md,PROPOSED
+human-approval-wizard,Prepare precise manual steps for actions the agent cannot safely do.,SKILLS/human-approval-wizard/SKILL.md,PROPOSED
+ais-improvement-cycle,"Run one evidence-linked reversible improvement of existing PromtVN methodology, not a scheduler.",SKILLS/ais-improvement-cycle/SKILL.md,LOCAL_POC_TESTED_METHOD_NOT_BENCHMARKED

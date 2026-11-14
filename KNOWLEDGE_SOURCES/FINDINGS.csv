@@ -1,0 +1,31 @@
+﻿ID,Finding,Source,Evidence tier,Mapping,Owner / project,Limitation
+F001,Modular workflow stages,mattpocock/skills README + to-spec/to-tickets,SOURCE-RECOVERED,EXTEND,PromtVN router,No full repo clone; test adoption
+F002,Deep dependency-frontier grilling,mattpocock skills/productivity/grilling/SKILL.md,SOURCE-RECOVERED,EXTEND,Question Engine,Assess reduction in rework
+F003,Domain glossary and selective ADR,mattpocock domain-modeling/SKILL.md,SOURCE-RECOVERED,REUSE,Project glossary,No overwrite old ADR
+F004,Tracer-bullet Task Cards / DAG,mattpocock to-tickets/SKILL.md,SOURCE-RECOVERED,REUSE,MAESTRO/MATS,Graph cycles and independent deployability
+F005,TDD behavior at public seam,mattpocock tdd/SKILL.md,SOURCE-RECOVERED,REUSE,AES/Product CI,High seam definition review
+F006,Two-axis standards vs spec review,mattpocock code-review/SKILL.md,SOURCE-RECOVERED,EXTEND,AES/MATS verification,Independent execution unverified
+F007,Tight reproduction before root cause,mattpocock diagnosing-bugs + UniPromt,SOURCE-RECOVERED,REUSE,AES RCA,Do not duplicate gate
+F008,Retro on observed failures only,mattpocock retro + SCOPE.md,SOURCE-RECOVERED,EXTEND,TPSCH eval,Reject hypothetical prompt bloat
+F009,Minimal compact handoff,mattpocock handoff + MATS rules,SOURCE-RECOVERED,EXTEND,Context Restore,Checkpoints require live readback
+F010,ONE SSOT / no second orchestrator,"MATS-UNIVERSAL-PROJECT-RULES.md §§3,6",SOURCE-RECOVERED,REUSE,MATS/PromtVN,Actual current runtime UNKNOWN
+F011,FIRST_REMAINING_RED and no replay,"MATS rules §§5,9,11,19",SOURCE-RECOVERED,REUSE,MATS/TPSCH,Must check actual leases
+F012,Budget and bounded retries,MATS rules §§13–15,SOURCE-RECOVERED,REUSE,MATS policy,Costs and limits vary by task
+F013,Independent evidence outcome,MATS rules §16,SOURCE-RECOVERED,REUSE,MATS verifier,Not all historical claims live verified
+F014,Provenance/confidence/missing,"WHAM-PROJECT-RULES.md §§6,10",SOURCE-RECOVERED,EXTEND,WHAM/PromtVN,Permission enforcement not implied
+F015,Native Windows physical acceptance,"WHAM rules §§3,11,12",SOURCE-RECOVERED,REUSE,WHAM release,Current EXE field tests open
+F016,No silent app/adapter merging,"WHAM rules §§9,14",SOURCE-RECOVERED,REUSE,WHAM & standalone projects,Current branch facts require check
+F017,100% source row coverage,VHM_SEARCH_RULES (1).md §§поиск/выдача,SOURCE-RECOVERED,REUSE,VHM pipeline,Only evidence-backed row status
+F018,Exact vs analog approval,VHM_SEARCH_RULES and SQVMCP rules,SOURCE-RECOVERED,REUSE,VI Matcher,Do not merge unknown specs
+F019,Pack size and supply separate,VHM_SEARCH_RULES (1).md,SOURCE-RECOVERED,REUSE,VHM,Unknown order qty remains blank
+F020,Ordinary/deep/tender profiles,VHM_SEARCH_RULES (1).md,SOURCE-RECOVERED,EXTEND,VHM UI,Workflow profile must not weaken exact
+F021,Agent Network missions and Codex CLI,Agent-Network-Functional-Guide.md,SOURCE-RECOVERED,DEFER,MATS adapter,Live launch not verified
+F022,13-module Project OS map,DD audit sources/PROJECT_OS_MASTER_v1.0.md,SOURCE-RECOVERED,EXTEND,TPSCH/PromtVN,Some module runtime UNKNOWN
+F023,CD/DSX/CDS/ADS/DS-QA,DD knowledge base audit and project design discussions,SOURCE-RECOVERED,EXTEND,Design/CD,UI acceptance must be real
+F024,Read-only Skills ingestion,TPSCH KB audit 2026-11-08,SOURCE-RECOVERED,EXTEND,PromtVN Knowledge,Supply chain risk
+F025,Source registry hashes,Current uploaded files,VERIFIED,EXTEND,PromtVN archive,"Hash verifies copied bytes, not source claims"
+F026,Matt 27 promoted + 39 physical SKILL.md,mattpocock plugin.json and Git tree,SOURCE-RECOVERED,DEFER,Matt pinned upstream,12 are non-promoted; not installed
+F027,AutoPassport only canonical AutoPas,Vutovk31/AutoPas README/REPOSITORY_POLICY,SOURCE-RECOVERED,REUSE,AutoPassport,Live HEAD and product acceptance UNKNOWN
+F028,SynapseGrid Drive planning SSOT,Vutovk31/SynapseGrid README,SOURCE-RECOVERED,REUSE,SynapseGrid,Private canon never copied into public projection
+F029,Adaptive 3-level engineering route,Current PromtVN synthesis,PROPOSED,GAP-UNKNOWN,PromtVN,Needs user pilot and approvals
+F030,100 candidate question bank,Current PromtVN synthesis,PROPOSED,EXTEND,Question Engine,Not 100 required questions
