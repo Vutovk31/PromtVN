@@ -22,3 +22,7 @@ Return a checkable artifact or an exact blocker, source references, what was act
 ## Rollback
 
 Discard draft/branch-local adaptations and keep existing canon unchanged; any real code change follows product rollback policy.
+
+## PROJECT OS audit adapter boundary
+
+For PROJECT OS Module 08, the canonical two-level audit remains READ ONLY / DEVELOPMENT STOP until its verdict. Preserve the module-specific `AUDIT_PACKAGE` fields and final arbiter verdict using `FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md`. This Skill must not treat the audit recommendation as permission to implement. An evidence integrity check is not independent behavioral or production acceptance.
