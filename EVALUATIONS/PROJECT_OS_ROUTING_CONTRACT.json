@@ -1,0 +1,104 @@
+{
+  "schema": "promptvn.projectos.routing.v1",
+  "status": "PROPOSED",
+  "source": {
+    "path": "FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md",
+    "branch": "feat/projectos-contract-handoff-20261117"
+  },
+  "precedence": [
+    {
+      "id": "terminal",
+      "route": "TERMINAL",
+      "verdict": "PASS"
+    },
+    {
+      "id": "owner",
+      "route": "OWNER_GATE",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "canon",
+      "route": "M11",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "drift",
+      "route": "M12",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "checkpoint",
+      "route": "M13",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "conditional",
+      "route": "MODULE_CONDITIONAL",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "default",
+      "route": "MODULE_DEFAULT",
+      "verdict": "BLOCKED"
+    },
+    {
+      "id": "unknown",
+      "route": "UNKNOWN",
+      "verdict": "BLOCKED"
+    }
+  ],
+  "envelope": [
+    "VERDICT",
+    "BLOCKERS",
+    "OPEN_TBDS",
+    "NEXT_BEST_ACTION",
+    "HANDOFF_PACKAGE"
+  ],
+  "module07": {
+    "artifact_type": "EXECUTION_EVIDENCE",
+    "required_fields": [
+      "work_package_id",
+      "canon_refs",
+      "execution_result",
+      "exact_changeset",
+      "implementation_evidence",
+      "test_evidence",
+      "regression_evidence",
+      "artifact_identity",
+      "blockers",
+      "open_tbds",
+      "canon_change_proposal",
+      "roadmap_state_update",
+      "verdict",
+      "next_best_action"
+    ]
+  },
+  "module08": {
+    "artifact_type": "AUDIT_PACKAGE",
+    "read_only": true,
+    "required_fields": [
+      "level1_verdict",
+      "level2_verdict",
+      "evidence_register",
+      "drift_register",
+      "root_causes",
+      "disposition",
+      "what_not_to_change",
+      "remediation_spec",
+      "acceptance_plan",
+      "final_arbiter_verdict",
+      "canon_changeset_proposal",
+      "roadmap_change_proposal",
+      "blockers",
+      "open_tbds",
+      "next_best_action"
+    ]
+  },
+  "invariants": [
+    "no_duplicate_runtime",
+    "no_auto_owner_approval",
+    "no_write_in_audit",
+    "no_verified_without_evidence",
+    "one_next_best_action"
+  ]
+}
