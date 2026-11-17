@@ -71,3 +71,7 @@ A separate, finite ChatGPT automation is scheduled for 24 hourly checks. The met
 ## GitHub baseline scope / publication notes
 
 Публикуется только текстовое переносимое ядро и тестовые фикстуры. Данные `SOURCE_MANIFEST.json` и исходные hash-индексы могут ссылаться на оригинальные файлы, **не включённые** в git. Валидатор `tools/validate_pack.py` предназначен для полного архива с `SOURCE_ARCHIVE` и не является тестом этого git-ядра. Здесь применимы `python -m unittest discover -s tools -p "test_*.py" -q` и `python -m unittest discover -s tests -p "test_*.py" -q`.
+
+## Unified Prompt VN entry (feature candidate)
+
+Use [`PROMPTVN.md`](PROMPTVN.md) as the single portable activation prompt. It references the existing CORE, Skills, project adapters, PROJECT OS and QA policies without duplicating their contents. Machine-readable routing expectations are in [`EVALUATIONS/PROJECT_OS_ROUTING_CONTRACT.json`](EVALUATIONS/PROJECT_OS_ROUTING_CONTRACT.json). The read-only real-module structural gate is [`tools/projectos_contract_gate.py`](tools/projectos_contract_gate.py); its synthetic self-tests do not constitute real agent acceptance.
