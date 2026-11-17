@@ -66,7 +66,10 @@ def analyze(payload, max_questions=None):
                 waiting.append({"id": ident, "blocked_by": blockers})
             else:
                 eligible.append({"id": ident, "kind": item["kind"], "question": item.get("question", ""), "recommended_option": item.get("recommended_option"), "requires_owner_approval": item["kind"] == "APPROVAL"})
-    # Prioritize explicit owner approvals before ordinary choices, and fact lookup separately.
+    # Facts are verified against sources, not presented as owner decision questions.
+    fact_checks = [item for item in eligible if item["kind"] == "FACT"]
+    eligible = [item for item in eligible if item["kind"] != "FACT"]
+    # Prioritize explicit owner approvals before ordinary choices.
     order = {"APPROVAL": 0, "DECISION": 1, "FACT": 2}
     eligible.sort(key=lambda x: (order[x["kind"]], x["id"]))
     if max_questions is not None:
@@ -79,12 +82,13 @@ def analyze(payload, max_questions=None):
         "schema_version": "0.1",
         "total": len(items),
         "ready_frontier": selected,
+        "fact_checks": fact_checks,
         "deferred_frontier_ids": [i["id"] for i in deferred],
         "waiting": waiting,
         "blocked": blocked,
         "resolved": answered,
         "owner_gate_required": any(i["kind"] == "APPROVAL" for i in eligible),
-        "note": "Advisory read-only analysis; does not grant execution authority or contact owner automatically.",
+        "note": "FACT checks require source lookup; only DECISION/APPROVAL are owner-facing. Advisory read-only; no execution authority.",
     }
 
 
