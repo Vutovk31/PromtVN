@@ -1,0 +1,22 @@
+name: PROJECT OS structural QA
+on:
+  push:
+    branches:
+      - feat/projectos-contract-handoff-20261117
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Python version
+        run: python3 --version
+      - name: PROJECT OS contracts
+        run: python3 -m unittest -v tests/test_projectos_contract.py
+      - name: Existing tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Static AIS
+        run: python3 tools/validate_ais.py
