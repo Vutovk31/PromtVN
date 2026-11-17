@@ -87,7 +87,7 @@ def analyze(payload, max_questions=None):
         "waiting": waiting,
         "blocked": blocked,
         "resolved": answered,
-        "owner_gate_required": any(i["kind"] == "APPROVAL" for i in eligible),
+        "owner_gate_required": any(i["kind"] == "APPROVAL" and i["status"] not in SATISFIED for i in items),
         "note": "FACT checks require source lookup; only DECISION/APPROVAL are owner-facing. Advisory read-only; no execution authority.",
     }
 
