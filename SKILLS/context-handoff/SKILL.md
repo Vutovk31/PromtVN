@@ -22,3 +22,7 @@ Return a checkable artifact or an exact blocker, source references, what was act
 ## Rollback
 
 Discard draft/branch-local adaptations and keep existing canon unchanged; any real code change follows product rollback policy.
+
+## PROJECT OS compatibility (when applicable)
+
+For a major PROJECT OS module handoff, consult `FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md` and preserve the original module's `VERDICT`, `BLOCKERS`, `OPEN_TBDS`, exactly one `NEXT_BEST_ACTION`, and typed `HANDOFF_PACKAGE`. Record the source pointer and exact artifact identity. If required source fields are unavailable, mark `UNKNOWN/BLOCKED`; never synthesize an apparently completed handoff. Ordinary project checkpoints retain their existing format.
