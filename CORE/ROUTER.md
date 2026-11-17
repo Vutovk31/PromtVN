@@ -37,3 +37,7 @@
 ## Полномочия
 
 Применять канонический AES Product Decision Layer L0–L5: внешние необратимые, коммерческие, архитектурные, legal/privacy/security решения и затраты передавать Owner Gate по действующему policy. Обозначения уровня в этом документе — указатели на действующий AES, не новая реализация авторизации.
+
+## PROJECT OS exception routing (candidate; read-only contract)
+
+For PROJECT OS 01–13 handoffs, apply the exception precedence and terminal envelope in `FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md`. This is an interface specification, not a new execution router. SHORT/STANDARD/DEEP still determines work depth; authority/owner gates take precedence. When the module contract is unavailable or the next route is ambiguous, stop with `BLOCKED/UNKNOWN` rather than guessing. Do not dispatch an agent or mutate state based solely on this pointer.
