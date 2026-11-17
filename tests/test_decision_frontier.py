@@ -22,6 +22,17 @@ class TestDecisionFrontier(unittest.TestCase):
         self.assertTrue(report["owner_gate_required"])
         self.assertTrue(report["ready_frontier"][0]["requires_owner_approval"])
 
+    def test_pending_approval_behind_dependency_keeps_owner_gate(self):
+        payload = {"questions": [
+            {"id": "FACT-1", "kind": "FACT", "status": "OPEN", "depends_on": [], "question": "Verify source"},
+            {"id": "APPROVAL-1", "kind": "APPROVAL", "status": "OPEN", "depends_on": ["FACT-1"], "question": "Approve change"},
+        ]}
+        report = analyze(payload)
+        self.assertTrue(report["owner_gate_required"])
+        self.assertEqual(report["ready_frontier"], [])
+        self.assertEqual([x["id"] for x in report["fact_checks"]], ["FACT-1"])
+        self.assertEqual(report["waiting"], [{"id": "APPROVAL-1", "blocked_by": ["FACT-1"]}])
+
     def test_limit_preserves_unasked_questions(self):
         report = analyze(self.sample, 1)
         self.assertEqual(len(report["ready_frontier"]), 1)
