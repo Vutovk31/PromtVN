@@ -14,3 +14,7 @@
 - For question dependency validation, `tools/decision_frontier.py` is a **read-only local reference**, not a permission engine or live agent/router.
 
 - For AIS behavior evaluations read `EVALUATIONS/BEHAVIOR_CONTRACT.md`; static receipt integrity is not behavioral evidence.
+
+## Unified entry point (feature candidate)
+
+For new cross-project work, read [`PROMPTVN.md`](PROMPTVN.md) first; it composes this existing policy without replacing it. Use `EVALUATIONS/PROJECT_OS_ROUTING_CONTRACT.json` for machine-readable candidate test expectations, and `tools/projectos_contract_gate.py` only for structural verification of captured module outputs. No new runtime, authority, or scheduler is created.
