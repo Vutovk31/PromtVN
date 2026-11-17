@@ -17,3 +17,7 @@
 | 13 Execution Observatory | evidence, cost/latency/quality | verify-evidence | MATS runtime owns observations |
 
 Это архитектурная карта, отражающая доступный `PROJECT_OS_MASTER_v1.0.md` и исторический `TPSCH_ENGINEERING_DIALOGUE_LOG.md`. Наличие строк не доказывает существование законченного кода для каждого модуля.
+
+## Historical contract reconciliation
+
+The table above is a **crosswalk**, not the complete 13-module canonical contracts. For routing precedence, terminal envelope, and verified Module 07/08 payload fields, see `PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md`. Original module-specific payloads and verdicts remain authoritative; do not replace them with a generic payload. All other modules' field-by-field mappings remain `UNVERIFIED` until their original sources are checked. Do not create another runtime or change owner authority.
