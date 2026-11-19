@@ -1,0 +1,14 @@
+/** Prompt VN collaboration primitive (not a server). Pure, fail-closed, no I/O. */
+export function applyGraphChange(current, request) {
+  if (!current || !Number.isSafeInteger(current.version) || current.version < 0 || !Array.isArray(current.nodes) || !Array.isArray(current.edges)) throw new Error('INVALID_GRAPH');
+  if (!request || !Number.isSafeInteger(request.expectedVersion) || request.expectedVersion !== current.version) return {ok:false, code:'VERSION_CONFLICT', currentVersion:current.version};
+  if (typeof request.actorId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(request.actorId)) return {ok:false, code:'INVALID_ACTOR'};
+  if (request.workspaceId !== current.workspaceId || request.documentId !== current.documentId) return {ok:false, code:'SCOPE_MISMATCH'};
+  if (request.role !== 'owner' && request.role !== 'editor') return {ok:false, code:'FORBIDDEN'};
+  const op=request.operation;
+  if (!op || op.type !== 'move_node' || typeof op.nodeId !== 'string' || !Number.isFinite(op.x) || !Number.isFinite(op.y) || op.x < 0 || op.y < 0 || op.x > 100000 || op.y > 100000) return {ok:false,code:'INVALID_OPERATION'};
+  const idx=current.nodes.findIndex(n=>n.id===op.nodeId);
+  if (idx<0) return {ok:false,code:'NODE_NOT_FOUND'};
+  const nodes=current.nodes.map((n,i)=>i===idx?{...n,x:op.x,y:op.y}:n);
+  return {ok:true,graph:{...current,version:current.version+1,nodes},event:{type:'node_moved',workspaceId:current.workspaceId,documentId:current.documentId,actorId:request.actorId,fromVersion:current.version,toVersion:current.version+1,nodeId:op.nodeId}};
+}
