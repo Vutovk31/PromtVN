@@ -36,3 +36,28 @@ Created this read-only inventory checkpoint on the isolated engineering branch. 
 
 ## NEXT_ACTION
 Implement and test a single immutable canonical binding for `S0` (INTAKE), preserving all existing UI state and behavior.
+
+## ENGINEERING CYCLE 02 — 2026-11-19 (Issue #1, S0 vertical slice)
+
+### RESTORE / AUDIT
+- Source revision pinned: `63f79978c0423d5af10b49e99a20a5360294d0e3`.
+- Independently fetched `CORE/MASTER_PROTOCOL.md` at that immutable revision; blob `45ef2ff211232b0e5eaf0dc1ec57b4803780c199` contains `## Routine (adaptive, not unconditional bureaucracy) / 1. **INTAKE**`.
+- HTML source blob `499de605d690d4d6920ea5daf7238413dbbcf011` creates IDs `S0`–`S11`, `M1`–`M13`, `G1`–`G5`.
+
+### ONE CHANGE
+- Added separate versioned artifact `STUDIO/canonical-bindings.v0.1.json`, commit `4309b0470a51ee760af9f3b450e4f3b295089bcf`, blob `b1d060cd4a0a6eb9381d88bb27645fcc897fe708`.
+- 30/30 node IDs enumerated; `S0` is `SOURCE-RECOVERED` (source documentation only), 29 nodes remain `UNKNOWN`. No implicit normative authority is assigned to the unknowns.
+- No changes to HTML, CORE, `main`, schedulers or production.
+
+### VERIFY
+- Remote read-back and JSON parsing: PASS.
+- 30 total nodes, uniqueness and exact S/M/G ID sets: PASS (programmatic manifest checks).
+- S0 pinned immutable revision format, single SOURCE-RECOVERED and 29 unbound UNKNOWN: PASS.
+- GitHub canonical section and source blob existence: PASS (read-only fetch).
+- Runtime manifest resolver/schema validator: NOT_IMPLEMENTED.
+- Read-only UI editor and local override isolation: NOT_IMPLEMENTED.
+- Browser E2E, XSS, offline, import/export and regression: NOT_RUN.
+- Owner acceptance and release v1.0: NOT_GRANTED.
+
+### NEXT_ACTION
+Implement a fail-closed resolver and schema validation for this one S0 binding; verify wrong revision/path/anchor, source drift, offline and malformed manifest before modifying the Workflow Studio UI. Then expand mappings only with individually verified sources. Continue router, GAP/Route Diff and real project E2E strictly in that order.
