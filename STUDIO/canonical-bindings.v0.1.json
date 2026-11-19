@@ -1,0 +1,313 @@
+{
+  "schema": "promtvn.canonical-bindings/v0.1",
+  "status": "ENGINEERING_CANDIDATE",
+  "sourceUi": {
+    "path": "STUDIO/PromptVN_Workflow_Studio_v05.html",
+    "revision": "63f79978c0423d5af10b49e99a20a5360294d0e3",
+    "blobSha": "499de605d690d4d6920ea5daf7238413dbbcf011"
+  },
+  "policy": "Only SOURCE-RECOVERED for exact source text checked; never imply runtime VERIFIED. UNKNOWN is not GAP. Project-specific canon takes precedence. Local overrides have no normative authority.",
+  "nodes": [
+    {
+      "nodeId": "S0",
+      "canonicalRepo": "Vutovk31/PromtVN",
+      "path": "CORE/MASTER_PROTOCOL.md",
+      "revision": "63f79978c0423d5af10b49e99a20a5360294d0e3",
+      "anchorOrRuleId": "## Routine (adaptive, not unconditional bureaucracy) / 1. **INTAKE**",
+      "authorityType": "PORTABLE_GUIDANCE",
+      "sourceStatus": "SOURCE-RECOVERED",
+      "lastVerified": "2026-11-19",
+      "sourceBlobSha": "45ef2ff211232b0e5eaf0dc1ec57b4803780c199"
+    },
+    {
+      "nodeId": "S1",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S2",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S3",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S4",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S5",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S6",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S7",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S8",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S9",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S10",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "S11",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M1",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M2",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M3",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M4",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M5",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M6",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M7",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M8",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M9",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M10",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M11",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M12",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "M13",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "G1",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "G2",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "G3",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "G4",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    },
+    {
+      "nodeId": "G5",
+      "canonicalRepo": null,
+      "path": null,
+      "revision": null,
+      "anchorOrRuleId": null,
+      "authorityType": "UNKNOWN",
+      "sourceStatus": "UNKNOWN",
+      "lastVerified": null
+    }
+  ]
+}
