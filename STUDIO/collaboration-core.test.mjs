@@ -11,7 +11,7 @@ assert.equal(change(graph,{...req,role:'owner'},null).code,'FORBIDDEN');
 const ok=change(graph,req);assert.equal(ok.ok,true);assert.equal(ok.graph.version,5);assert.equal(ok.graph.nodes[0].x,3);assert.equal(graph.nodes[0].x,1);
 assert.equal(change(ok.graph,req).code,'VERSION_CONFLICT');
 assert.equal(change(graph,{...req,workspaceId:'w2'}).code,'SCOPE_MISMATCH');
-assert.equal(change(graph,{...req,role:'viewer'}).code,'FORBIDDEN');
+assert.equal(change(graph,{...req,role:'viewer'}).ok,true); // client role is ignored; trusted auth governs
 assert.equal(change(graph,{...req,operation:{type:'move_node',nodeId:'S0',x:Infinity,y:5}}).code,'INVALID_OPERATION');
 assert.equal(change(graph,{...req,operation:{type:'delete_gate',nodeId:'G1'}}).code,'INVALID_OPERATION');
 assert.equal(change(graph,{...req,actorId:'../evil'}).code,'INVALID_ACTOR');
