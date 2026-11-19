@@ -282,7 +282,7 @@ importInput.onchange=async()=>{
      if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)||value.x<0||value.x>GRAPH_W-(nodes.find(n=>n.id===id)?.type==='module'?204:190)||value.y<0||value.y>GRAPH_H-110)throw Error('Недопустимые координаты: '+id);
      next.positions[id]={x:value.x,y:value.y};
     }else if(key==='colors'){
-     if(typeof value!=='string'||!Object.hasOwn(palette,value))throw Error('Недопустимый цвет: '+id);
+     if(typeof value!=='string'||!Object.prototype.hasOwnProperty.call(palette,value))throw Error('Недопустимый цвет: '+id);
      next.colors[id]=value;
     }else{
      if(typeof value!=='string'||value.length>12000)throw Error('Недопустимая заметка: '+id);
