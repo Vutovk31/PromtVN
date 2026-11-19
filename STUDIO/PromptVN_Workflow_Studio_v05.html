@@ -279,7 +279,7 @@ importInput.onchange=async()=>{
    for(const [id,value] of Object.entries(section)){
     if(!allowedIds.has(id))throw Error('Неизвестный блок: '+id);
     if(key==='positions'){
-     if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)||value.x<0||value.x>GRAPH_W-204||value.y<0||value.y>GRAPH_H-110)throw Error('Недопустимые координаты: '+id);
+     if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)||value.x<0||value.x>GRAPH_W-(nodes.find(n=>n.id===id)?.type==='module'?204:190)||value.y<0||value.y>GRAPH_H-110)throw Error('Недопустимые координаты: '+id);
      next.positions[id]={x:value.x,y:value.y};
     }else if(key==='colors'){
      if(typeof value!=='string'||!Object.hasOwn(palette,value))throw Error('Недопустимый цвет: '+id);
