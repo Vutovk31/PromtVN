@@ -193,7 +193,7 @@ const allowedIds=new Set(nodes.map(n=>n.id));
 const personal={positions:{},colors:{},notes:{}};
 window.personal=personal; // Shared read-only reference for existing graph JSON export.
 try{const raw=JSON.parse(localStorage.getItem(PERSONAL_KEY)||'{}');if(raw&&typeof raw==='object'){
- for(const n of nodes){const pos=raw.positions?.[n.id];if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x>=0&&pos.x<=GRAPH_W-204&&pos.y>=0&&pos.y<=GRAPH_H-105)personal.positions[n.id]={x:pos.x,y:pos.y};
+ for(const n of nodes){const pos=raw.positions?.[n.id];if(pos&&Number.isFinite(pos.x)&&Number.isFinite(pos.y)&&pos.x>=0&&pos.x<=GRAPH_W-(n.type==='module'?204:190)&&pos.y>=0&&pos.y<=GRAPH_H-105)personal.positions[n.id]={x:pos.x,y:pos.y};
  const color=raw.colors?.[n.id];if(typeof color==='string'&&Object.prototype.hasOwnProperty.call(palette,color))personal.colors[n.id]=color;
  const note=raw.notes?.[n.id];if(typeof note==='string')personal.notes[n.id]=note.slice(0,12000);
  }
