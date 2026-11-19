@@ -1,10 +1,11 @@
 /** Prompt VN collaboration primitive (not a server). Pure, fail-closed, no I/O. */
-export function applyGraphChange(current, request) {
+export function applyGraphChange(current, request, authorization) {
   if (!current || !Number.isSafeInteger(current.version) || current.version < 0 || !Array.isArray(current.nodes) || !Array.isArray(current.edges)) throw new Error('INVALID_GRAPH');
   if (!request || !Number.isSafeInteger(request.expectedVersion) || request.expectedVersion !== current.version) return {ok:false, code:'VERSION_CONFLICT', currentVersion:current.version};
   if (typeof request.actorId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(request.actorId)) return {ok:false, code:'INVALID_ACTOR'};
   if (request.workspaceId !== current.workspaceId || request.documentId !== current.documentId) return {ok:false, code:'SCOPE_MISMATCH'};
-  if (request.role !== 'owner' && request.role !== 'editor') return {ok:false, code:'FORBIDDEN'};
+  // Authorization must be supplied by a trusted server-side caller, never by request.role.
+  if (!authorization || authorization.actorId !== request.actorId || authorization.workspaceId !== current.workspaceId || (authorization.role !== 'owner' && authorization.role !== 'editor')) return {ok:false, code:'FORBIDDEN'};
   const op=request.operation;
   if (!op || op.type !== 'move_node' || typeof op.nodeId !== 'string' || !Number.isFinite(op.x) || !Number.isFinite(op.y) || op.x < 0 || op.y < 0 || op.x > 100000 || op.y > 100000) return {ok:false,code:'INVALID_OPERATION'};
   const idx=current.nodes.findIndex(n=>n.id===op.nodeId);
