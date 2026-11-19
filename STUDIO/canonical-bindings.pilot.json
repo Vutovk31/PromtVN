@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0-candidate",
+  "purpose": "Read-only binding manifest pilot; no runtime authority",
+  "sourceCommit": "63f79978c0423d5af10b49e99a20a5360294d0e3",
+  "bindings": [
+    {
+      "nodeId": "S0",
+      "nodeLabel": "INTAKE",
+      "source": {
+        "repository": "Vutovk31/PromtVN",
+        "path": "CORE/MASTER_PROTOCOL.md",
+        "commitSha": "63f79978c0423d5af10b49e99a20a5360294d0e3",
+        "blobSha": "45ef2ff211232b0e5eaf0dc1ec57b4803780c199",
+        "sectionHeading": "## Routine (adaptive, not unconditional bureaucracy)",
+        "ruleText": "1. **INTAKE** — restate objective and desired effect, identify project, owner, constraints, source and deliverable."
+      },
+      "authority": "PORTABLE_GUIDANCE",
+      "sourceStatus": "SOURCE-RECOVERED",
+      "executionStatus": "NOT_VERIFIED",
+      "localOverridePolicy": "SEPARATE_LOCAL_ONLY"
+    }
+  ],
+  "coverage": {
+    "actualNodes": 30,
+    "sourceRecovered": 1,
+    "unmapped": 29
+  },
+  "limitations": [
+    "Read-only reference; not connected to HTML UI",
+    "Pinned source retrieved via GitHub connector; no browser E2E",
+    "Source-recovered is not verified runtime behavior"
+  ]
+}
