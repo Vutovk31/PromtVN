@@ -1,3 +1,6 @@
+
+> **Workflow Studio:** owner-accepted visual editor v0.5 is available at [STUDIO/PromptVN_Workflow_Studio_v05.html](STUDIO/PromptVN_Workflow_Studio_v05.html) (2026-11-19). This is a local-only configuration and simulation interface; it is **not** a production agent runtime. The owner confirmed persistence across browser restarts. Full v1.0 acceptance remains pending: canonical rule provenance, real routing/mandatory gates, route diff, gap register, cross-browser evidence and an end-to-end project pilot. GitHub CORE remains the normative source. Do not treat SIMULATION_ONLY exports as execution evidence.
+
 # PromtVN — Universal Engineering Brain Pack
 
 **Статус:** `BASELINE · PORTABLE CORE · NOT PRODUCTION-RUNTIME` · **Версия:** `0.3.0` · **Дата исходной сборки:** `2026-11-14`.
