@@ -349,17 +349,26 @@ const ids=[...document.querySelectorAll('#canvas .node[data-id]')].map(n=>n.data
 const nodes=ids.map(id=>{const el=document.querySelector('#canvas .node[data-id="'+id+'"]');return {id,x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0}});
 let editor=createEditor({schema:'promptvn.graph-draft.v1',nodes,edges:[]});
 const overlay=document.createElementNS('http://www.w3.org/2000/svg','svg');
-overlay.setAttribute('viewBox','0 0 1320 1010');overlay.setAttribute('aria-label','Связи локального черновика');
+overlay.setAttribute('aria-label','Связи локального черновика');
 overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
 document.getElementById('canvas').appendChild(overlay);
 function drawDraft(){
  overlay.replaceChildren();
- const graph=editor.snapshot(),byNode=new Map(graph.nodes.map(n=>[n.id,n]));
+ const canvas=document.getElementById('canvas');
+ const width=canvas.scrollWidth,height=canvas.scrollHeight;
+ overlay.setAttribute('viewBox','0 0 '+width+' '+height);
+ overlay.setAttribute('width',String(width));overlay.setAttribute('height',String(height));
+ overlay.style.width=width+'px';overlay.style.height=height+'px';
+ const graph=editor.snapshot();
  for(const edge of graph.edges){
-  const a=byNode.get(edge.source),b=byNode.get(edge.target);if(!a||!b)continue;
+  const from=document.querySelector('#canvas .node[data-id="'+edge.source+'"]');
+  const to=document.querySelector('#canvas .node[data-id="'+edge.target+'"]');
+  if(!from||!to)continue;
   const path=document.createElementNS('http://www.w3.org/2000/svg','path');
-  const sx=a.x+95,sy=a.y+45,ex=b.x+95,ey=b.y+45;
-  path.setAttribute('d','M '+sx+' '+sy+' C '+(sx+60)+' '+sy+', '+(ex-60)+' '+ey+', '+ex+' '+ey);
+  const sx=from.offsetLeft+from.offsetWidth,sy=from.offsetTop+from.offsetHeight/2;
+  const ex=to.offsetLeft,ey=to.offsetTop+to.offsetHeight/2;
+  const dx=Math.max(36,Math.abs(ex-sx)/2);
+  path.setAttribute('d','M '+sx+' '+sy+' C '+(sx+dx)+' '+sy+', '+(ex-dx)+' '+ey+', '+ex+' '+ey);
   path.setAttribute('fill','none');path.setAttribute('stroke','#f5b544');path.setAttribute('stroke-width','3');path.setAttribute('stroke-dasharray','5 4');
   overlay.appendChild(path);
  }
