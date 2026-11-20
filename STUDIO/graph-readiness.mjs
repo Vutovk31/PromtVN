@@ -15,7 +15,7 @@ export function assessGraphReadiness(graph, evidence={}){
  let bypass=false;
  for(let i=0;i<q.length;i++){
   const [id,index]=q[i];
-  if(id==='S11'){if(index===REQUIRED.length)break;bypass=true;continue}
+  if(id==='S11'){if(index!==REQUIRED.length)bypass=true;continue}
   for(const next of adj.get(id)){
    let j=index;
    if(REQUIRED.includes(next)){
