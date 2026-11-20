@@ -77,3 +77,22 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Added 10 source-level assertions `STUDIO/engineering-timeline.test.mjs` (commit `be53d90cd9f6a6237ffd0ac3e835acd8622656ea`).
 - VERIFY: GitHub commits PASS; Node runtime tests NOT_RUN; browser integration NOT_IMPLEMENTED; cross-agent tests NOT_RUN. Do not claim beta-ready.
 - NEXT_ACTION: execute `node STUDIO/engineering-timeline.test.mjs` in authorized CI, fix failures, add read-only UI adapter to Workflow Studio; then run mobile/a11y and evidence parity checks.
+
+
+## SCHEDULED CYCLE 07 — 2026-11-20 11:00 MSK — QA/DevOps CI vertical slice
+### RESTORE
+- Fetched live `main/README.md`, feature branch Studio HTML, checkpoint, 30-node canonical manifest and timeline module. The historical baseline was not assumed current.
+- Manifest remains 30 entries by recorded inventory; source-binding S0 recovered, remaining 29 UNKNOWN per checkpoint. No new canonical authority granted.
+- Existing feature-branch collaboration core and timeline modules are separate from HTML; UI integration NOT_VERIFIED.
+### CHANGE
+- Created `.github/workflows/studio-unit.yml` (commit `4fb32733be8215d2b19c12b1ac308ded9614904c`), branch push / PR / manual triggers, read-only permissions, 10-minute timeout, Node regression commands for collaboration and timeline modules.
+### VERIFY
+- GitHub create-file acknowledged: PASS.
+- GitHub workflow runs for commit `4fb32733be8215d2b19c12b1ac308ded9614904c`: [] (no run surfaced by connector, which filters PR-triggered runs). Combined commit statuses: [].
+- Node test execution: NOT_RUN / NOT_VERIFIED; do not infer PASS from workflow existence.
+- Browser E2E, auth, Vercel preview: NOT_RUN; production NOT_DEPLOYED.
+### BLOCKERS / NEXT_ACTION
+- P0: obtain actual GitHub Actions run/check conclusion and logs; if workflow does not trigger, diagnose Actions permissions/configuration without bypassing checks.
+- P0: integrate one user-visible graph edit/save/reload vertical slice after CI is verifiable.
+- P1: integrate evidence-backed timeline projection into Studio UI; tests for EPT-01..10 and mobile a11y.
+- No changes to `main`, CORE, external canons, schedulers or production.
