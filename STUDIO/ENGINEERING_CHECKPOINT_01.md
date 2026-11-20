@@ -123,3 +123,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Added validator and unittest commands to EXISTING studio-unit.yml workflow (7980b6f03b20fdbf22e5cff8a30a07124a15af5c). No new scheduler/CI workflow/SSOT.
 - GitHub file writes PASS; validator runtime NOT_RUN; GitHub Actions run evidence NOT_OBSERVED; cross-host native discovery NOT_VERIFIED; beta NOT_READY.
 - NEXT_ACTION: execute skill validator and unittest in authorized runner, inspect actual workflow logs, fix any failure; then run two controlled task scenarios comparing outcomes with/without skill and integrate evidence-backed timeline UI.
+
+
+## SKILL-FIRST NEGATIVE TESTS — NEXT CYCLE (2026-11-20)
+- RESTORE: read exact skill validator, test source, skill entrypoint, references, catalog and existing GitHub Actions workflow. GitHub workflow-run lookup for prior checkpoint SHA returned empty PR-only list, so CI PASS remains UNKNOWN/NOT_RUN (not evidence of failure).
+- Added 7 focused unit test cases covering valid package, missing SKILL.md, malformed frontmatter, missing references, absent/duplicate catalog entry and missing workflow stage.
+- Test source commits: `acd037e479ed6f2fe1b0d6f224d49b5f87edcfc9`, newline fixture correction `cdd80d837d2d8a05e96d7c0affcb56157eac5ef2`. Existing workflow already invokes unittest discovery; no duplicate workflow created.
+- GitHub writes PASS; actual Python test execution NOT_RUN; cross-host skill discovery NOT_VERIFIED; integration into Workflow Studio NOT_IMPLEMENTED.
+- NEXT: execute Python validator and unittest in authorized CI and inspect run/job logs; fix any failures, then evaluate two real task scenarios with vs without skill.
