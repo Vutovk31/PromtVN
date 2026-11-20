@@ -223,3 +223,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - SECURITY SCOPE: preflight is pure advisory and deliberately fails closed in UI until an authenticated, verified approval-evidence adapter exists. Client-side evidence cannot grant execution authorization. No backend, server-side RBAC, production execution or deployment.
 - VERIFICATION: GitHub writes PASS; exact committed-source tests NOT_RUN, browser E2E NOT_RUN, GitHub Actions job logs NOT_VERIFIED. No new verified 100-cycle completion is claimed.
 - NEXT P0: obtain CI run logs or verified source materialization and run Node/Chromium tests; repair any failures. Then integrate authenticated evidence adapter and server-enforced gates, not client asserted approvals. Keep existing automation enabled, feature branch unmerged.
+
+
+## GAP REGISTER — 2026-11-20 / ENGINEERING CYCLE
+- RESTORE: fetched live `STUDIO/deterministic-router.mjs`, `STUDIO/graph-readiness.mjs`, `STUDIO/graph-editor.mjs`, existing CI workflow and checkpoint from `engineering/collab-optimistic-v1`.
+- ACCEPTANCE: UNKNOWN is distinct from GAP; creation starts UNKNOWN; manual transition records owner, reason, HTTPS provenance and timestamp; invalid transition, malformed provenance, stale chronology and duplicate IDs rejected; import/export is local only. No claims of verified provenance or server audit.
+- IMPLEMENT: `STUDIO/gap-register.mjs` commit `1c3976c7b5ad0975cf3f136d469d3d8ea7b25a1f`; regression `STUDIO/gap-register.test.mjs` commit `b79a7b8a227025a9ab84dc0868e92e7161e7abdf`; existing CI workflow updated commit `7b839c3935c699cb29088f37249eaceb5b28b90a`.
+- EXECUTION EVIDENCE: a closely related but not byte-identical local Node 22 implementation executed 18/18 assertions PASS in /mnt/data/promptvn-cycle; committed source tests NOT_RUN, GitHub Actions status NOT_VERIFIED, browser integration NOT_RUN. No verified engineering cycle counted toward 100 from this commit alone.
+- LIMITATIONS: module is a candidate pure local register, not wired to HTML or persistent backend; provenance URLs are user-supplied, not independently authenticated; no RBAC or audit immutability. Existing CORE and main untouched.
+- NEXT: run exact committed source tests, inspect CI logs, integrate GAP register into existing Studio with local draft and explicit unverified provenance, then implement side-effect-free Route Diff. Continue existing automation without new scheduler/SSOT.
