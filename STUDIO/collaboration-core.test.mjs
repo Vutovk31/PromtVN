@@ -21,4 +21,6 @@ assert.equal(change(graph,{...req,operation:{type:'move_node',nodeId:'missing',x
 assert.equal(change({...graph,nodes:[...graph.nodes,{id:'S0',x:10,y:10}]},req).code,'INVALID_GRAPH_IDS');
 assert.equal(change({...graph,nodes:[...graph.nodes,{x:10,y:10}]},req).code,'INVALID_GRAPH_IDS');
 assert.equal(change({...graph,version:Number.MAX_SAFE_INTEGER},{...req,expectedVersion:Number.MAX_SAFE_INTEGER}).code,'VERSION_EXHAUSTED');
-console.log('PASS 17/17 collaboration-core unit assertions');
+assert.equal(change({...graph,nodes:[{id:'',x:1,y:2}]},req).code,'INVALID_GRAPH_IDS');
+assert.equal(change({...graph,nodes:[{id:'../evil',x:1,y:2}]},req).code,'INVALID_GRAPH_IDS');
+console.log('PASS 19/19 collaboration-core unit assertions');
