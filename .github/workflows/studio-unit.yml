@@ -1,0 +1,21 @@
+name: Prompt VN Studio checks
+on:
+  push:
+    branches:
+      - engineering/collab-optimistic-v1
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Node runtime
+        run: node --version
+      - name: Collaboration core regression
+        run: node STUDIO/collaboration-core.test.mjs
+      - name: Engineering timeline regression
+        run: node STUDIO/engineering-timeline.test.mjs
