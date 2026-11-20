@@ -22,4 +22,8 @@ const detour=['X1','X2','X3','X4','X5','X6','X7'];
 const extraNodes=detour.map((id,i)=>({id,x:20+i,y:0}));
 const detourEdges=[...detour.map((id,i)=>({id:'D'+i,source:i===0?'S0':detour[i-1],target:id})),{id:'D7',source:'X7',target:'S11'}];
 check(()=>assert.equal(assessGraphReadiness({...graph,nodes:[...nodes,...extraNodes],edges:[...edges,...detourEdges]},evidence).code,'GATE_BYPASS'));
+// Evidence URLs are untrusted input; a mere https:// prefix is insufficient.
+for(const url of ['https://','https://user:pass@host.test/','https://example.org/#fragment','https://example.org:invalid/path']){
+ check(()=>assert.equal(assessGraphReadiness(graph,{...evidence,G1:{...evidence.G1,evidence_url:url}}).code,'MISSING_APPROVAL_EVIDENCE'));
+}
 console.log('PASS '+count+' graph preflight assertions');
