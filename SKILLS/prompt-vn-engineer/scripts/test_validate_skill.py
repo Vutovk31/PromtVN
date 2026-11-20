@@ -1,5 +1,7 @@
 import importlib.util
 from pathlib import Path
+from unittest.mock import patch
+import csv
 import tempfile
 import unittest
 
@@ -11,10 +13,43 @@ spec.loader.exec_module(module)
 class SkillContractTests(unittest.TestCase):
     def test_current_package(self):
         self.assertEqual(module.validate(), [])
-    def test_name_format(self):
-        self.assertRegex("prompt-vn-engineer", r"^[a-z0-9-]{1,64}$")
-    def test_reference_count(self):
-        self.assertEqual(len(module.REFS), 2)
+
+    def test_missing_skill_is_rejected(self):
+        with patch.object(module, "SKILL", Path("/nonexistent/SKILL.md")):
+            self.assertIn("SKILL.md missing", module.validate())
+
+    def test_invalid_frontmatter_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            skill = Path(directory) / "SKILL.md"
+            skill.write_text("name: invalid\\ndescription: missing delimiters", encoding="utf-8")
+            with patch.object(module, "SKILL", skill):
+                self.assertIn("Missing YAML frontmatter", module.validate())
+
+    def test_missing_reference_is_rejected(self):
+        with patch.object(module, "REFS", ["nonexistent-reference.md"]):
+            self.assertTrue(any("Missing reference" in error for error in module.validate()))
+
+    def test_missing_catalog_entry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            catalog = Path(directory) / "catalog.csv"
+            catalog.write_text("Skill,Description,Path,Status\\nother,other,other,PROPOSED\\n", encoding="utf-8")
+            with patch.object(module, "CATALOG", catalog):
+                self.assertIn("Expected exactly one skill catalog entry", module.validate())
+
+    def test_duplicate_catalog_entry_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            catalog = Path(directory) / "catalog.csv"
+            row = "prompt-vn-engineer,desc,SKILLS/prompt-vn-engineer/SKILL.md,PROPOSED\\n"
+            catalog.write_text("Skill,Description,Path,Status\\n" + row + row, encoding="utf-8")
+            with patch.object(module, "CATALOG", catalog):
+                self.assertIn("Expected exactly one skill catalog entry", module.validate())
+
+    def test_missing_workflow_stage_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            skill = Path(directory) / "SKILL.md"
+            skill.write_text("---\\nname: prompt-vn-engineer\\ndescription: A sufficiently long description of this engineering skill and when to use it.\\n---\\nRESTORE ROUTE PLAN EXECUTE VERIFY", encoding="utf-8")
+            with patch.object(module, "SKILL", skill):
+                self.assertIn("Missing workflow stage: RECORD", module.validate())
 
 if __name__ == "__main__":
     unittest.main()
