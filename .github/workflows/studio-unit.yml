@@ -19,3 +19,5 @@ jobs:
         run: node STUDIO/collaboration-core.test.mjs
       - name: Engineering timeline regression
         run: node STUDIO/engineering-timeline.test.mjs
+      - name: Deterministic router regression
+        run: node STUDIO/deterministic-router.test.mjs
