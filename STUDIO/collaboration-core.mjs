@@ -15,6 +15,18 @@ export function applyGraphChange(current, request, authorization) {
   // Validate edge references before applying changes; never preserve dangling or ambiguous links.
   const nodeIds=new Set(current.nodes.map(n=>n.id));
   if (current.edges.some(e=>!e || typeof e.id!=='string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(e.id) || typeof e.source!=='string' || typeof e.target!=='string' || !nodeIds.has(e.source) || !nodeIds.has(e.target)) || new Set(current.edges.map(e=>e.id)).size!==current.edges.length) return {ok:false,code:'INVALID_GRAPH_EDGES'};
+  // Existing graph must be a DAG. Self-loops and indirect cycles are invalid even for a move.
+  const adjacency=new Map(current.nodes.map(n=>[n.id,[]]));
+  for (const edge of current.edges) adjacency.get(edge.source).push(edge.target);
+  const visiting=new Set(),visited=new Set();
+  function hasCycle(id) {
+    if (visiting.has(id)) return true;
+    if (visited.has(id)) return false;
+    visiting.add(id);
+    for (const target of adjacency.get(id)) if (hasCycle(target)) return true;
+    visiting.delete(id); visited.add(id); return false;
+  }
+  if (current.nodes.some(n=>hasCycle(n.id))) return {ok:false,code:'GRAPH_CYCLE'};
   const idx=current.nodes.findIndex(n=>n.id===op.nodeId);
   if (idx<0) return {ok:false,code:'NODE_NOT_FOUND'};
   const nodes=current.nodes.map((n,i)=>i===idx?{...n,x:op.x,y:op.y}:n);
