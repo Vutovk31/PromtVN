@@ -276,3 +276,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - TEST MATRIX: GitHub file writes PASS; static assertions AUTHORED, NOT_RUN; exact committed Node tests NOT_RUN; browser end-to-end NOT_RUN; GitHub Actions run status NOT_VERIFIED; security/backend authorization NOT_IMPLEMENTED. This does NOT count as verified cycle toward 100.
 - P0: obtain authenticated Actions run list (including push-triggered runs) or checkout exact source via authorized runner; execute unit tests and inspect logs; perform browser acceptance. P1: server-side auth/workspaces/CAS and real gate enforcement. Do not merge or deploy.
 - NEXT TASK: inspect CI runs with a non-PR-filtered endpoint and actual job logs; fix test failures before extending features. Preserve existing hourly automation and one checkpoint.
+
+
+## UI REFERENCE INTEGRATION — 2026-11-20 — VibePrompt (candidate)
+- Owner authorized adding the VibePrompt UI prompt collection as design reference for Prompt VN. External website https://vibeprompts.dev/ displayed 286 prompts across 15 categories at inspection; the full third-party corpus was **not** copied.
+- Added optional lazy-loaded category map and security/quality invocation contract: `SKILLS/prompt-vn-engineer/references/ui-prompt-library.md`, commit `a48a9facc48a72b9b4ffbbe9c14a5206dfdead2f`.
+- Linked reference from portable skill `SKILLS/prompt-vn-engineer/SKILL.md`, commit `4a988339a14b8be4b348f825b25f10f8836d7559`.
+- VERIFY: GitHub fetch/readback PASS (reference file exists, skill points to it, 15 category rows); site catalog count verified from live public page. Runtime skill discovery NOT_RUN; actual UI generation NOT_RUN; accessibility/browser E2E NOT_RUN; CI NOT_VERIFIED.
+- This is a documentation/skill integration, **not a counted verified engineering cycle** toward the 100 target. No CORE changes, no new runtime, no main merge or deployment.
+- NEXT: recover CI and test the actual Studio edit→validate→save→reload browser vertical slice; independently validate UI reference routing in a real UI task.
