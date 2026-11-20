@@ -35,5 +35,10 @@ assert.match(html,/НЕ ВЕРИФИЦИРОВАНЫ/,'Untrusted import summary 
 assert.match(html,/replaceChildren\(fragment\)/,'Use DOM nodes for imported data');
 assert.match(html,/const saved=localStorage\.getItem\(key\);[\s\S]*?editor\.importJSON\(saved\)/,'Page reload must validate and restore saved graph draft');
 assert.match(html,/Сохранённый черновик отклонён/,'Invalid saved draft must be rejected visibly');
+assert.match(html,/id="graph-block-id"/,'Per-block export selector exists');
+assert.match(html,/id="graph-export-block"/,'Per-block export action exists');
+assert.match(html,/schema:'promptvn.graph-block.v1'/,'Fragment has separate non-importable schema');
+assert.match(html,/graph.edges.filter\(e=>e.source===id\|\|e.target===id\)/,'Only incident edges are exported');
+assert.match(html,/const id=blockSelect.value,graph=editor.snapshot\(\)/,'Export must not mutate graph');
 assert.doesNotMatch(html,/eval\s*\(/,'No eval in Studio HTML');
 console.log('PASS: Studio inline JavaScript parses and progress UI structural contract holds');
