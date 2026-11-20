@@ -26,5 +26,7 @@ assert.equal(change({...graph,nodes:[{id:'../evil',x:1,y:2}]},req).code,'INVALID
 assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'MISSING'}]},req).code,'INVALID_GRAPH_EDGES');
 assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'},{id:'E1',source:'S0',target:'S0'}]},req).code,'INVALID_GRAPH_EDGES');
 assert.equal(change({...graph,edges:[{id:'../bad',source:'S0',target:'S0'}]},req).code,'INVALID_GRAPH_EDGES');
-assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'}]},req).ok,true);
-console.log('PASS 23/23 collaboration-core unit assertions');
+assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'}]},req).code,'GRAPH_CYCLE');
+assert.equal(change({...graph,nodes:[...graph.nodes,{id:'S1',x:1,y:2}],edges:[{id:'E1',source:'S0',target:'S1'}]},req).ok,true);
+assert.equal(change({...graph,nodes:[...graph.nodes,{id:'S1',x:1,y:2}],edges:[{id:'E1',source:'S0',target:'S1'},{id:'E2',source:'S1',target:'S0'}]},req).code,'GRAPH_CYCLE');
+console.log('PASS 25/25 collaboration-core unit assertions');
