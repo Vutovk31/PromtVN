@@ -1,0 +1,16 @@
+import {strict as assert} from 'node:assert';
+import {projectTimeline} from './engineering-timeline.mjs';
+const base={project:'Demo',observed_at:'2026-11-20T12:00:00+03:00',source:{checkpoint:'STUDIO/ENGINEERING_CHECKPOINT_01.md',revision:'UNKNOWN'},slots:[{id:'H01',planned_at:'2026-11-20T11:00:00+03:00',specialty:'QA',objective:'Run tests',state:'PLANNED',tests:'NOT_RUN',evidence:[],blocker:null}]};
+const copy=x=>JSON.parse(JSON.stringify(x));
+const p=projectTimeline(base);
+assert.equal(p.json.slots[0].state,'PLANNED');
+assert.match(p.markdown,/PLANNED/);
+assert.equal(p.json.source.revision,'UNKNOWN');
+assert.throws(()=>projectTimeline({...base,slots:[{...base.slots[0],state:'VERIFIED'}]}),/UNVERIFIED_COMPLETION/);
+assert.throws(()=>projectTimeline({...base,slots:[base.slots[0],base.slots[0]]}),/INVALID_TIMELINE_SLOT/);
+assert.throws(()=>projectTimeline({...base,slots:[{...base.slots[0],state:'GAP'}]}),/INVALID_TIMELINE_SLOT/);
+assert.throws(()=>projectTimeline({...base,slots:[{...base.slots[0],evidence:['javascript:alert(1)']}]}),/INVALID_TIMELINE_SLOT/);
+const verified=copy(base);verified.slots[0].state='VERIFIED';verified.slots[0].tests='PASS';verified.slots[0].evidence=['https://example.org/test-run'];assert.equal(projectTimeline(verified).json.slots[0].state,'VERIFIED');
+assert.equal(base.slots[0].state,'PLANNED');
+assert.throws(()=>projectTimeline({...base,observed_at:'yesterday'}),/INVALID_TIMELINE_INPUT/);
+console.log('PASS 10/10 timeline assertions');
