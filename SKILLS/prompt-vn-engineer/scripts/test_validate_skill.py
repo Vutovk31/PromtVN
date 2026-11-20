@@ -14,6 +14,12 @@ class SkillContractTests(unittest.TestCase):
     def test_current_package(self):
         self.assertEqual(module.validate(), [])
 
+    def test_repo_root_resolves_to_existing_catalog_and_skill(self):
+        self.assertEqual(module.ROOT, SCRIPT.resolve().parents[3])
+        self.assertTrue((module.ROOT / "CORE/MASTER_PROTOCOL.md").is_file())
+        self.assertTrue(module.SKILL.is_file())
+        self.assertTrue(module.CATALOG.is_file())
+
     def test_missing_skill_is_rejected(self):
         with patch.object(module, "SKILL", Path("/nonexistent/SKILL.md")):
             self.assertIn("SKILL.md missing", module.validate())
