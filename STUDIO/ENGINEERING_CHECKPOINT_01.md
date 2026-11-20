@@ -148,3 +148,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: CI runtime evidence missing; user-visible graph edit→save→reload and route→gates not independently accepted. P1: backend auth, isolation and two-user concurrency; P2: timeline presentation.
 - NEXT TASK: obtain authorized runner execution of `python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py` and `python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'` plus existing Node tests, capture run URL/logs. If runner still unavailable, implement a directly integrated graph editor vertical slice with independent testable acceptance criteria on feature branch. No production deploy.
 - ETA: cannot estimate Beta 1.0 reliably without CI/browser/backend access; confidence LOW. Existing hourly automation stays enabled.
+
+
+## SKILL-FIRST STUDIO UI VERTICAL SLICE — 2026-11-20
+- RESTORE: inspected live feature branch `STUDIO/PromptVN_Workflow_Studio_v05.html` and existing SKILL.md references; local git network probe failed DNS resolution for github.com, so remote CI cannot be executed from this runtime.
+- IMPLEMENT: added accessible Skill-first disclosure button and inline panel to EXISTING Workflow Studio HTML, with links to `SKILLS/prompt-vn-engineer/SKILL.md` and this checkpoint; explicitly labels skill loading, beta and tests unverified. Commit `cd49c4d0d26efbf44b62675bd32c14a65000d21d`.
+- Acceptance source review: panel markup, button aria-expanded/aria-controls and event binding added; HTML write PASS; browser interaction and mobile accessibility NOT_RUN; no automatic Skill discovery or actual execution claimed.
+- P0: GitHub Actions verified test run still missing; P1: actual timeline data binding and graph editor E2E still missing. Do not merge or deploy.
+- NEXT_ACTION: run browser/CI test of button disclosure and mobile viewport; bind read-only progress projection to real checkpoint via an authorized adapter, without hardcoded VERIFIED states.
