@@ -156,3 +156,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Acceptance source review: panel markup, button aria-expanded/aria-controls and event binding added; HTML write PASS; browser interaction and mobile accessibility NOT_RUN; no automatic Skill discovery or actual execution claimed.
 - P0: GitHub Actions verified test run still missing; P1: actual timeline data binding and graph editor E2E still missing. Do not merge or deploy.
 - NEXT_ACTION: run browser/CI test of button disclosure and mobile viewport; bind read-only progress projection to real checkpoint via an authorized adapter, without hardcoded VERIFIED states.
+
+
+## EPT UI LOCAL JSON IMPORT SLICE — 2026-11-20
+- RESTORE: read existing `STUDIO/engineering-timeline.mjs`, its tests, EPT spec, and actual HTML feature-branch source.
+- IMPLEMENT: `STUDIO/PromptVN_Workflow_Studio_v05.html` now includes a user-facing local JSON import of `promptvn.progress.v0.1`, ordered progress slots, evidence links, and reset control. Validation rejects malformed schema, duplicate IDs, unknown states/tests, unsupported evidence URLs and VERIFIED without PASS/evidence; size capped at 200 KB. Uses DOM textContent (not imported HTML); does not store or execute imported data. Commit `c12096ff020da4426efe5c8cedd7eb9b2e7a2d17`.
+- Source-level review PASS; browser/mobile integration NOT_RUN; CI execution NOT_VERIFIED. The imported JSON source is self-declared and not independently authenticated. No actual checkpoint-to-JSON adapter or native skill discovery implemented; no Beta claim.
+- NEXT: browser test import with valid, invalid and forged VERIFIED fixtures, mobile/a11y test; connect read-only verified checkpoint adapter with provenance and source SHA; preserve fail-closed rules.
