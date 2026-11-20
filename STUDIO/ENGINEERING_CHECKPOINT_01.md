@@ -131,3 +131,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Test source commits: `acd037e479ed6f2fe1b0d6f224d49b5f87edcfc9`, newline fixture correction `cdd80d837d2d8a05e96d7c0affcb56157eac5ef2`. Existing workflow already invokes unittest discovery; no duplicate workflow created.
 - GitHub writes PASS; actual Python test execution NOT_RUN; cross-host skill discovery NOT_VERIFIED; integration into Workflow Studio NOT_IMPLEMENTED.
 - NEXT: execute Python validator and unittest in authorized CI and inspect run/job logs; fix any failures, then evaluate two real task scenarios with vs without skill.
+
+
+## SKILL-FIRST CI ROOT-CAUSE CYCLE — 2026-11-20
+- RESTORE: fetched actual `SKILLS/prompt-vn-engineer/scripts/validate_skill.py`, seven test cases, `KNOWLEDGE_SOURCES/SKILL_CATALOG.csv`, and `.github/workflows/studio-unit.yml` from feature branch.
+- ROOT CAUSE: validator used `Path(__file__).resolve().parents[2]`, which points to `SKILLS/`, not repository root, when file lives under `SKILLS/prompt-vn-engineer/scripts/`. Prior fix was incorrect. Replaced with `parents[3]`, commit `7d8968155c2b7961fcb581f47b350c4ec99d591b`.
+- Existing workflow invokes validator and unittest; no new workflow. Actual GitHub Actions run outcome still NOT_OBSERVED; tests NOT_RUN in this interaction. Source-level path review PASS, runtime PASS NOT_CLAIMED.
+- NEXT_ACTION: run workflow and capture actual job logs; if successful, compare two controlled task scenarios with/without skill, then integrate timeline into Studio UI. Preserve existing hourly automation and security gates.
