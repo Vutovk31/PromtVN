@@ -6,6 +6,8 @@ export function applyGraphChange(current, request, authorization) {
   if (request.workspaceId !== current.workspaceId || request.documentId !== current.documentId) return {ok:false, code:'SCOPE_MISMATCH'};
   // Authorization must be supplied by a trusted server-side caller, never by request.role.
   if (!authorization || authorization.actorId !== request.actorId || authorization.workspaceId !== current.workspaceId || authorization.documentId !== current.documentId || (authorization.role !== 'owner' && authorization.role !== 'editor')) return {ok:false, code:'FORBIDDEN'};
+  // Increment must remain exactly representable for optimistic concurrency.
+  if (current.version === Number.MAX_SAFE_INTEGER) return {ok:false,code:'VERSION_EXHAUSTED',currentVersion:current.version};
   const op=request.operation;
   if (!op || op.type !== 'move_node' || typeof op.nodeId !== 'string' || !Number.isFinite(op.x) || !Number.isFinite(op.y) || op.x < 0 || op.y < 0 || op.x > 100000 || op.y > 100000) return {ok:false,code:'INVALID_OPERATION'};
   // Ambiguous identifiers must not select an arbitrary node in a shared document.
