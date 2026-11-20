@@ -232,3 +232,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - EXECUTION EVIDENCE: a closely related but not byte-identical local Node 22 implementation executed 18/18 assertions PASS in /mnt/data/promptvn-cycle; committed source tests NOT_RUN, GitHub Actions status NOT_VERIFIED, browser integration NOT_RUN. No verified engineering cycle counted toward 100 from this commit alone.
 - LIMITATIONS: module is a candidate pure local register, not wired to HTML or persistent backend; provenance URLs are user-supplied, not independently authenticated; no RBAC or audit immutability. Existing CORE and main untouched.
 - NEXT: run exact committed source tests, inspect CI logs, integrate GAP register into existing Studio with local draft and explicit unverified provenance, then implement side-effect-free Route Diff. Continue existing automation without new scheduler/SSOT.
+
+
+## GAP REGISTER UI INTEGRATION — 2026-11-20 15:57 MSK
+- RESTORE: fetched live Studio HTML, GAP module, and checkpoint on feature branch. Prior module existed but was not integrated into HTML.
+- ACCEPTANCE: UI creates UNKNOWN records, manually transitions with owner/reason/HTTPS source/timestamp, displays history count, local browser save/reload and JSON import/export. Provenance explicitly unverified, no server auth or permission to execute.
+- IMPLEMENT: `STUDIO/PromptVN_Workflow_Studio_v05.html` commit `ec064a20154f291d087221926ed3fbdd23a55341`. Existing GAP module imported as browser ES module, no new runtime/SSOT.
+- TEST: source write PASS; committed-source Node tests NOT_RUN; browser E2E NOT_RUN; GitHub Actions result NOT_VERIFIED. No cycle marked VERIFIED toward 100.
+- RISKS: imported user-supplied HTTPS provenance is not authenticated; localStorage only; UI requires HTTP(S) module loading; browser Safari/mobile not checked.
+- NEXT P0: execute exact committed source tests and inspect CI; test GAP create→transition→save→reload→import in browser; add Route Diff read-only integration.
