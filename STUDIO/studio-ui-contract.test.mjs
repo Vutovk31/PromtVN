@@ -9,6 +9,8 @@ for(const [i,script] of scripts.entries()){
  if(script.source.trim() && !/type=["']module["']/.test(script.attrs))assert.doesNotThrow(()=>new vm.Script(script.source,{filename:'studio-inline-'+i+'.js'}));
 }
 assert.match(html,/import \{createEditor\} from '\.\/graph-editor\.mjs'/,'Graph editor must be imported into the UI');
+assert.match(html,/function drawDraft\(\)/,'Graph draft must render its own SVG overlay');
+assert.match(html,/show\(message\)\{drawDraft\(\)/,'Graph edits must redraw draft edges');
 for(const id of ['timeline-import','timeline-clear','timeline-status','timeline-items','skill-info-toggle','skill-info-panel']){
  assert.match(html,new RegExp('id="'+id+'"'),'Required UI element '+id);
 }
