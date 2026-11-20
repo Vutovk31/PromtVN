@@ -23,4 +23,8 @@ assert.equal(change({...graph,nodes:[...graph.nodes,{x:10,y:10}]},req).code,'INV
 assert.equal(change({...graph,version:Number.MAX_SAFE_INTEGER},{...req,expectedVersion:Number.MAX_SAFE_INTEGER}).code,'VERSION_EXHAUSTED');
 assert.equal(change({...graph,nodes:[{id:'',x:1,y:2}]},req).code,'INVALID_GRAPH_IDS');
 assert.equal(change({...graph,nodes:[{id:'../evil',x:1,y:2}]},req).code,'INVALID_GRAPH_IDS');
-console.log('PASS 19/19 collaboration-core unit assertions');
+assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'MISSING'}]},req).code,'INVALID_GRAPH_EDGES');
+assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'},{id:'E1',source:'S0',target:'S0'}]},req).code,'INVALID_GRAPH_EDGES');
+assert.equal(change({...graph,edges:[{id:'../bad',source:'S0',target:'S0'}]},req).code,'INVALID_GRAPH_EDGES');
+assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'}]},req).ok,true);
+console.log('PASS 23/23 collaboration-core unit assertions');
