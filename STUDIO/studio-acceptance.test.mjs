@@ -36,4 +36,5 @@ check('invalid imported cycle rejected without mutation',()=>{
  assert.deepEqual(reloaded.snapshot(),before);
 });
 check('valid imported graph keeps readiness',()=>assert.equal(assessGraphReadiness(reloaded.snapshot(),e).code,'PREFLIGHT_ONLY'));
-console.log('PASS '+assertions+' integrated editor/readiness assertions; route diff baseline available '+Boolean(baseline));
+check('Route Diff compares baseline without side effects',()=>{const before=reloaded.snapshot();const diff=compareRoutes(baseline,before);assert.equal(diff.ok,true);assert.equal(diff.readOnly,true);assert.equal(diff.addedEdges.length,6);assert.deepEqual(reloaded.snapshot(),before)});
+console.log('PASS '+assertions+' integrated editor/readiness/diff assertions');
