@@ -404,7 +404,14 @@ byId('graph-save').addEventListener('click',()=>{try{localStorage.setItem(key,ed
 byId('graph-reload').addEventListener('click',()=>{try{const data=localStorage.getItem(key);if(!data)throw Error('Нет сохранённого черновика');const result=editor.importJSON(data);show(result.ok?'Черновик восстановлен':'Импорт отклонён: '+result.code)}catch(err){show('Загрузка недоступна: '+err.message)}});
 byId('graph-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([editor.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-graph-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 byId('graph-import').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>200000){show('Файл больше 200 КБ');return}try{const result=editor.importJSON(await file.text());show(result.ok?'Черновик импортирован':'Импорт отклонён: '+result.code)}catch(err){show('Ошибка чтения: '+err.message)}});
-show('Локальный редактор готов; демонстрационный граф не изменён');
+// Restore only validated local drafts on page reload; malformed storage is never applied.
+try {
+ const saved=localStorage.getItem(key);
+ if(saved){
+  const result=editor.importJSON(saved);
+  show(result.ok?'Сохранённый локальный черновик восстановлен после перезагрузки':'Сохранённый черновик отклонён: '+result.code+'; текущий граф не изменён');
+ } else show('Локальный редактор готов; сохранённого черновика нет');
+} catch(err){show('Автовосстановление недоступно: '+err.message+'; текущий граф не изменён')}
 </script><script type="module">
 import {createGapRegister} from './gap-register.mjs';
 const get=id=>document.getElementById(id), status=get('gap-status'), items=get('gap-items');
