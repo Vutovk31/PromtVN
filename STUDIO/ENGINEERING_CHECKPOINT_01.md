@@ -179,3 +179,13 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - INTEGRATION: existing `.github/workflows/studio-unit.yml` now runs `node STUDIO/studio-ui-contract.test.mjs` alongside existing checks. Commit `85c6e778d8032d1c5060211bb6e95287049c6cf2`. No new workflow, scheduler, SSOT or runtime.
 - SOURCE WRITES PASS; test execution NOT_RUN; browser interaction/mobile E2E NOT_RUN; GitHub Actions run status NOT_VERIFIED. Static contract tests do not substitute for browser or integration tests.
 - NEXT: obtain actual GitHub Actions run/job result and inspect failures; then add browser acceptance for valid/invalid/forged progress imports and return to graph edit→validate→save→reload P0 user-facing slice.
+
+
+## OWNER REQUEST: 100 LOGICALLY SEQUENTIAL CYCLES IN ONE REQUEST — 2026-11-20
+- INTERPRETATION: 100 is a requested target, not an authorization to fabricate 100 completed, verified cycles. This request delivered ONE coherent graph-editor vertical slice and a local prototype test run; remaining cycles are not claimed.
+- RESTORE: fetched live feature-branch HTML, collaboration primitive, existing tests, and checkpoint; local `git ls-remote` failed DNS for github.com. No claim that historical main SHA is current.
+- ACCEPTANCE: graph draft can connect/disconnect, move/reorder, undo/redo, JSON export/import; reject invalid graph, duplicate edges, cycles, missing G1–G5, invalid reorder and unsupported operations. These are LOCAL DRAFT operations, not actual gate enforcement or authenticated persistence.
+- IMPLEMENT: `STUDIO/graph-editor.mjs` commit `b6dbe81d0b82dcc0cb939ef56ae2c69164270845`; `STUDIO/graph-editor.test.mjs` commit `ff2977011a36da3a0a520a8091648040d16bc093`; existing workflow extended with graph test commit `8efa8eca87e4be764f3096e6b30a0f0d65039b7a`.
+- TEST EVIDENCE: local Node 22 executed a prototype of the graph editor and reported `PASS 25 graph editor assertions`. The committed GitHub implementation was authored separately and is not byte-identical to the prototype; therefore committed-code runtime tests are NOT_RUN and CI status NOT_VERIFIED. GitHub file writes PASS. No browser E2E.
+- P0: obtain exact committed-source CI PASS and inspect job logs; integrate graph draft editor into existing HTML with real save/reload and browser acceptance. P1: actual G1–G5 execution enforcement, auth and workspace isolation. P2: timeline display.
+- STOP CONDITIONS: no merge, production deployment, or claim of 100 completed cycles without independent evidence. No new automation, scheduler, runtime, or SSOT. Existing hourly task remains untouched.
