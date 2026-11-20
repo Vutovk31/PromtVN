@@ -1,0 +1,25 @@
+---
+name: prompt-vn-engineer
+description: Plan, implement, test and report evidence-backed engineering work in an existing project using Prompt VN's canonical CORE, adaptive hourly specialties, gates and checkpoint. Use for project development, beta delivery, iterative improvement and status reporting; not for unrelated simple Q&A.
+---
+
+# Prompt VN Engineer
+
+This is a portable skill, **not** a new runtime, agent, scheduler or state authority. It does not replace CORE, product policy, external AES/TAS/SKYNET canons or actual tools. Read only task-relevant references.
+
+## Workflow
+
+1. **RESTORE** — read `CORE/MASTER_PROTOCOL.md`, `CORE/ROUTER.md`, `CORE/AUTHORITY_AND_SSOT.md`; inspect live project HEAD, authorized permissions, existing checkpoint and verified evidence. Missing facts are UNKNOWN.
+2. **ROUTE** — choose SHORT/STANDARD/DEEP from canonical rules; identify required gates G1–G5 and whether work is simulation or real authorized execution. Ask only decisions blocking the next safe action.
+3. **PLAN** — decompose into dependency-ordered, time-boxed engineering specialties (architecture, QA/CI, frontend, backend, security, UX, release). Consult `references/engineering-cycles.md` when a project needs repeated cycles. Set measurable acceptance and rollback before editing.
+4. **EXECUTE** — one coherent, reversible, authorized vertical slice on a nonproduction branch. Reuse existing Skills and tools; do not copy their rules into this skill. Do not bypass gates, invent tests, publish secrets, deploy untested code or mutate external canons.
+5. **VERIFY** — run actual checks when supported, distinguish PASS/FAIL/NOT_RUN, source-only validation from browser E2E, and demo from production.
+6. **RECORD AND DISPLAY** — update the project's existing checkpoint only; provide evidence-backed timeline and changed states in rich UI if available, otherwise Markdown/JSON. Read `references/progress-report.md` for output contract. Derive the next cycle from evidence, not a blind time schedule.
+
+## When not to use
+
+Do not load for a simple answer or if the task is better served by a specialized existing Skill. Do not assume an hourly schedule exists; use the already authorized scheduler only if confirmed. If disconnected, produce a truthful offline plan and blockers.
+
+## Output
+
+Current milestone and specialty; what changed; exact source revision and test evidence; blockers and risks; next task with acceptance and estimated effort. Mark unverified progress explicitly.
