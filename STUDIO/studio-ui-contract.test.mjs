@@ -15,6 +15,13 @@ assert.match(html,/import \{createEditor\} from '\.\/graph-editor\.mjs'/,'Graph 
 assert.match(html,/id="graph-example-route"/,'Synthetic route control must exist');
 assert.match(html,/const route=\['S0','G1','G2','G3','G4','G5','S11'\]/,'Synthetic example must contain all mandatory gates in order');
 assert.match(html,/editor\.importJSON\(JSON\.stringify\(next\)\)/,'Synthetic route must use validated reversible editor import');
+assert.match(html,/id="graph-pick-nodes" aria-pressed="false"/,'Explicit pick mode control exists');
+assert.match(html,/pickButton\.addEventListener\('click'/,'Pick mode is user initiated');
+assert.match(html,/closest\('\.node\[data-id\]'\)/,'Only graph node clicks count as endpoints');
+assert.match(html,/if\(!pickStep\)return/,'Ordinary canvas clicks do not select endpoints');
+assert.match(html,/byId\('graph-from'\)\.value=id/,'First node selects source');
+assert.match(html,/byId\('graph-to'\)\.value=id/,'Second node selects target');
+assert.match(html,/setPickMode\(false\);show\('Выбрано/,'Pick mode exits without connecting automatically');
 assert.match(html,/function drawDraft\(\)/,'Graph draft must render its own SVG overlay');
 assert.match(html,/canvas\.scrollWidth,height=canvas\.scrollHeight/,'Draft overlay must use full canvas dimensions');
 assert.match(html,/from\.offsetLeft\+from\.offsetWidth/,'Draft edge must follow actual source node geometry');
