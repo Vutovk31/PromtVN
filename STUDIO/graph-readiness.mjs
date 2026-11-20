@@ -2,6 +2,10 @@
 import {validateDraft} from './graph-editor.mjs';
 const REQUIRED=['G1','G2','G3','G4','G5'];
 const VALID_ID=/^[A-Za-z0-9_-]{1,64}$/;
+function isValidEvidenceUrl(value){
+ if(typeof value!=='string'||value.length>2048)return false;
+ try {const url=new URL(value);return url.protocol==='https:'&&Boolean(url.hostname)&&!url.username&&!url.password&&!url.hash;}catch{return false}
+}
 export function assessGraphReadiness(graph, evidence={}){
  const invalid=validateDraft(graph);
  if(invalid)return {ready:false,code:invalid,missing:[]};
@@ -31,7 +35,7 @@ export function assessGraphReadiness(graph, evidence={}){
  const missing=[];
  for(const gate of REQUIRED){
   const item=evidence[gate];
-  if(!item||item.approved!==true||typeof item.authority!=='string'||!VALID_ID.test(item.authority)||typeof item.evidence_url!=='string'||!/^https:\/\//.test(item.evidence_url))missing.push(gate);
+  if(!item||item.approved!==true||typeof item.authority!=='string'||!VALID_ID.test(item.authority)||typeof item.evidence_url!=='string'||!isValidEvidenceUrl(item.evidence_url))missing.push(gate);
  }
  return missing.length?{ready:false,code:'MISSING_APPROVAL_EVIDENCE',missing}:{ready:true,code:'PREFLIGHT_ONLY',missing:[]};
 }
