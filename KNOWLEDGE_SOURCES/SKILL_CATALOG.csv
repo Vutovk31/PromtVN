@@ -21,3 +21,4 @@ skill-evaluation,Evaluate whether candidate skill improves outcomes on comparabl
 project-retro,"Turn observed coding failures into narrower guards, not longer prompts.",SKILLS/project-retro/SKILL.md,PROPOSED
 human-approval-wizard,Prepare precise manual steps for actions the agent cannot safely do.,SKILLS/human-approval-wizard/SKILL.md,PROPOSED
 ais-improvement-cycle,"Run one evidence-linked reversible improvement of existing PromtVN methodology, not a scheduler.",SKILLS/ais-improvement-cycle/SKILL.md,LOCAL_POC_TESTED_METHOD_NOT_BENCHMARKED
+prompt-vn-engineer,"Plan, execute and report evidence-backed adaptive engineering cycles using existing CORE and checkpoint.",SKILLS/prompt-vn-engineer/SKILL.md,PROPOSED_SKILL_FIRST_INTEGRATION_NOT_BENCHMARKED
