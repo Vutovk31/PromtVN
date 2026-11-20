@@ -3,6 +3,10 @@ export function applyGraphChange(current, request, authorization) {
   if (!current || !Number.isSafeInteger(current.version) || current.version < 0 || !Array.isArray(current.nodes) || !Array.isArray(current.edges)) throw new Error('INVALID_GRAPH');
   if (!request || !Number.isSafeInteger(request.expectedVersion) || request.expectedVersion !== current.version) return {ok:false, code:'VERSION_CONFLICT', currentVersion:current.version};
   if (typeof request.actorId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(request.actorId)) return {ok:false, code:'INVALID_ACTOR'};
+  // Reject absent or malformed document scope even when request and stored values happen to match.
+  const validScope = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(value);
+  if (!validScope(current.workspaceId) || !validScope(current.documentId)) return {ok:false, code:'INVALID_GRAPH_SCOPE'};
+  if (!validScope(request.workspaceId) || !validScope(request.documentId)) return {ok:false, code:'INVALID_REQUEST_SCOPE'};
   if (request.workspaceId !== current.workspaceId || request.documentId !== current.documentId) return {ok:false, code:'SCOPE_MISMATCH'};
   // Authorization must be supplied by a trusted server-side caller, never by request.role.
   if (!authorization || authorization.actorId !== request.actorId || authorization.workspaceId !== current.workspaceId || authorization.documentId !== current.documentId || (authorization.role !== 'owner' && authorization.role !== 'editor')) return {ok:false, code:'FORBIDDEN'};
