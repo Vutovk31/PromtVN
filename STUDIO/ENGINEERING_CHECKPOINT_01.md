@@ -61,3 +61,11 @@ Implement and test a single immutable canonical binding for `S0` (INTAKE), prese
 
 ### NEXT_ACTION
 Implement a fail-closed resolver and schema validation for this one S0 binding; verify wrong revision/path/anchor, source drift, offline and malformed manifest before modifying the Workflow Studio UI. Then expand mappings only with individually verified sources. Continue router, GAP/Route Diff and real project E2E strictly in that order.
+
+
+## ENGINEERING PROGRESS TIMELINE — 2026-11-20 (portable contract candidate)
+- Owner requested a per-request/per-cycle adaptive engineering-specialty timeline, viewable in ChatGPT and portable to other AI hosts.
+- Added read-only presentation contract `STUDIO/ADAPTIVE_ENGINEERING_TIMELINE_v0.1.md` on feature branch, commit `83503d45ca7e67723519731fc9684f83c1af716b`.
+- Scope: evidence-backed slot states, JSON/Markdown/rich rendering fallback, adaptive next-task derivation, no duplicate SSOT or agent, no change to CORE/AES/external canons.
+- Verification: GitHub create-file acknowledged; runtime integration NOT_IMPLEMENTED; automated contract tests NOT_RUN; cross-host rendering NOT_RUN.
+- NEXT_ACTION: implement a pure read-only projection/validation function for checkpoint -> progress JSON, test EPT-01..EPT-10, then integrate with existing Workflow Studio UI without changing its canonical authority.
