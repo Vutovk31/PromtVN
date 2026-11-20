@@ -8,6 +8,8 @@ export function applyGraphChange(current, request, authorization) {
   if (!authorization || authorization.actorId !== request.actorId || authorization.workspaceId !== current.workspaceId || authorization.documentId !== current.documentId || (authorization.role !== 'owner' && authorization.role !== 'editor')) return {ok:false, code:'FORBIDDEN'};
   const op=request.operation;
   if (!op || op.type !== 'move_node' || typeof op.nodeId !== 'string' || !Number.isFinite(op.x) || !Number.isFinite(op.y) || op.x < 0 || op.y < 0 || op.x > 100000 || op.y > 100000) return {ok:false,code:'INVALID_OPERATION'};
+  // Ambiguous identifiers must not select an arbitrary node in a shared document.
+  if (current.nodes.some(n=>!n || typeof n.id!=='string') || new Set(current.nodes.map(n=>n.id)).size !== current.nodes.length) return {ok:false,code:'INVALID_GRAPH_IDS'};
   const idx=current.nodes.findIndex(n=>n.id===op.nodeId);
   if (idx<0) return {ok:false,code:'NODE_NOT_FOUND'};
   const nodes=current.nodes.map((n,i)=>i===idx?{...n,x:op.x,y:op.y}:n);
