@@ -171,3 +171,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - FIX: imported slot labels now always show `заявлено: STATE / TEST (не проверено)`; import summary explicitly states all statuses are unverified. No automatic authentication or evidence-verification claim. HTML commit `f5301dc93e0a8ddd501339daf26e2166f8dd3f81`.
 - Source edit PASS. Browser and mobile behavior NOT_RUN; GitHub Actions execution NOT_VERIFIED. This does not close P0 CI, graph editor, authentication, realtime or Beta acceptance.
 - NEXT: run real browser fixture tests (valid/invalid/forged VERIFIED) and obtain CI job log. Then implement checkpoint-backed read-only provenance adapter with independently verified test execution evidence; no user-provided JSON alone may set VERIFIED.
+
+
+## STUDIO UI EXECUTABLE CONTRACT CI INCREMENT — 2026-11-20
+- RESTORE: read actual feature-branch Studio HTML, existing CI workflow, and checkpoint. Local git remote cannot resolve github.com; no full repository checkout available for direct runtime verification.
+- IMPLEMENT: added `STUDIO/studio-ui-contract.test.mjs` to parse every inline Studio script with Node `vm.Script`, assert progress/skill UI elements, require unverified import labels and DOM-safe rendering, and reject `eval`. Commit `b2529fa2115249fc330d51294ccf393b6a7c424c`.
+- INTEGRATION: existing `.github/workflows/studio-unit.yml` now runs `node STUDIO/studio-ui-contract.test.mjs` alongside existing checks. Commit `85c6e778d8032d1c5060211bb6e95287049c6cf2`. No new workflow, scheduler, SSOT or runtime.
+- SOURCE WRITES PASS; test execution NOT_RUN; browser interaction/mobile E2E NOT_RUN; GitHub Actions run status NOT_VERIFIED. Static contract tests do not substitute for browser or integration tests.
+- NEXT: obtain actual GitHub Actions run/job result and inspect failures; then add browser acceptance for valid/invalid/forged progress imports and return to graph edit→validate→save→reload P0 user-facing slice.
