@@ -21,6 +21,8 @@ jobs:
         run: node STUDIO/engineering-timeline.test.mjs
       - name: Deterministic router regression
         run: node STUDIO/deterministic-router.test.mjs
+      - name: Route Diff regression
+        run: node STUDIO/route-diff.test.mjs
       - name: GAP register regression
         run: node STUDIO/gap-register.test.mjs
       - name: Graph gate preflight regression
