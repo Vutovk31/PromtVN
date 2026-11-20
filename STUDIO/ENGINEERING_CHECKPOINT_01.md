@@ -241,3 +241,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - TEST: source write PASS; committed-source Node tests NOT_RUN; browser E2E NOT_RUN; GitHub Actions result NOT_VERIFIED. No cycle marked VERIFIED toward 100.
 - RISKS: imported user-supplied HTTPS provenance is not authenticated; localStorage only; UI requires HTTP(S) module loading; browser Safari/mobile not checked.
 - NEXT P0: execute exact committed source tests and inspect CI; test GAP create→transition→save→reload→import in browser; add Route Diff read-only integration.
+
+
+## ROUTE DIFF VERTICAL SLICE — 2026-11-20 17:00 MSK
+- RESTORE: read live feature-branch GAP module, Studio HTML, existing CI workflow and checkpoint. Historical main SHA is not treated as live.
+- ACCEPTANCE: compare two valid graph drafts with no mutation; report added/removed edges by semantic endpoints, moved nodes, mandatory gate touch points and structural cost deltas; reject invalid graph and missing gates. In UI, capture baseline, edit local graph, compare without execution.
+- IMPLEMENT: `STUDIO/route-diff.mjs` commit `e1bcebb4cfa21f32575473ddb414d843b6763ba0`; `STUDIO/route-diff.test.mjs` commit `a49c8645518045f334fae6df265a904e5c9ef034`; Studio HTML integration commit `e5669ce86c5454c2ec0a7706a47934e6bcf1dda9`; existing CI step commit `f849ca52083bc36144c3c4415272e4e4b84aa0ae`; UI contract assertion commit `f368385a3b4795a578963520a760ad7352d7ecd7`.
+- VERIFICATION: GitHub file writes PASS. Runtime execution of exact committed test code NOT_RUN; browser E2E NOT_RUN; CI job outcome NOT_VERIFIED. This is an unverified candidate and does NOT increase the verified 100-cycle counter.
+- RISKS: structural node/edge count is NOT monetary cost; graph draft does not represent authoritative executed route; semantic diff ignores changed edge IDs with identical endpoints; no authentication or backend.
+- NEXT P0: obtain actual CI logs and execute committed source tests, repair failures; browser acceptance for baseline→edit→compare and graph save/reload; only then mark VERIFIED. Continue existing hourly automation, no new scheduler or SSOT, no merge/deploy.
