@@ -10,6 +10,9 @@ for(const [i,script] of scripts.entries()){
 }
 assert.match(html,/import \{createEditor\} from '\.\/graph-editor\.mjs'/,'Graph editor must be imported into the UI');
 assert.match(html,/function drawDraft\(\)/,'Graph draft must render its own SVG overlay');
+assert.match(html,/canvas\.scrollWidth,height=canvas\.scrollHeight/,'Draft overlay must use full canvas dimensions');
+assert.match(html,/from\.offsetLeft\+from\.offsetWidth/,'Draft edge must follow actual source node geometry');
+assert.match(html,/to\.offsetLeft/,'Draft edge must follow actual target node geometry');
 assert.match(html,/show\(message\)\{drawDraft\(\)/,'Graph edits must redraw draft edges');
 for(const id of ['timeline-import','timeline-clear','timeline-status','timeline-items','skill-info-toggle','skill-info-panel']){
  assert.match(html,new RegExp('id="'+id+'"'),'Required UI element '+id);
