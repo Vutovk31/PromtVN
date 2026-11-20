@@ -163,3 +163,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - IMPLEMENT: `STUDIO/PromptVN_Workflow_Studio_v05.html` now includes a user-facing local JSON import of `promptvn.progress.v0.1`, ordered progress slots, evidence links, and reset control. Validation rejects malformed schema, duplicate IDs, unknown states/tests, unsupported evidence URLs and VERIFIED without PASS/evidence; size capped at 200 KB. Uses DOM textContent (not imported HTML); does not store or execute imported data. Commit `c12096ff020da4426efe5c8cedd7eb9b2e7a2d17`.
 - Source-level review PASS; browser/mobile integration NOT_RUN; CI execution NOT_VERIFIED. The imported JSON source is self-declared and not independently authenticated. No actual checkpoint-to-JSON adapter or native skill discovery implemented; no Beta claim.
 - NEXT: browser test import with valid, invalid and forged VERIFIED fixtures, mobile/a11y test; connect read-only verified checkpoint adapter with provenance and source SHA; preserve fail-closed rules.
+
+
+## EPT IMPORT TRUST BOUNDARY — 2026-11-20
+- RESTORE: inspected actual feature-branch HTML (`STUDIO/PromptVN_Workflow_Studio_v05.html`), pure timeline projector and checkpoint.
+- ISSUE: JSON input is untrusted and its self-declared `VERIFIED/PASS` cannot establish real execution or evidence authenticity. The earlier UI showed these words as if they were status values without an inline qualifier.
+- FIX: imported slot labels now always show `заявлено: STATE / TEST (не проверено)`; import summary explicitly states all statuses are unverified. No automatic authentication or evidence-verification claim. HTML commit `f5301dc93e0a8ddd501339daf26e2166f8dd3f81`.
+- Source edit PASS. Browser and mobile behavior NOT_RUN; GitHub Actions execution NOT_VERIFIED. This does not close P0 CI, graph editor, authentication, realtime or Beta acceptance.
+- NEXT: run real browser fixture tests (valid/invalid/forged VERIFIED) and obtain CI job log. Then implement checkpoint-backed read-only provenance adapter with independently verified test execution evidence; no user-provided JSON alone may set VERIFIED.
