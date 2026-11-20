@@ -198,3 +198,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - SCOPE LIMIT: graph draft is textual edge editor; existing scenario visualization remains separate. HTTP(S) hosting required for module import, so file:// opening may not load editor. LocalStorage is per-browser draft only, no server/auth/collaboration; G1–G5 presence validation is NOT runtime gate enforcement.
 - VERIFICATION: GitHub commits PASS; executed committed-code Node tests NOT_RUN; browser desktop/mobile NOT_RUN; GitHub Actions result NOT_VERIFIED. No merge/deploy.
 - NEXT P0: actual CI run + browser end-to-end graph connect -> undo -> redo -> save -> reload, negative cycle/gate tests; connect validated draft edges to SVG rendering without disturbing scenario mode. If HTTP server unavailable, provide a verified preview or explicit offline fallback.
+
+
+## OWNER 100-CYCLE CONTINUOUS MANDATE + SVG GRAPH DRAFT — 2026-11-20
+- Owner explicitly requires 100 real sequential engineering cycles without 100 manual prompts. Existing hourly automation `Automation_dbce209ed08481918afa68f52ce001a5` updated IN PLACE to target 100 actual verified cycles across available runs, retain enabled schedule, preserve one checkpoint and no duplicate scheduler. Immediate run was requested through existing automation; inline execution continues in this conversation.
+- RESTORE: fetched actual feature branch HTML, inspected module import and current graph draft controls. Graph edits were listed but not drawn on the main canvas.
+- IMPLEMENT: independent SVG overlay draws draft edges in amber, separate from existing simulation route; redraw on edit/undo/redo/import/reload. HTML commit `49326d734951e28c95b37f453897393f7559bc44`. Updated existing UI contract test to require overlay and redraw call; commit `96fb4a132da6b9514ac1a664cccb0dd30208df0e`.
+- GitHub writes PASS; exact committed-source test execution NOT_RUN, browser desktop/mobile NOT_RUN, CI status NOT_VERIFIED. A visual overlay is NOT proof of graph execution, actual G1–G5 enforcement, server persistence or 100 verified cycles.
+- NEXT P0: execute CI with run/job logs; browser acceptance edit→undo→redo→save→reload→render and negative tests. Preserve feature branch until critical gates PASS.
