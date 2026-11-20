@@ -16,17 +16,24 @@ export function applyGraphChange(current, request, authorization) {
   const nodeIds=new Set(current.nodes.map(n=>n.id));
   if (current.edges.some(e=>!e || typeof e.id!=='string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(e.id) || typeof e.source!=='string' || typeof e.target!=='string' || !nodeIds.has(e.source) || !nodeIds.has(e.target)) || new Set(current.edges.map(e=>e.id)).size!==current.edges.length) return {ok:false,code:'INVALID_GRAPH_EDGES'};
   // Existing graph must be a DAG. Self-loops and indirect cycles are invalid even for a move.
-  const adjacency=new Map(current.nodes.map(n=>[n.id,[]]));
-  for (const edge of current.edges) adjacency.get(edge.source).push(edge.target);
-  const visiting=new Set(),visited=new Set();
-  function hasCycle(id) {
-    if (visiting.has(id)) return true;
-    if (visited.has(id)) return false;
-    visiting.add(id);
-    for (const target of adjacency.get(id)) if (hasCycle(target)) return true;
-    visiting.delete(id); visited.add(id); return false;
+  // Iterative topological validation avoids call-stack exhaustion on long user graphs.
+  const outgoing=new Map(current.nodes.map(n=>[n.id,[]]));
+  const indegree=new Map(current.nodes.map(n=>[n.id,0]));
+  for (const edge of current.edges) {
+    outgoing.get(edge.source).push(edge.target);
+    indegree.set(edge.target,indegree.get(edge.target)+1);
   }
-  if (current.nodes.some(n=>hasCycle(n.id))) return {ok:false,code:'GRAPH_CYCLE'};
+  const ready=current.nodes.filter(n=>indegree.get(n.id)===0).map(n=>n.id);
+  let processed=0;
+  for (let head=0;head<ready.length;head++) {
+    const id=ready[head]; processed++;
+    for (const target of outgoing.get(id)) {
+      const remaining=indegree.get(target)-1;
+      indegree.set(target,remaining);
+      if (remaining===0) ready.push(target);
+    }
+  }
+  if (processed!==current.nodes.length) return {ok:false,code:'GRAPH_CYCLE'};
   const idx=current.nodes.findIndex(n=>n.id===op.nodeId);
   if (idx<0) return {ok:false,code:'NODE_NOT_FOUND'};
   const nodes=current.nodes.map((n,i)=>i===idx?{...n,x:op.x,y:op.y}:n);
