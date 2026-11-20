@@ -5,7 +5,7 @@ import csv
 import re
 import sys
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SKILL = ROOT / "SKILLS/prompt-vn-engineer/SKILL.md"
 CATALOG = ROOT / "KNOWLEDGE_SOURCES/SKILL_CATALOG.csv"
 REFS = ["engineering-cycles.md", "progress-report.md"]
