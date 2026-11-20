@@ -1,0 +1,14 @@
+import {strict as assert} from 'node:assert';
+import {classifyRoute} from './deterministic-router.mjs';
+const blank={newProduct:false,architectureChange:false,dataChange:false,securityImpact:false,costRisk:false,multiAgent:false,feature:false,multiFile:false,integration:false,irreversible:false};
+assert.equal(classifyRoute(blank).level,'SHORT');
+assert.equal(classifyRoute({...blank,feature:true}).level,'STANDARD');
+assert.equal(classifyRoute({...blank,integration:true}).level,'STANDARD');
+assert.equal(classifyRoute({...blank,newProduct:true}).level,'DEEP');
+assert.equal(classifyRoute({...blank,securityImpact:true}).level,'DEEP');
+assert.equal(classifyRoute({...blank,irreversible:true}).requiresOwnerApproval,true);
+assert.equal(classifyRoute({...blank,feature:true,securityImpact:true}).level,'DEEP');
+assert.equal(classifyRoute({feature:true}).code,'UNKNOWN_SCOPE');
+assert.equal(classifyRoute(null).code,'INVALID_TASK');
+assert.equal(classifyRoute(blank).mode,'SIMULATION_ONLY');
+console.log('PASS 10/10 deterministic-router assertions');
