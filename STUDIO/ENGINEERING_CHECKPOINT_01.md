@@ -250,3 +250,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFICATION: GitHub file writes PASS. Runtime execution of exact committed test code NOT_RUN; browser E2E NOT_RUN; CI job outcome NOT_VERIFIED. This is an unverified candidate and does NOT increase the verified 100-cycle counter.
 - RISKS: structural node/edge count is NOT monetary cost; graph draft does not represent authoritative executed route; semantic diff ignores changed edge IDs with identical endpoints; no authentication or backend.
 - NEXT P0: obtain actual CI logs and execute committed source tests, repair failures; browser acceptance for baseline→edit→compare and graph save/reload; only then mark VERIFIED. Continue existing hourly automation, no new scheduler or SSOT, no merge/deploy.
+
+
+## P0 SECURITY REGRESSION: LATE-DISCOVERED GATE BYPASS — 2026-11-20 18:00 MSK
+- RESTORE: fetched actual feature-branch `graph-readiness.mjs`, `graph-readiness.test.mjs`, Studio HTML, route diff, checkpoint. Existing HTML imports graph readiness and uses its preflight button. Live main HEAD and CI Actions job results not verified; historical SHA not used as current.
+- BUG: `assessGraphReadiness` used `break` upon encountering the FIRST fully gated `S11` route, so a longer alternative route bypassing G1–G5 could be missed. This was a fail-open condition in a preflight validator.
+- FIX: inspect ALL reachable terminal states; `S11` with insufficient gate count sets bypass; only after traversal can result be accepted. Commit `f12efcd043bdd55739d163c2e41ee63e64ecdb45`.
+- REGRESSION: added test with a 6-edge valid path and 8-edge bypass path; valid terminal is visited first, late bypass must still produce `GATE_BYPASS`. Commit `d99477044450f194e9028d4b2ead99e566a2bd3a`.
+- EVIDENCE: local Node 22 standalone reproduction ran and showed old early exit MISSED bypass, patched traversal DETECTED bypass (PASS). Exact committed GitHub test suite NOT_RUN; GitHub Actions NOT_VERIFIED; browser E2E NOT_RUN. No claim that preflight constitutes authorized execution.
+- NEXT P0: execute exact committed `node STUDIO/graph-readiness.test.mjs` via existing Actions runner and inspect logs; verify Studio browser scenario with two routes. P1: authenticated server enforcement and source-backed evidence verification. No merge/deploy; existing automation unchanged.
