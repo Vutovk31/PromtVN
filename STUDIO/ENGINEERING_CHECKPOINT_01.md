@@ -96,3 +96,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: integrate one user-visible graph edit/save/reload vertical slice after CI is verifiable.
 - P1: integrate evidence-backed timeline projection into Studio UI; tests for EPT-01..10 and mobile a11y.
 - No changes to `main`, CORE, external canons, schedulers or production.
+
+
+## NEXT ENGINEERING CYCLE — 2026-11-20 11:25 MSK — Deterministic router vertical primitive
+- RESTORE: feature-branch Workflow Studio HTML, CORE/ROUTER.md, CORE/AUTHORITY_AND_SSOT.md, existing workflow and checkpoint read. Historical main SHA not treated as live.
+- CI evidence: `fetch_commit_workflow_runs` for checkpoint commit returned empty list (API filters PR runs); combined commit status had no statuses. CI PASS cannot be asserted.
+- P0 independent slice: `STUDIO/deterministic-router.mjs`, commit `b86d4f4b75e9c8c014a710bef8a92e8c23299b13`, deterministic SHORT/STANDARD/DEEP selection based on explicit task risk flags. Missing flags -> UNKNOWN_SCOPE (fail closed); all outputs SIMULATION_ONLY; security/architecture/data/cost/multi-agent/irreversible => DEEP. Source criteria: existing CORE/ROUTER.md. No real adapter or authorization granted.
+- Tests: `STUDIO/deterministic-router.test.mjs`, commit `03ddc5e6720a5389a2c1a5c4aff8a6489af492a2`, 10 assertions authored; execution NOT_RUN. Existing workflow extended to run them, commit `7b059ae33d158c11f0a022cb5217b2f5a769ed4a`.
+- ACCEPTANCE: classifier source and test files committed PASS; runtime PASS not established; HTML integration NOT_IMPLEMENTED; gates G1-G5 not enforced in execution; E2E NOT_RUN; production NOT_DEPLOYED.
+- NEXT_ACTION: verify GitHub Actions actual execution and logs; connect classifier read-only to existing Studio UI with simulation badge, route explanation and unknown-scope blocking. Do not present as executable router until real authorized adapters and G1-G5 are integrated.
