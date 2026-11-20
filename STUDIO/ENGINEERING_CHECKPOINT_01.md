@@ -189,3 +189,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - TEST EVIDENCE: local Node 22 executed a prototype of the graph editor and reported `PASS 25 graph editor assertions`. The committed GitHub implementation was authored separately and is not byte-identical to the prototype; therefore committed-code runtime tests are NOT_RUN and CI status NOT_VERIFIED. GitHub file writes PASS. No browser E2E.
 - P0: obtain exact committed-source CI PASS and inspect job logs; integrate graph draft editor into existing HTML with real save/reload and browser acceptance. P1: actual G1–G5 execution enforcement, auth and workspace isolation. P2: timeline display.
 - STOP CONDITIONS: no merge, production deployment, or claim of 100 completed cycles without independent evidence. No new automation, scheduler, runtime, or SSOT. Existing hourly task remains untouched.
+
+
+## GRAPH EDITOR UI INTEGRATION — 2026-11-20
+- RESTORE: live feature branch Studio HTML, graph-editor module and tests, checkpoint. GitHub combined commit status returned no statuses for prior CI commit; that is not a PASS or a complete Actions check. Local git remote DNS unavailable.
+- USER-FACING CHANGE: added `graph-draft-panel` to existing `STUDIO/PromptVN_Workflow_Studio_v05.html`, imports `./graph-editor.mjs` as an ES module, exposes connect/disconnect, undo/redo, browser-local save/reload, JSON import/export, and explicit status. Commit `c7b3f2e3fc0445ff56ad28a8698957d81df3533b`.
+- Existing static UI contract test adapted to module script and now asserts graph editor import. Commit `8c516786bc839a864e1eef13e369225770ccc86e`.
+- SCOPE LIMIT: graph draft is textual edge editor; existing scenario visualization remains separate. HTTP(S) hosting required for module import, so file:// opening may not load editor. LocalStorage is per-browser draft only, no server/auth/collaboration; G1–G5 presence validation is NOT runtime gate enforcement.
+- VERIFICATION: GitHub commits PASS; executed committed-code Node tests NOT_RUN; browser desktop/mobile NOT_RUN; GitHub Actions result NOT_VERIFIED. No merge/deploy.
+- NEXT P0: actual CI run + browser end-to-end graph connect -> undo -> redo -> save -> reload, negative cycle/gate tests; connect validated draft edges to SVG rendering without disturbing scenario mode. If HTTP server unavailable, provide a verified preview or explicit offline fallback.
