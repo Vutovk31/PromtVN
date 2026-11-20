@@ -26,5 +26,7 @@ for(const id of ['timeline-import','timeline-clear','timeline-status','timeline-
 assert.match(html,/заявлено:.*не проверено/,'Untrusted imported status must be labeled');
 assert.match(html,/НЕ ВЕРИФИЦИРОВАНЫ/,'Untrusted import summary must be labeled');
 assert.match(html,/replaceChildren\(fragment\)/,'Use DOM nodes for imported data');
+assert.match(html,/const saved=localStorage\.getItem\(key\);[\s\S]*?editor\.importJSON\(saved\)/,'Page reload must validate and restore saved graph draft');
+assert.match(html,/Сохранённый черновик отклонён/,'Invalid saved draft must be rejected visibly');
 assert.doesNotMatch(html,/eval\s*\(/,'No eval in Studio HTML');
 console.log('PASS: Studio inline JavaScript parses and progress UI structural contract holds');
