@@ -3,11 +3,12 @@ import {strict as assert} from 'node:assert';
 import vm from 'node:vm';
 
 const html=readFileSync(new URL('./PromptVN_Workflow_Studio_v05.html',import.meta.url),'utf8');
-const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);
+const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].map(x=>({attrs:x[1],source:x[2]}));
 assert.ok(scripts.length>0,'Studio must contain executable inline scripts');
 for(const [i,script] of scripts.entries()){
- if(script.trim())assert.doesNotThrow(()=>new vm.Script(script,{filename:'studio-inline-'+i+'.js'}));
+ if(script.source.trim() && !/type=["']module["']/.test(script.attrs))assert.doesNotThrow(()=>new vm.Script(script.source,{filename:'studio-inline-'+i+'.js'}));
 }
+assert.match(html,/import \{createEditor\} from '\.\/graph-editor\.mjs'/,'Graph editor must be imported into the UI');
 for(const id of ['timeline-import','timeline-clear','timeline-status','timeline-items','skill-info-toggle','skill-info-panel']){
  assert.match(html,new RegExp('id="'+id+'"'),'Required UI element '+id);
 }
