@@ -105,3 +105,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Tests: `STUDIO/deterministic-router.test.mjs`, commit `03ddc5e6720a5389a2c1a5c4aff8a6489af492a2`, 10 assertions authored; execution NOT_RUN. Existing workflow extended to run them, commit `7b059ae33d158c11f0a022cb5217b2f5a769ed4a`.
 - ACCEPTANCE: classifier source and test files committed PASS; runtime PASS not established; HTML integration NOT_IMPLEMENTED; gates G1-G5 not enforced in execution; E2E NOT_RUN; production NOT_DEPLOYED.
 - NEXT_ACTION: verify GitHub Actions actual execution and logs; connect classifier read-only to existing Studio UI with simulation badge, route explanation and unknown-scope blocking. Do not present as executable router until real authorized adapters and G1-G5 are integrated.
+
+
+## SKILL-FIRST MIGRATION — 2026-11-20
+- Owner approved conversion of GitHub/GPT project interaction into portable SKILL.md entrypoint based on supplied GetAnalyst examples.
+- Existing SKILLS/ and CORE already existed: migration is additive, NOT destructive and does not replace normative CORE or external AES/TAS/SKYNET.
+- Created `SKILLS/prompt-vn-engineer/SKILL.md` (058b94eb581b2f68b46e025adfe1494997029d89) and lazy-loaded `references/engineering-cycles.md` (2d750612622d0749767545d97051dae84b3e5165), `references/progress-report.md` (7937146234989533a01c76965b5b5dc470478dc5).
+- Registered entrypoint in `AGENTS.md` (365e528b62848ba9614c32f9a263a559996fe9ee) and `SKILLS/README.md` (6a1bfc97f78b755d92537cd2fd3e88e32b40fd5f).
+- GitHub writes PASS; runtime skill discovery in ChatGPT/other AI NOT_VERIFIED; end-to-end behavior tests NOT_RUN; existing Studio UI unchanged; production NOT_DEPLOYED.
+- NEXT_ACTION: add lightweight portable skill format validation and actual test execution, inspect existing SKILLS index/catalog compatibility, then test two real tasks with/without skill and compare evidence. Do not merge until acceptance gates pass.
