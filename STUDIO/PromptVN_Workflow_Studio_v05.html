@@ -334,11 +334,11 @@ input.addEventListener('change',async function(){
   const fragment=document.createDocumentFragment();
   for(const item of data.slots){
    const li=document.createElement('li');li.style.marginBottom='7px';
-   const label=document.createElement('span');label.textContent=item.planned_at+' · '+String(item.specialty||'')+' · '+String(item.objective||'')+' — '+item.state+' / '+item.tests;li.appendChild(label);
+   const label=document.createElement('span');label.textContent=item.planned_at+' · '+String(item.specialty||'')+' · '+String(item.objective||'')+' — заявлено: '+item.state+' / '+item.tests+' (не проверено)';li.appendChild(label);
    if(item.evidence.length){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Ссылки на доказательства ('+item.evidence.length+')';details.appendChild(summary);for(const url of item.evidence){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;a.style.display='block';details.appendChild(a)}li.appendChild(details)}
    fragment.appendChild(li);
   }
-  list.replaceChildren(fragment);status.textContent='Импортировано '+data.slots.length+' этапов. Источник заявлен: '+data.source.checkpoint+'; ревизия: '+String(data.source.revision||'UNKNOWN')+'. Подлинность не проверена.';
+  list.replaceChildren(fragment);status.textContent='Импортировано '+data.slots.length+' этапов. Все статусы заявлены файлом и НЕ ВЕРИФИЦИРОВАНЫ. Источник заявлен: '+data.source.checkpoint+'; ревизия: '+String(data.source.revision||'UNKNOWN')+'. Подлинность не проверена.';
  }catch(err){reset();status.textContent='Импорт отклонён: '+err.message}
 });
 clear.addEventListener('click',reset);
