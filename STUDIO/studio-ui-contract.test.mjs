@@ -12,6 +12,9 @@ assert.match(html,/import \{compareRoutes\} from '\.\/route-diff\.mjs'/,'Route D
 assert.match(html,/id="route-baseline"/,'Route Diff baseline control');
 assert.match(html,/id="route-compare"/,'Route Diff comparison control');
 assert.match(html,/import \{createEditor\} from '\.\/graph-editor\.mjs'/,'Graph editor must be imported into the UI');
+assert.match(html,/id="graph-example-route"/,'Synthetic route control must exist');
+assert.match(html,/const route=\['S0','G1','G2','G3','G4','G5','S11'\]/,'Synthetic example must contain all mandatory gates in order');
+assert.match(html,/editor\.importJSON\(JSON\.stringify\(next\)\)/,'Synthetic route must use validated reversible editor import');
 assert.match(html,/function drawDraft\(\)/,'Graph draft must render its own SVG overlay');
 assert.match(html,/canvas\.scrollWidth,height=canvas\.scrollHeight/,'Draft overlay must use full canvas dimensions');
 assert.match(html,/from\.offsetLeft\+from\.offsetWidth/,'Draft edge must follow actual source node geometry');
