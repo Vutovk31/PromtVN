@@ -29,4 +29,12 @@ assert.equal(change({...graph,edges:[{id:'../bad',source:'S0',target:'S0'}]},req
 assert.equal(change({...graph,edges:[{id:'E1',source:'S0',target:'S0'}]},req).code,'GRAPH_CYCLE');
 assert.equal(change({...graph,nodes:[...graph.nodes,{id:'S1',x:1,y:2}],edges:[{id:'E1',source:'S0',target:'S1'}]},req).ok,true);
 assert.equal(change({...graph,nodes:[...graph.nodes,{id:'S1',x:1,y:2}],edges:[{id:'E1',source:'S0',target:'S1'},{id:'E2',source:'S1',target:'S0'}]},req).code,'GRAPH_CYCLE');
-console.log('PASS 25/25 collaboration-core unit assertions');
+// A long valid chain must not overflow the JavaScript call stack.
+const chainSize=12000;
+const chainNodes=Array.from({length:chainSize},(_,i)=>({id:'N'+i,x:1,y:2}));
+const chainEdges=Array.from({length:chainSize-1},(_,i)=>({id:'E'+i,source:'N'+i,target:'N'+(i+1)}));
+const longGraph={...graph,nodes:chainNodes,edges:chainEdges};
+const longRequest={...req,operation:{type:'move_node',nodeId:'N0',x:7,y:9}};
+assert.equal(change(longGraph,longRequest).ok,true);
+assert.equal(change({...longGraph,edges:[...chainEdges,{id:'Ecycle',source:'N11999',target:'N0'}]},longRequest).code,'GRAPH_CYCLE');
+console.log('PASS 27/27 collaboration-core unit assertions');
