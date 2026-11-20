@@ -114,3 +114,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Registered entrypoint in `AGENTS.md` (365e528b62848ba9614c32f9a263a559996fe9ee) and `SKILLS/README.md` (6a1bfc97f78b755d92537cd2fd3e88e32b40fd5f).
 - GitHub writes PASS; runtime skill discovery in ChatGPT/other AI NOT_VERIFIED; end-to-end behavior tests NOT_RUN; existing Studio UI unchanged; production NOT_DEPLOYED.
 - NEXT_ACTION: add lightweight portable skill format validation and actual test execution, inspect existing SKILLS index/catalog compatibility, then test two real tasks with/without skill and compare evidence. Do not merge until acceptance gates pass.
+
+
+## SKILL-FIRST VALIDATION CYCLE — 2026-11-20
+- RESTORE: read existing SKILL.md, SKILL_CATALOG.csv and CI workflow. Catalog lacked prompt-vn-engineer entry.
+- Added catalog entry (c72c910bf6208ee2b8442d527cca364887da86a7).
+- Added Python stdlib validator (d5ca8b2c1ef1c7156f6f869b8592f5cda5bc3d0d), validator regression tests (18ed27ec4555c3cec8af11a76febb92169451db5), fixed repository root traversal (cabff4972727766c32df2a395201a343ecbce87e).
+- Added validator and unittest commands to EXISTING studio-unit.yml workflow (7980b6f03b20fdbf22e5cff8a30a07124a15af5c). No new scheduler/CI workflow/SSOT.
+- GitHub file writes PASS; validator runtime NOT_RUN; GitHub Actions run evidence NOT_OBSERVED; cross-host native discovery NOT_VERIFIED; beta NOT_READY.
+- NEXT_ACTION: execute skill validator and unittest in authorized runner, inspect actual workflow logs, fix any failure; then run two controlled task scenarios comparing outcomes with/without skill and integrate evidence-backed timeline UI.
