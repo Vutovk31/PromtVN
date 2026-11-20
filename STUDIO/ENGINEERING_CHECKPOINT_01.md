@@ -69,3 +69,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Scope: evidence-backed slot states, JSON/Markdown/rich rendering fallback, adaptive next-task derivation, no duplicate SSOT or agent, no change to CORE/AES/external canons.
 - Verification: GitHub create-file acknowledged; runtime integration NOT_IMPLEMENTED; automated contract tests NOT_RUN; cross-host rendering NOT_RUN.
 - NEXT_ACTION: implement a pure read-only projection/validation function for checkpoint -> progress JSON, test EPT-01..EPT-10, then integrate with existing Workflow Studio UI without changing its canonical authority.
+
+
+## MANUAL COMBINED CYCLE — Engineering Progress Timeline (2026-11-20)
+- RESTORE: existing checkpoint and feature branch read; existing hourly automation confirmed enabled.
+- Implemented read-only projection `STUDIO/engineering-timeline.mjs` (commit `3d0eaf185f37ca8308480f8b89f130bb476faf88`), JSON + Markdown output, explicit state vocabulary, evidence requirement for VERIFIED, no independent SSOT.
+- Added 10 source-level assertions `STUDIO/engineering-timeline.test.mjs` (commit `be53d90cd9f6a6237ffd0ac3e835acd8622656ea`).
+- VERIFY: GitHub commits PASS; Node runtime tests NOT_RUN; browser integration NOT_IMPLEMENTED; cross-agent tests NOT_RUN. Do not claim beta-ready.
+- NEXT_ACTION: execute `node STUDIO/engineering-timeline.test.mjs` in authorized CI, fix failures, add read-only UI adapter to Workflow Studio; then run mobile/a11y and evidence parity checks.
