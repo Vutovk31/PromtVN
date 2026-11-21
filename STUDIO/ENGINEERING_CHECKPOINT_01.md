@@ -553,3 +553,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub file creation PASS. UAT-01 execution NOT_RUN; no functional source code changed; tests for new commits NOT_VERIFIED at writing. PV-00-003 PASS for **written scope/acceptance specification**, not functional acceptance. Full SaaS/agent claim remains BLOCKED.
 - NEXT_ACTION: `PV-00-004` enumerate exact existing CI/test commands, map each UAT-01 requirement to evidence and mark gaps; implement a narrowly scoped missing regression if possible. No main, production, schedulers or new DD/OSS integrations.
 - ROLLBACK: revert the UAT contract and this checkpoint entry.
+
+## MANUAL CYCLE 4 — PV-00-004 — test inventory and visible beta disclosure (2026-11-21)
+- RESTORE: read exact attached MAESTRO plan PV-00-004; read current checkpoint, beta UAT contract, workflow and existing UI/browser test sources. Branch prior HEAD `5e9f1f15e40a8882e93d02ab66b5199dfc8c070a`.
+- AUDIT: `STUDIO/PV-00-004_TEST_INVENTORY.md` maps 15 actual CI commands and UAT-01 steps 1–7. Confirmed UAT step 1 gap: header had `SIMULATION ≠ LIVE RUN` but lacked explicit `LOCAL BETA` user-facing status.
+- IMPLEMENT: header `id=beta-disclosure`, `role=status`, visible `LOCAL BETA / SIMULATION_ONLY` (`STUDIO/PromptVN_Workflow_Studio_v05.html`); static HTML contract assertion (`STUDIO/studio-ui-contract.test.mjs`); actual Chromium DOM visibility assertion (`STUDIO/studio-browser-acceptance.mjs`). Candidate source SHA `7fb90a70ee7644d54ae1249c54f5587827bf6584`. No new features or external executors.
+- VERIFY: GitHub source writes PASS; source inspection confirms assertion syntax. Exact-SHA CI and Chromium execution **NOT_VERIFIED** until the candidate's GitHub Actions run/job complete; do not count this as a functional PASS yet. Scope inventory **PASS**, UI repair **COMMITTED_CANDIDATE**.
+- NEXT_ACTION: inspect exact-SHA GitHub Actions run for the latest checkpoint commit; if failure, diagnose and repair; if PASS, close PV-00-004 and proceed to `PV-00-007` actual user journey verification (PV-00-005/006 already confirmed on prior exact SHA). No main changes.
+- ROLLBACK: revert candidate commits `6164abc`, `ddcdd96`, `0beab5c`, `7fb90a7` if necessary; checkpoint-only revert separately.
