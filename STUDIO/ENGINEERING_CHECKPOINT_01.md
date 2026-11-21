@@ -747,3 +747,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - SECURITY LIMIT: request-level consent validation is NOT authenticated owner identity or server-side durable authorization; external execution stays blocked. No real receipt, owner UAT NOT_RUN.
 - TEST: prior exact-SHA CI #44926197569 SUCCESS; current exact-SHA CI NOT_VERIFIED at checkpoint write. PV-06-003 COMMITTED_CANDIDATE, not PASS. No local tests claimed.
 - NEXT: verify exact-SHA CI for checkpoint HEAD; repair first failure if any. Then PV-06-004 [P0] dry-run/preview without external execution; PV-06-005 remains BLOCKED until authenticated runtime adapter exists. ROLLBACK: revert adapter/test commits and checkpoint append. Main untouched.
+
+## MANUAL CYCLE 28 — repair exact-SHA CI regression in PV-06-003 consent tests (2026-11-21)
+- RESTORE: HEAD `ad0abe77563325e4b33288cb945d81fbbe9f9457`; main `a9e56d6140874fd2c98c79806aa10cc634865862` unchanged; Issue #1 OPEN. Exact-SHA Actions #44926425826 completed FAILURE, job #136913409146, step `Capability scoped adapter boundary regression`.
+- REPRODUCIBLE FAIL: `STUDIO/execution-adapter.test.mjs:15` expected `OPERATION_DENIED`, actual `OWNER_APPROVAL_REQUIRED`. Two legacy denied-operation assertions still sent `ownerApproved:true` instead of the PV-06-003 scoped approval object. Earlier test steps passed; downstream steps not executed due to failure.
+- FIX: change only those two test cases to `approval:{approved:true,operation:id,reason:'Explicit test-only consent'}`; preserve fail-closed production adapter and all negative consent tests. Commit `3bececa1f96ddb0c4beea5bef4c591ce6de20764`.
+- TEST: exact-SHA prior run #44926425826 FAIL confirmed with job logs. New exact-SHA CI NOT_VERIFIED at checkpoint write; do not mark PV-06-003 PASS until new run succeeds. No local execution claimed.
+- NEXT: verify exact-SHA CI for this checkpoint HEAD; fix first reproducible failure if red. If green proceed PV-06-004 [P0] dry-run/preview, no real external action. PV-06-005 BLOCKED until actual runtime adapter/credentials. ROLLBACK: revert test fix and this checkpoint entry; main untouched.
