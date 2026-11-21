@@ -586,3 +586,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub file updates PASS. Prior exact-SHA CI PASS is evidence for prior source only; new test exact-SHA CI NOT_VERIFIED at checkpoint creation. No owner UAT, clean install or actual task execution. PV-00-007 scenario inventory PASS; browser regression COMMITTED_CANDIDATE.
 - NEXT_ACTION: verify CI for current checkpoint SHA; if green, PV-00-008 consolidate blockers from GitHub Issue #1 and checkpoint, then prioritize uncovered real plan export and clean-install acceptance. Release freeze; main unchanged.
 - ROLLBACK: revert test and scenario commits; no external service mutations.
+
+## MANUAL CYCLE 7 — PV-00-008 — consolidated P0 blockers (2026-11-21)
+- RESTORE: read exact MAESTRO plan PV-00-008 and current checkpoint. Branch prior HEAD `d975b9e4cc0ce00f77b45764decb44cf8a79b27a`.
+- CI: exact-SHA GitHub Actions run #44917155523 SUCCESS, studio-unit job SUCCESS, all steps SUCCESS. This validates previous cycle source; does not prove UAT or real executor.
+- ISSUES: repository issue search returned open #1 `Canonical Binding Engine`; full issue body inspected. Required: actual node inventory, immutable SHA/anchor/source status, explicit UNKNOWN, zero false CANON, negative tests and browser acceptance.
+- IMPLEMENT: `STUDIO/P0_BLOCKER_REGISTER.md` consolidates B-01..B-07 with evidence, local-beta vs cloud gate and exact closure criteria. Register commit `b9cdead856863ad7a149329ace940c7db2bc105f`. No functional code changed in this inventory task.
+- VERIFY: GitHub file write PASS; register evidence checked against Issue #1, README, UAT and checkpoint. New documentation SHA CI NOT_VERIFIED at time of writing. PV-00-008 PASS **inventory only**; blockers B-01..B-06 remain open/partial.
+- NEXT_ACTION: `PV-00-009` authorized tools/executor access matrix; then `PV-00-010` target install mode. First actual functional blocker B-01 immutable source binding / UNKNOWN; B-02 real exported plan acceptance. Main untouched.
+- ROLLBACK: revert register and checkpoint append.
