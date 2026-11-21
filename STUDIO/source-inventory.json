@@ -1,0 +1,161 @@
+{
+  "schema": "promptvn.studio.source-inventory.v1",
+  "description": "Verified file existence and Git blob identity only; not semantic node-to-section binding",
+  "sources": {
+    "CORE/MASTER_PROTOCOL.md": "45ef2ff211232b0e5eaf0dc1ec57b4803780c199",
+    "CORE/ROUTER.md": "5e9afeba2a4baa3649bc0e18e275ba4e47eb802e",
+    "FRAMEWORKS/PROJECT_OS_01_13.md": "7758834a621d8333a28d8702cd3b9f05729a5078"
+  },
+  "nodes": [
+    {
+      "id": "S0",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S1",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S2",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S3",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S4",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S5",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S6",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S7",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S8",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S9",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S10",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "S11",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M1",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M2",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M3",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M4",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M5",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M6",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M7",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M8",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M9",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M10",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M11",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M12",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "M13",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "G1",
+      "source": "CORE/ROUTER.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN"
+    },
+    {
+      "id": "G2",
+      "source": null,
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "G3",
+      "source": null,
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "G4",
+      "source": null,
+      "status": "UNKNOWN"
+    },
+    {
+      "id": "G5",
+      "source": null,
+      "status": "UNKNOWN"
+    }
+  ]
+}
