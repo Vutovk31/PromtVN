@@ -1,7 +1,7 @@
-import {readFileSync} from 'node:fs';
+import policy from './execution-capabilities.json' with {type:'json'};
 
-// PV-06-001: capability-scoped boundary; no connector is attached to this runtime.
-const policy=JSON.parse(readFileSync(new URL('./execution-capabilities.json',import.meta.url),'utf8'));
+// PV-06-001: capability-scoped boundary; shared JSON policy for Node and Chromium.
+// Import attributes prevent browser Node built-in dependencies; no connector is attached.
 const operations=new Map(policy.operations.map(op=>[op.id,op]));
 
 export function discoverCapabilities(){
