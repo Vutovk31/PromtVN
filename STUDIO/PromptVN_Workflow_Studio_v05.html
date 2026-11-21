@@ -512,7 +512,8 @@ render('Локальный GAP Register готов');
 <pre id="operation-preview-result" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Только локальная диагностика. Внешние действия не выполняются.</pre>
 </section>
 <script type="module">
-import {discoverCapabilities,previewOperation} from './execution-adapter.mjs';
+import {discoverCapabilities} from './execution-adapter.mjs';
+import {previewOperation} from './execution-preview.mjs';
 const select=document.getElementById('operation-preview-select');
 for(const op of discoverCapabilities().operations){const option=document.createElement('option');option.value=op.id;option.textContent=op.id;select.appendChild(option)}
 document.getElementById('operation-preview-run').addEventListener('click',()=>{
