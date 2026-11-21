@@ -30,5 +30,7 @@ for(const n of inventory.nodes){
   assert.ok(source.split(String.fromCharCode(10)).some(line=>line.startsWith('| '+String(a.number).padStart(2,'0')+' '+a.label+' |')),'Missing exact module row: '+n.id);
  }
 }
+assert.match(html,/\['Каноническая привязка','UNKNOWN — нормативный статус и полномочия не подтверждены/,'All node details must fail closed on unapproved authority');
+assert.ok(!html.includes('Открыть закреплённый нормативный источник'),'No node may claim pinned normative authority');
 assert.equal(Object.keys(inventory.sources).length,3);
 console.log('PASS PV-02-003/PV-02-004: 30 node IDs, 3 Git blobs, 25 exact textual anchors, 1 unverified gate anchor, 4 UNKNOWN; runtime authority not asserted');
