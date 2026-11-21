@@ -398,3 +398,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - BLOCKERS: P0 obtain Actions job result and logs for exact HEAD, fix browser test if necessary. P1 authenticated backend, workspace RBAC, server-side gate enforcement, atomic CAS, two-user realtime/isolation; mobile Safari and Vercel preview NOT_VERIFIED. Draft PR remains unmerged.
 - NEXT TASK: inspect Actions run on current PR HEAD; if successful, extend E2E with a pointer/touch scenario and malformed localStorage negative case, then server-authoritative persistence. ETA browser test validation conditional on Actions visibility, LOW confidence.
 - TIMELINE DELTA: Chromium on-canvas selection test NOT_STARTED → IN_PROGRESS (authored, execution NOT_VERIFIED); existing prior browser save/reload PASS remains historical evidence only.
+
+
+## CI P0 — Chromium startup diagnosis — 2026-11-21 06:55 MSK
+- RESTORE: Draft PR #2 head `0f631dfe802da81b3ce9567176bdef802ccd1108`; GitHub Actions run #112 `44858949393`, job `136707613246`, conclusion FAILURE. Unit checks through integrated editor acceptance PASS; Chromium browser step FAIL; downstream UI/Skill checks SKIPPED.
+- Observed error: `Chrome DevTools port unavailable; set CHROME_BIN` after ~8 seconds; browser acceptance was NOT PASS. Log: https://github.com/Vutovk31/PromtVN/actions/runs/44858949393
+- Reversible candidate fix: `STUDIO/studio-browser-acceptance.mjs` commit `822f344c55d86a501f16353e3641021a9a8bb2fb`: Chrome stderr and spawn errors captured, `--disable-dev-shm-usage` added, actionable failure output. This is CI diagnosis/startup hardening, NOT user-visible graph feature. Browser acceptance for this commit NOT_VERIFIED until next exact-source Actions run; do not count a verified engineering cycle.
+- P0 NEXT: inspect new CI run and Chrome diagnostics; repair actual environment/startup issue without silently skipping browser test; then prove canvas connect→SVG→Undo/Redo→save/reload and security negatives. No merge or deploy. Cumulative verified cycle count unchanged (existing count not recalculated from incomplete checkpoint).
