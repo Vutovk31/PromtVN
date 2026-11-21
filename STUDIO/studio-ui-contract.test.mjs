@@ -8,6 +8,7 @@ assert.ok(scripts.length>0,'Studio must contain executable inline scripts');
 for(const [i,script] of scripts.entries()){
  if(script.source.trim() && !/type=["']module["']/.test(script.attrs))assert.doesNotThrow(()=>new vm.Script(script.source,{filename:'studio-inline-'+i+'.js'}));
 }
+assert.match(html,/id="beta-disclosure"[^>]*role="status"[^>]*aria-label="LOCAL BETA \/ SIMULATION_ONLY"[^>]*>LOCAL BETA \/ SIMULATION_ONLY<\/span>/,'Visible local beta limitation must be explicit');
 assert.match(html,/import \{compareRoutes\} from '\.\/route-diff\.mjs'/,'Route Diff must be imported');
 assert.match(html,/id="route-baseline"/,'Route Diff baseline control');
 assert.match(html,/id="route-compare"/,'Route Diff comparison control');
