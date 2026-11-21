@@ -17,7 +17,18 @@ const server=createServer((req,res)=>{
  catch{res.writeHead(404).end()}
 });
 let browser,ws;const pending=new Map();let sequence=0;
-const close=async()=>{try{ws?.close()}catch{};try{browser?.kill('SIGKILL')}catch{};await new Promise(r=>server.close(r));rmSync(profile,{recursive:true,force:true})};
+const close=async()=>{
+ try{ws?.close()}catch{}
+ // Chrome may still be writing its profile after SIGKILL. Wait for process exit
+ // before deleting the directory; Node retries transient ENOTEMPTY races.
+ if(browser && browser.exitCode===null && browser.signalCode===null){
+  const exited=new Promise(resolve=>browser.once('exit',resolve));
+  try{browser.kill('SIGKILL')}catch{}
+  await Promise.race([exited,delay(5000)]);
+ }
+ await new Promise(resolve=>server.close(resolve));
+ rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:100});
+};
 try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const executable=process.env.CHROME_BIN||'/usr/bin/google-chrome';
