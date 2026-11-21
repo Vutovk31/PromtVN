@@ -195,5 +195,20 @@ try{
   const unknownOffline=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=G2]').click();return document.querySelector('#personalPanel .canonical-view').textContent})()");
   assert.match(unknownOffline,/UNKNOWN/,'Unverified source must remain UNKNOWN offline');
  }finally{await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:0,uploadThroughput:0})}
+ // PV-06-004: real Chromium UI preview must share First Win's fail-closed contract.
+ const previewReady=await evaluate("(()=>{const s=document.getElementById('operation-preview-select');return !!s && s.options.length>=6})()");
+ assert.equal(previewReady,true,'Preview capability selector must initialize in Chromium');
+ const previewLocal=await evaluate("(()=>{const s=document.getElementById('operation-preview-select');s.value='local.plan.simulate';document.getElementById('operation-preview-run').click();return JSON.parse(document.getElementById('operation-preview-result').textContent)})()");
+ assert.equal(previewLocal.schema,'promptvn.execution-preview.v1');
+ assert.equal(previewLocal.status,'PREVIEW_ONLY');
+ assert.equal(previewLocal.executed,false);
+ assert.equal(previewLocal.realExecutionAttempted,false);
+ assert.equal(previewLocal.receipt,'NONE');
+ const previewExternal=await evaluate("(()=>{const s=document.getElementById('operation-preview-select');s.value='github.branch.write';document.getElementById('operation-preview-run').click();return JSON.parse(document.getElementById('operation-preview-result').textContent)})()");
+ assert.equal(previewExternal.status,'BLOCKED');
+ assert.equal(previewExternal.blocker,'OWNER_APPROVAL_REQUIRED');
+ assert.equal(previewExternal.executed,false);
+ assert.equal(previewExternal.receipt,'NONE');
+ assert.equal(await evaluate("document.getElementById('beta-disclosure').textContent.trim()"),'LOCAL BETA / SIMULATION_ONLY');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
