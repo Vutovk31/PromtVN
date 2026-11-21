@@ -104,6 +104,15 @@ try{
  await evaluate("document.getElementById('graph-example-route').click()");
  await evaluate("document.getElementById('graph-save').click()");
  let saved=await snapshot();assert.equal(saved.edges.length,6,'example must have six gate edges');
+ // Real browser security negative: a shortcut S0 -> S11 must fail the mandatory-gate preflight.
+ await evaluate("document.getElementById('graph-from').value='S0';document.getElementById('graph-to').value='S11';document.getElementById('graph-connect').click()");
+ assert.equal(await draftPaths(),7,'shortcut should be visible in local draft, never silently executed');
+ await evaluate("document.getElementById('graph-preflight').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/GATE_BYPASS/,'preflight must reject shortcut bypassing G1–G5');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),6,'undo must remove the bypass edge');
+ assert.deepEqual((await snapshot()).edges,saved.edges,'failed preflight must not alter the persisted safe route');
+
  // Real UI negative path: attempt to move a gate ahead of its immediate predecessor.
  // The graph editor must reject ORDER_CONFLICT without altering the draft or undo history.
  const routeOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");
