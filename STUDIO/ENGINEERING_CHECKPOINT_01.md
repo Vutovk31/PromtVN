@@ -546,3 +546,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - IMPLEMENT: pinned the tested source SHA in `STUDIO/RELEASE_CANDIDATE_BASELINE_2026-11-21.md` with explicit release freeze, truthful acceptance gaps and rollback. Commit `5e7673baf1eb3593d7d91ea19371ecb4153e5c54` (documentation-only).
 - VERIFY: GitHub write PASS; tested source SHA CI PASS. CI for new documentation commit NOT_VERIFIED at time of writing. No release tag, deployable package, clean install, real executor, authenticated server UAT or owner acceptance. PV-00-002 PASS only for **source RC baseline**, NOT release-ready beta.
 - NEXT_ACTION: `PV-00-003` beta scope/freeze and one real user journey acceptance contract. Continue release-freeze; no `main` changes.
+
+## MANUAL CYCLE 3 — PV-00-003 — beta scope and UAT contract (2026-11-21)
+- RESTORE: master MAESTRO plan was opened directly from attached `/mnt/data/PROMPT_VN_MAESTRO_BETA_DECOMPOSITION_AND_AUDIT_2026-11-21.md`; PV-00-003 is next P0. GitHub branch HEAD before edit `c07daf7e6d04383b0d0ce33f10f4a4a0a3ee2721`. Exact-SHA CI run `44915761513` reported SUCCESS for that pre-change HEAD; not evidence for new commit.
+- IMPLEMENT: `STUDIO/BETA_SCOPE_AND_UAT_CONTRACT.md` defines LOCAL BETA / SIMULATION_ONLY, in-scope/out-of-scope, release freeze, UAT-01 seven-step real browser scenario and UAT-02 cloud/executor acceptance blocker. GitHub source commit `a9d7d52aecd1a1f30d9a20f47cfa8c080b73848d`.
+- VERIFY: GitHub file creation PASS. UAT-01 execution NOT_RUN; no functional source code changed; tests for new commits NOT_VERIFIED at writing. PV-00-003 PASS for **written scope/acceptance specification**, not functional acceptance. Full SaaS/agent claim remains BLOCKED.
+- NEXT_ACTION: `PV-00-004` enumerate exact existing CI/test commands, map each UAT-01 requirement to evidence and mark gaps; implement a narrowly scoped missing regression if possible. No main, production, schedulers or new DD/OSS integrations.
+- ROLLBACK: revert the UAT contract and this checkpoint entry.
