@@ -31,6 +31,10 @@ jobs:
         run: node STUDIO/graph-editor.test.mjs
       - name: Integrated graph edit-save-reload and gate acceptance
         run: node STUDIO/studio-acceptance.test.mjs
+      - name: Real Chromium Studio edit-save-reload browser acceptance
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node STUDIO/studio-browser-acceptance.mjs
       - name: Studio UI JavaScript and progress contract
         run: node STUDIO/studio-ui-contract.test.mjs
       - name: Validate Prompt VN Skill package
