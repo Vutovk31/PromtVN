@@ -29,3 +29,20 @@ assert.ok(shortPlan.stages.every(s=>!/^G[1-5]$/.test(s.id)),'SHORT must not fabr
 assert.match(shortPlan.warning,/не выполнены/,'No false execution claim');
 assert.deepEqual(shortPlan.skills,[],'Simple edit must not auto-install skills');
 console.log('PASS PV-03-001 safe SHORT router-to-plan regression');
+
+// PV-03-002: ordinary reversible feature is STANDARD across routing and planning.
+const featureTask={description:'Добавить фильтр списка заказов в локальном интерфейсе',scope:{...blank,feature:true,multiFile:true},domains:['engineering']};
+const standardRoute=classifyRoute(featureTask.scope);
+assert.deepEqual(standardRoute,{ok:true,level:'STANDARD',reasons:['feature','multi_file'],mode:'SIMULATION_ONLY',requiresOwnerApproval:false});
+const standardPlan=buildProjectPlan(featureTask);
+assert.equal(standardPlan.ok,true);
+assert.deepEqual(standardPlan.route,standardRoute);
+assert.deepEqual(standardPlan.stages.map(s=>s.id),['S0','S1','S2','S3','S4','S5','S6','S7','S8','S10','S11']);
+assert.ok(standardPlan.stages.every((s,i)=>i===0?s.dependsOn.length===0:s.dependsOn.length===1&&s.dependsOn[0]===standardPlan.stages[i-1].id),'STANDARD dependencies must remain linear');
+assert.ok(standardPlan.stages.every(s=>!/^G[1-5]$/.test(s.id)),'STANDARD must not fabricate owner gates');
+assert.equal(standardPlan.mode,'SIMULATION_ONLY');
+assert.match(standardPlan.warning,/не выполнены/);
+assert.deepEqual(standardPlan.skills.map(s=>s.id),['prompt-vn-engineer']);
+assert.ok(standardPlan.skills.every(s=>s.status==='SUGGESTED_NOT_EXECUTED'),'Skill recommendation is not execution');
+assert.equal(standardPlan.route.requiresOwnerApproval,false);
+console.log('PASS PV-03-002 STANDARD router-to-plan regression');
