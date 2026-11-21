@@ -1,11 +1,12 @@
 import {readFileSync} from 'node:fs';
 import {buildProjectPlan} from './project-plan.mjs';
+import {previewOperation} from './execution-preview.mjs';
 
 // PV-04-001: reproducible First Win, deliberately no external execution.
 export function firstWin(input) {
   const plan=buildProjectPlan(input);
   if(!plan.ok)return {ok:false,code:plan.code,missing:plan.missing??[],mode:'SIMULATION_ONLY'};
-  return {ok:true,schema:'promptvn.first-win.v1',mode:'SIMULATION_ONLY',status:'PLAN_ONLY_NOT_EXECUTED',firstWin:'A validated, ordered project plan with provenance-safe execution disclosure',plan};
+  return {ok:true,schema:'promptvn.first-win.v1',mode:'SIMULATION_ONLY',status:'PLAN_ONLY_NOT_EXECUTED',firstWin:'A validated, ordered project plan with provenance-safe execution disclosure',preview:previewOperation({operation:'local.plan.simulate'}),plan};
 }
 
 if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
