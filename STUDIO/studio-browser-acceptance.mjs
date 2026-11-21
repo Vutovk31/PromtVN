@@ -167,7 +167,7 @@ try{
   // Reload is asynchronous: wait for Studio module and personal-note input before reading.
   let personalReady=false;
   for(let i=0;i<60;i++){
-    personalReady=await evaluate("!!document.querySelector('#canvas .node[data-id=S0]') && !!document.getElementById('personalNote') && (document.getElementById('graph-status')?.textContent||'').includes('Локальный')");
+    personalReady=await evaluate("(()=>{const node=document.querySelector('#canvas .node[data-id=S0]');if(!node)return false;node.click();return !!document.getElementById('personalNote') && !!document.querySelector('#personalPanel .canonical-view')})()");
     if(personalReady)break;
     await delay(100);
   }
