@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {discoverCapabilities,authorizeOperation,executeOperation} from './execution-adapter.mjs';
+import {discoverCapabilities,authorizeOperation,executeOperation,previewOperation} from './execution-adapter.mjs';
 const caps=discoverCapabilities();
 assert.equal(caps.mode,'SIMULATION_ONLY');
 assert.equal(caps.executorAvailable,false);
@@ -39,3 +39,20 @@ for(const id of ['github.branch.write','github.merge.main','production.deploy'])
   assert.equal(explicit.code,id==='github.branch.write'?'CAPABILITY_NOT_CONNECTED':'OPERATION_DENIED');
 }
 console.log('PASS PV-06-003 scoped explicit consent fail-closed regression');
+
+// PV-06-004: preview must be read-only, non-authorizing, and deterministic.
+for(const request of [null,{}, {operation:'missing'}, {operation:'local.graph.edit'},
+  {operation:'local.plan.simulate'}, {operation:'github.branch.write'},
+  {operation:'github.branch.write',approval:{approved:true,operation:'github.branch.write',reason:'Test only'}},
+  {operation:'production.deploy',approval:{approved:true,operation:'production.deploy',reason:'Test only'}}]){
+  const before=JSON.stringify(discoverCapabilities());
+  const a=previewOperation(request),b=previewOperation(request);
+  assert.deepEqual(a,b);
+  assert.equal(a.schema,'promptvn.operation-preview.v1');
+  assert.equal(a.executed,false);assert.equal(a.receipt,'NONE');assert.deepEqual(a.sideEffects,[]);
+  assert.equal(JSON.stringify(discoverCapabilities()),before);
+  if(request?.operation==='github.branch.write'||request?.operation==='production.deploy')assert.equal(a.decision,'BLOCKED');
+}
+assert.equal(previewOperation({operation:'local.graph.edit'}).decision,'ELIGIBLE_LOCAL_ONLY');
+assert.equal(previewOperation({operation:'github.branch.write'}).code,'OWNER_APPROVAL_REQUIRED');
+console.log('PASS PV-06-004 deterministic non-authorizing operation preview');
