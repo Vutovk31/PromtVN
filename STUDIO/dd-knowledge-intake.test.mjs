@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {assessDDCandidate} from './dd-knowledge-intake.mjs';
+const base={id:'dd-001',sha256:'a'.repeat(64),sourcePath:'DD_MASTER/skills/a.md',claim:'Evidence must be checked',target:'SKILLS/prompt-vn-engineer/SKILL.md',privacy:'public',license:'MIT',evidenceStatus:'OFFICIAL_VERIFIED',conflicts:[]};
+let count=0;const test=(expected,source,catalog=[])=>{assert.equal(assessDDCandidate(source,catalog).status,expected);count++};
+test('CANDIDATE',base);
+test('EXACT_DUPLICATE',base,[{sha256:'A'.repeat(64)}]);
+test('BLOCKED',{...base,privacy:'corporate'});
+test('BLOCKED',{...base,privacy:'secret'});
+test('BLOCKED',{...base,conflicts:['CORE/ROUTER.md']});
+test('REVIEW_REQUIRED',{...base,license:'unknown'});
+test('REVIEW_REQUIRED',{...base,evidenceStatus:'COLLECTED'});
+test('REVIEW_REQUIRED',base,[{sha256:'b'.repeat(64),claim:' evidence  must be checked ',target:base.target}]);
+test('INVALID_SOURCE',{...base,sha256:'not-a-sha'});
+test('INVALID_SOURCE',{...base,privacy:'not-defined'});
+test('INVALID_SOURCE',{...base,conflicts:'none'});
+test('INVALID_SOURCE',null);
+assert.deepEqual(assessDDCandidate({...base,privacy:'private',conflicts:['CORE']}).reasons.slice(0,2),['PRIVATE_SOURCE','CANON_CONFLICT']);count++;
+console.log('PASS '+count+' DD knowledge intake assertions');
