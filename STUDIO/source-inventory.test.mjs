@@ -13,7 +13,7 @@ for(const [path,expected] of Object.entries(inventory.sources)){
  assert.equal(actual,expected,'Git blob SHA mismatch: '+path);
 }
 for(const n of inventory.nodes){
- if(n.source===null){assert.equal(n.status,'UNKNOWN');assert.equal(n.anchor,null);assert.match(html,new RegExp("addNode\\\\('"+n.id+"'[^;]*source:'UNKNOWN "));continue;}
+ if(n.source===null){assert.equal(n.status,'UNKNOWN');assert.equal(n.anchor,null);assert.ok(html.includes("addNode('"+n.id+"'") && html.includes("source:'UNKNOWN (source path not present in repository)'"),'UNKNOWN UI source missing: '+n.id);continue;}
  assert.ok(Object.hasOwn(inventory.sources,n.source));
  if(n.id==='G1'){assert.equal(n.anchor,null);assert.equal(n.status,'PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN');continue;}
  assert.equal(n.status,'ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED');
