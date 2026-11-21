@@ -32,3 +32,14 @@ export function executeOperation(request){
   // Local plan/graph operations are declarations, not real actions.
   return {...decision,executed:false};
 }
+
+// PV-06-004: side-effect-free preview. Approval is deliberately NOT inferred or granted.
+export function previewOperation(request){
+  const op=request&&typeof request==='object'&&!Array.isArray(request)?operations.get(request.operation):undefined;
+  const decision=authorizeOperation(request);
+  return {schema:'promptvn.operation-preview.v1',operation:op?.id??null,
+    kind:op?.kind??null,availability:op?.availability??'UNKNOWN',
+    requiresOwnerApproval:op?.requiresOwnerApproval??false,
+    decision:decision.ok?'ELIGIBLE_LOCAL_ONLY':'BLOCKED',code:decision.ok?'PREVIEW_ONLY':decision.code,
+    mode:policy.mode,executed:false,receipt:'NONE',sideEffects:[]};
+}
