@@ -505,4 +505,18 @@ get('gap-load').addEventListener('click',()=>{try{const saved=localStorage.getIt
 get('gap-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([register.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-gap-register.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 get('gap-import').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>200000){render('Файл превышает 200 КБ');return}try{const result=register.importJSON(await file.text());render(result.ok?'Импорт выполнен':'Отклонено: '+result.code)}catch(err){render('Ошибка импорта: '+err.message)}});
 render('Локальный GAP Register готов');
+</script>
+<section id="operation-preview-panel" aria-label="Предпросмотр возможностей" style="margin:12px 18px;padding:14px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff">
+<h3>Предпросмотр операции · без выполнения</h3><label for="operation-preview-select">Операция</label>
+<select id="operation-preview-select"></select><button type="button" id="operation-preview-run">Проверить без выполнения</button>
+<pre id="operation-preview-result" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Только локальная диагностика. Внешние действия не выполняются.</pre>
+</section>
+<script type="module">
+import {discoverCapabilities,previewOperation} from './execution-adapter.mjs';
+const select=document.getElementById('operation-preview-select');
+for(const op of discoverCapabilities().operations){const option=document.createElement('option');option.value=op.id;option.textContent=op.id;select.appendChild(option)}
+document.getElementById('operation-preview-run').addEventListener('click',()=>{
+ const result=previewOperation({operation:select.value});
+ document.getElementById('operation-preview-result').textContent=JSON.stringify(result,null,2);
+});
 </script></body></html>
