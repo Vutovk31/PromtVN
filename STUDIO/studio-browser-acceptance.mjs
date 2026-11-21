@@ -40,6 +40,18 @@ try{
  for(let i=0;i<60;i++){if(await evaluate("document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный')"))break;await delay(100)}
  assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
  const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
+ // Actual UI ordering: move the last node up, then Undo/Redo and restore.
+ const beforeOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");
+ assert.ok(beforeOrder.length>=2,'graph ordering controls must be populated');
+ await evaluate("document.getElementById('graph-order-node').value=Array.from(document.querySelectorAll('#graph-order-node option')).at(-1).value;document.getElementById('graph-order-up').click()");
+ const movedOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");
+ assert.equal(movedOrder.at(-2),beforeOrder.at(-1),'move up must reorder actual draft');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)"),beforeOrder,'Undo restores original order');
+ await evaluate("document.getElementById('graph-redo').click()");
+ assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)"),movedOrder,'Redo restores changed order');
+ await evaluate("document.getElementById('graph-undo').click()");
+
  // End-to-end task -> tri-state scope -> deterministic route -> editable DAG -> undo/redo -> persisted reload.
   const draftPaths=()=>evaluate("document.querySelectorAll('#canvas svg[aria-label=\\'Связи локального черновика\\'] path').length");
  assert.equal(await evaluate("document.querySelectorAll('#task-scope select[data-scope]').length"),10,'ten explicit scope controls');
