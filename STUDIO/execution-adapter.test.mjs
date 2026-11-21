@@ -11,7 +11,7 @@ for(const id of ['github.repository.read','github.branch.write']){
   assert.equal(result.ok,false);assert.equal(result.code,'CAPABILITY_NOT_CONNECTED');
 }
 for(const id of ['github.merge.main','production.deploy']){
-  const result=executeOperation({operation:id,ownerApproved:true});
+  const result=executeOperation({operation:id,approval:{approved:true,operation:id,reason:'Explicit test-only consent'}});
   assert.equal(result.ok,false);assert.equal(result.code,'OPERATION_DENIED');
 }
 for(const id of ['local.graph.edit','local.plan.simulate']){
