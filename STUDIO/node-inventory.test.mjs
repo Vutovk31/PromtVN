@@ -5,12 +5,10 @@ const stages=html.match(/STAGES\.forEach\(\(s,i\)=>\{[\s\S]*?addNode\('S'\+i,[\s
 const modules=html.match(/MODULES\.forEach\(\(m,i\)=>\{[\s\S]*?addNode\('M'\+\(i\+1\),[\s\S]*?\}\);/);
 assert.ok(stages,'Stage generator not found');
 assert.ok(modules,'Module generator not found');
-const stagesDef=html.match(/const STAGES=\[([\s\S]*?)\];/);
-const modulesDef=html.match(/const MODULES=\[([\s\S]*?)\];/);
-assert.ok(stagesDef,'Stage definitions missing');
-assert.ok(modulesDef,'Module definitions missing');
-const stageCount=(stagesDef[1].match(/'(?:[^'\\]|\\.)*'/g)||[]).length;
-const moduleCount=(modulesDef[1].match(/\[\s*'/g)||[]).length;
+const definitions=html.match(/const STAGES=(\[[^;]+?\]),MODULES=(\[[^;]+?\]);/);
+assert.ok(definitions,'Stage and module definitions missing');
+const stageCount=JSON.parse(definitions[1]).length;
+const moduleCount=JSON.parse(definitions[2]).length;
 assert.equal(stageCount,12,'Expected S0..S11');
 assert.equal(moduleCount,13,'Expected M1..M13');
 const gateIds=[...html.matchAll(/addNode\('(G\d+)'\s*,/g)].map(m=>m[1]);
