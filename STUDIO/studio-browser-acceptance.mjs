@@ -22,11 +22,11 @@ try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const executable=process.env.CHROME_BIN||'/usr/bin/google-chrome';
  let chromeDiagnostics='';
- browser=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+ browser=spawn(executable,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe'],env:{...process.env,DBUS_SESSION_BUS_ADDRESS:''}});
  browser.stderr.on('data',chunk=>{chromeDiagnostics=(chromeDiagnostics+chunk.toString()).slice(-3000)});
  browser.on('error',error=>{chromeDiagnostics=(chromeDiagnostics+' '+error.message).slice(-3000)});
  let port;
- for(let i=0;i<80;i++){if(browser.exitCode!==null)throw Error('Chrome exited');const file=join(profile,'DevToolsActivePort');if(existsSync(file)){port=Number(read(file,'utf8').split('\n')[0]);break}await delay(100)}
+ for(let i=0;i<300;i++){if(browser.exitCode!==null)throw Error('Chrome exited');const file=join(profile,'DevToolsActivePort');if(existsSync(file)){port=Number(read(file,'utf8').split('\n')[0]);break}await delay(100)}
  if(!port)throw Error('Chrome DevTools port unavailable: '+executable+' exit='+browser.exitCode+' stderr='+chromeDiagnostics);
  const pages=await (await fetch('http://127.0.0.1:'+port+'/json')).json();
  ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
