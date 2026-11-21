@@ -27,6 +27,8 @@ jobs:
         run: node STUDIO/execution-adapter.test.mjs
       - name: Live Node runtime capability discovery regression
         run: node STUDIO/runtime-capability-probe.test.mjs
+      - name: Side-effect-free execution preview regression
+        run: node STUDIO/execution-preview.test.mjs
       - name: Collaboration core regression
         run: node STUDIO/collaboration-core.test.mjs
       - name: Engineering timeline regression
