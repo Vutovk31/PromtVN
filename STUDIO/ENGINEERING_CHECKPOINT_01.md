@@ -603,3 +603,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - TEST: prior SHA CI PASS. Exact-SHA new policy regression and all existing tests **PENDING / NOT_VERIFIED** until Actions completes. Code commits accepted by GitHub; do not claim green CI prematurely.
 - NEXT_ACTION: inspect exact-SHA CI for checkpoint HEAD; if PASS, PV-00-010 target local installation and clean-checkout smoke. Later B-01 immutable canonical binding and B-02 exported plan evidence.
 - ROLLBACK: revert above commits and this checkpoint append. Owner approval required before main merge or deploy.
+
+## AUTOMATED ENGINEERING CYCLE — PV-00-010 clean-checkout installation smoke (2026-11-21 19:00 MSK)
+- RESTORE: live main `a9e56d6140874fd2c98c79806aa10cc634865862`; feature HEAD `ed80e126183b644c3e92185b2da77b9b68046660` before work. Exact-SHA Actions #44921966310 **SUCCESS** (prior HEAD). No deployment or main modification.
+- ACCEPTANCE: clean checkout should contain every relative Studio JS module import; imports cannot escape STUDIO; local beta disclosure and fail-closed capability manifest remain present; no remote script dependency. Negative case: missing module must fail the smoke.
+- IMPLEMENT: `STUDIO/local-install-smoke.mjs` commit `3bdcf1793380c9c42257fd2702d154bfd5744a33`; existing workflow runs it on push commit `b0abaa6eb934c35258489c962d1aa0aa7cb16911`. No new runtime, package dependency or scheduler.
+- VERIFY: GitHub writes PASS; prior CI PASS. New smoke and full CI **NOT_VERIFIED** at checkpoint creation (workflow listing for `b0abaa6` returned no run yet). This is COMMITTED_CANDIDATE, not a verified 100-cycle increment.
+- NEXT: inspect exact-SHA Actions for checkpoint HEAD, diagnose any failure, then provide clean-checkout launch instructions and owner UAT; next functional P0 is B-01 canonical node source binding / B-02 actual export provenance, followed by authenticated workspace backend and CAS.
+- ROLLBACK: revert two implementation commits and this checkpoint append. Main and production unchanged.
