@@ -27,6 +27,8 @@ jobs:
         run: node STUDIO/route-diff.test.mjs
       - name: GAP register regression
         run: node STUDIO/gap-register.test.mjs
+      - name: DD knowledge provenance and privacy regression
+        run: node STUDIO/dd-knowledge-intake.test.mjs
       - name: Graph gate preflight regression
         run: node STUDIO/graph-readiness.test.mjs
       - name: Graph draft editor regression
