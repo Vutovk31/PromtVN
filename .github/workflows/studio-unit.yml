@@ -23,6 +23,8 @@ jobs:
         run: node STUDIO/local-install-smoke.mjs
       - name: Execution capability policy fail-closed regression
         run: node STUDIO/execution-capabilities.test.mjs
+      - name: Capability scoped adapter boundary regression
+        run: node STUDIO/execution-adapter.test.mjs
       - name: Collaboration core regression
         run: node STUDIO/collaboration-core.test.mjs
       - name: Engineering timeline regression
