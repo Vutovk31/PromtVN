@@ -220,5 +220,25 @@ try{
  assert.match(draftRestored.status,/восстановлен/);
  const draftCleared=await evaluate("(()=>{document.getElementById('clearTaskDraft').click();return {text:document.getElementById('taskContext').value,stored:localStorage.getItem('promptvn.studio.task-context.v1'),scope:document.querySelector('#task-scope select[data-scope=newProduct]').value}})()");
  assert.deepEqual(draftCleared,{text:'',stored:null,scope:'unknown'},'Clearing draft must remove private context');
+
+ // Negative browser acceptance: malformed JSON and a structurally invalid draft must fail closed.
+ for(const badDraft of ['{invalid-json',JSON.stringify({schema:'promptvn.task-context.v1',description:'untrusted',scope:{},domains:['unknown-domain']})]){
+  await evaluate("localStorage.setItem('promptvn.studio.task-context.v1',"+JSON.stringify(badDraft)+")");
+  await call('Page.reload',{ignoreCache:true});
+  let invalidReady=false;
+  for(let i=0;i<60;i++){
+   invalidReady=await evaluate("(()=>{const s=document.getElementById('taskDraftStatus');return !!s && /повреждён|недоступен/.test(s.textContent)})()");
+   if(invalidReady)break;
+   await delay(100);
+  }
+  assert.ok(invalidReady,'Malformed or untrusted local draft must be rejected after real browser reload');
+  const safe=await evaluate("(()=>({text:document.getElementById('taskContext').value,scope:document.querySelector('#task-scope select[data-scope=newProduct]').value,domain:document.querySelector('#task-domains input[data-domain=engineering]').checked,disclosure:document.getElementById('beta-disclosure').textContent.trim()}))()");
+  assert.equal(safe.text,'','Invalid draft must not populate task description');
+  assert.equal(safe.scope,'unknown','Invalid draft must not grant scope');
+  assert.equal(safe.domain,false,'Invalid draft must not select domains');
+  assert.equal(safe.disclosure,'LOCAL BETA / SIMULATION_ONLY','Invalid draft must not imply execution');
+ }
+ await evaluate("localStorage.removeItem('promptvn.studio.task-context.v1')");
+
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
