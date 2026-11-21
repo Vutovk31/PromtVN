@@ -595,3 +595,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub file write PASS; register evidence checked against Issue #1, README, UAT and checkpoint. New documentation SHA CI NOT_VERIFIED at time of writing. PV-00-008 PASS **inventory only**; blockers B-01..B-06 remain open/partial.
 - NEXT_ACTION: `PV-00-009` authorized tools/executor access matrix; then `PV-00-010` target install mode. First actual functional blocker B-01 immutable source binding / UNKNOWN; B-02 real exported plan acceptance. Main untouched.
 - ROLLBACK: revert register and checkpoint append.
+
+## MANUAL CYCLE 8 — PV-00-009 — tool access and fail-closed execution policy (2026-11-21)
+- RESTORE: user-supplied MAESTRO plan inspected; live branch HEAD `d12fabaef964fe9a342e52bfaf182ef89e621cc6`; checkpoint, README, CORE/MASTER_PROTOCOL, GitHub Issue #1, and workflow inspected. Exact-SHA prior GitHub Actions #44917465200 SUCCESS.
+- AUDIT: GitHub connector permits this assistant to read/write the engineering branch; Studio local-only runtime has no verified external GitHub adapter, authenticated backend, or real receipt. Distinguish assistant permission from product permission.
+- IMPLEMENT: `STUDIO/execution-capabilities.json` fail-closed local policy (`87580aa`), `STUDIO/execution-capabilities.test.mjs` regression (`8e7c003`), workflow test integration (`8febf82`), access matrix `STUDIO/PV-00-009_TOOL_ACCESS.md` (`dfc894d`). No credentials, real executor, new scheduler, or main modifications.
+- TEST: prior SHA CI PASS. Exact-SHA new policy regression and all existing tests **PENDING / NOT_VERIFIED** until Actions completes. Code commits accepted by GitHub; do not claim green CI prematurely.
+- NEXT_ACTION: inspect exact-SHA CI for checkpoint HEAD; if PASS, PV-00-010 target local installation and clean-checkout smoke. Later B-01 immutable canonical binding and B-02 exported plan evidence.
+- ROLLBACK: revert above commits and this checkpoint append. Owner approval required before main merge or deploy.
