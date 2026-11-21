@@ -13,9 +13,15 @@ export function authorizeOperation(request){
   if(!request||typeof request!=='object'||Array.isArray(request))return {ok:false,status:'BLOCKED',code:'INVALID_REQUEST'};
   const op=operations.get(request.operation);
   if(!op)return {ok:false,status:'BLOCKED',code:'UNKNOWN_CAPABILITY'};
+  // PV-06-003: dangerous actions require a scoped, explicit approval even when unavailable.
+  // This is only request validation, NOT proof of authenticated owner identity.
+  if(op.requiresOwnerApproval){
+    const a=request.approval;
+    if(!a||typeof a!=='object'||Array.isArray(a)||a.approved!==true||a.operation!==op.id||typeof a.reason!=='string'||!a.reason.trim())
+      return {ok:false,status:'BLOCKED',code:'OWNER_APPROVAL_REQUIRED'};
+  }
   if(op.availability!=='AVAILABLE')return {ok:false,status:'BLOCKED',code:op.availability==='DENIED'?'OPERATION_DENIED':'CAPABILITY_NOT_CONNECTED'};
   if(op.kind==='external'&&!policy.runtime.executorAvailable)return {ok:false,status:'BLOCKED',code:'EXECUTOR_UNAVAILABLE'};
-  if(op.requiresOwnerApproval&&request.ownerApproved!==true)return {ok:false,status:'BLOCKED',code:'OWNER_APPROVAL_REQUIRED'};
   if(op.kind==='external'&&!policy.runtime.authenticatedBackend)return {ok:false,status:'BLOCKED',code:'AUTHENTICATION_REQUIRED'};
   return {ok:true,status:op.kind==='simulation'?'SIMULATION_ONLY':'LOCAL_STATE_ONLY',operation:op.id,receipt:'NONE',executed:false};
 }
