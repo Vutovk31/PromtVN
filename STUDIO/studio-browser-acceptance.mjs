@@ -39,6 +39,8 @@ try{
  await call('Page.navigate',{url});
  for(let i=0;i<60;i++){if(await evaluate("document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный')"))break;await delay(100)}
  assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
+ const betaDisclosure=await evaluate("(()=>{const e=document.getElementById('beta-disclosure');return {text:e?.textContent?.trim(),visible:!!e && !!e.getClientRects().length,role:e?.getAttribute('role')}})()");
+ assert.deepEqual(betaDisclosure,{text:'LOCAL BETA / SIMULATION_ONLY',visible:true,role:'status'},'Local beta simulation limitation must be visible to users');
  const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
  // Actual UI ordering: move the last node up, then Undo/Redo and restore.
  const beforeOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");
