@@ -626,3 +626,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - IMPLEMENT: corrected `STUDIO/node-inventory.test.mjs` regex to match real combined `STAGES, MODULES, SCENARIOS` declaration. Fix commit `9c93346c8266206b5d91860b833e7ed2490993c8`.
 - VERIFY: independent matching against live HTML source PASS (12 stages, 13 modules). Full Node/Chromium suite and exact-SHA GitHub Actions on fix commit NOT_VERIFIED at checkpoint time; PV-02-001 remains candidate until full green run.
 - NEXT_ACTION: verify exact-SHA Actions on checkpoint HEAD, repair first failure if any; only then proceed PV-02-002 source mapping. ROLLBACK: revert fix and checkpoint append; main untouched.
+
+## MANUAL CYCLE 11 — PV-02-002 broken gate source fail-closed (2026-11-21)
+- RESTORE: previous HEAD `6a319dbacb6ecbf42b7960d28eb8947f5645a0d4`; exact-SHA Actions #44922417819 SUCCESS. Issue #1 OPEN; main unchanged.
+- AUDIT: G2..G5 linked to `FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md`, but GitHub fetch returned 404 NOT_FOUND. S0..S11 source `CORE/MASTER_PROTOCOL.md` exists; M1..M13 source `FRAMEWORKS/PROJECT_OS_01_13.md` exists; G1 `CORE/ROUTER.md` exists. Existence does NOT establish section/semantic binding.
+- IMPLEMENT: replace nonexistent G2..G5 source with explicit UNKNOWN, suppress clickable source link for UNKNOWN. Studio commit `fa77bf60aedad14d453074f4f06d2a1fa6b00552`; regression in existing node-inventory test commit `697faf78e413353e137dc6df246d49fecccd013e`.
+- TEST: prior exact-SHA CI PASS; repository source existence checks PASS/404 as stated. New full exact-SHA CI NOT_VERIFIED at checkpoint. PV-02-002 PARTIAL (4 broken candidates now UNKNOWN); do not claim 30 semantic mappings verified.
+- NEXT: check Actions on checkpoint SHA; then PV-02-003 verify pinned blob/commit SHA and source existence for all 30, PV-02-004 section anchors. Rollback both code/test commits and checkpoint append. No main changes.
