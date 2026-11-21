@@ -70,7 +70,7 @@ try{
  await evaluate("localStorage.setItem('promptvn.graph-draft.v1','{invalid-json');document.getElementById('graph-reload').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/недоступна|отклонён|ошибк/i,'malformed JSON must be rejected');
  assert.equal(await draftPaths(),6,'failed import must preserve rendered edges');
- await evaluate("localStorage.setItem('promptvn.graph-draft.v1',"+JSON.stringify("PLACEHOLDER")+");".replace("PLACEHOLDER",goodDraft));
+ await evaluate("localStorage.setItem('promptvn.graph-draft.v1',"+JSON.stringify(goodDraft)+")");
  await evaluate("document.getElementById('graph-reload').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/восстановлен/);
  // Invalid back-edge must fail closed, preserving graph and saved draft.
