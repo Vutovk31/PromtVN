@@ -84,6 +84,7 @@ try{
  await call('Page.reload',{ignoreCache:true});
  for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('восстановлен'))break;await delay(100)}
  assert.equal(await draftPaths(),planEdges,'generated plan must survive reload');
+ assert.equal(await evaluate("document.getElementById('beta-disclosure')?.textContent?.trim()"),'LOCAL BETA / SIMULATION_ONLY','simulation disclosure must remain visible after restoring a user plan');
  await evaluate("localStorage.removeItem('promptvn.graph-draft.v1')");
  await call('Page.reload',{ignoreCache:true});
  for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('Локальный'))break;await delay(100)}
