@@ -46,3 +46,6 @@ One **provenance + dedup + conflict** intake contract, integrated into existing 
 
 ## Known limitations
 This triage is based on archive structure and selected file contents/paths, plus live CORE and DD bridge inspection. It does not establish full semantic audit of 206 items, video review, cloud backup, or runtime acceptance. Future work must verify each claim against source bytes and project tests.
+
+## Owner decision — 2026-11-21 (explicit)
+Owner approves autonomous **verified, deduplicated, nonconflicting DD improvements on the existing nonproduction engineering branch** without per-change permission. Each change must retain provenance, security/privacy checks, actual test evidence, rollback, and existing CORE/SSOT precedence. **Before every merge/promotion to `main`, request separate explicit owner approval.** Production, external project canons, new schedulers/agents/runtimes, secret exposure and paid/unauthorized actions are not covered by this approval. SKYNET remains a bounded proposal→test→review loop, not autonomous model-weight training. This decision records the owner's operating preference; it does not override system/security rules or project-specific authority.
