@@ -831,3 +831,14 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - LIMITS: localStorage is device/browser-specific and not suitable for sensitive secrets or shared authenticated workspaces. No backend, cross-user persistence, Vercel deployment or main modification intended.
 - NEXT: inspect Actions for exact SHA `60266eb8d3fc8bc23d0d8c98a7e1ab5381e5fd26`; repair any failure. Then add malformed-draft browser regression and proceed to PV-05-001 only after verified provider discovery. Rollback: revert two code/test commits and this checkpoint append. Historical 100-cycle cumulative count UNKNOWN pending evidence audit.
 - TIMELINE DELTA: PV-04-002 NOT_IMPLEMENTED → COMMITTED_CANDIDATE; PV-05-001 remains BLOCKED; no new verified cycle.
+
+
+## AUTOMATED ENGINEERING CYCLE — 2026-11-21 23:02 MSK — PV-04-002 malformed draft Chromium regression
+- RESTORE: live feature checkpoint and existing workflow inspected; live main checkpoint fetched separately (main checkpoint blob 84ed52a1f0d661f630dfaa09b134885c9a840b43). Historical baseline main HEAD not independently established in this run.
+- EVIDENCE: exact code SHA `bde7b731cf218a047ad185444ecd7d43b91a02ee` Actions run #44938435865 completed SUCCESS, 25/25 listed steps SUCCESS including real Chromium. https://github.com/Vutovk31/PromtVN/actions/runs/44938435865 . This confirms prior PV-04-002 save/reload/clear acceptance on committed code; it does not validate new negative test.
+- IMPLEMENT: added two real Chromium reload negative cases (malformed JSON; schema-shaped but untrusted scope/domains) to `STUDIO/studio-browser-acceptance.mjs`, commit `42c1d5e6c82d2e338e00f7ae292e7830cb795ae6`. Assertions require fail-closed status, empty description, unknown scope, unchecked domains, and persistent SIMULATION_ONLY disclosure.
+- VERIFY: GitHub write PASS; exact-SHA CI for new test commit NOT_VERIFIED (commit workflow lookup returned no PR-triggered runs). New negative browser test NOT_RUN, not PASS. Prior CI PASS applies to prior SHA only. No backend, secrets, external execution, or deployment.
+- STATE: PV-04-002 positive browser flow VERIFIED at previous exact SHA; negative regression COMMITTED_CANDIDATE. New verified engineering cycles credited: 0; cumulative historical count UNKNOWN.
+- NEXT: inspect Actions for exact SHA `42c1d5e6c82d2e338e00f7ae292e7830cb795ae6`, repair first actual failing test if needed. Then verify backend/auth provider capability and pursue PV-05-001 workspace persistence, server RBAC and atomic CAS; if blocked, select next independently testable user-facing P0.
+- ROLLBACK: revert commit `42c1d5e6c82d2e338e00f7ae292e7830cb795ae6` and checkpoint append on feature branch. main/production untouched.
+- TIMELINE DELTA: PV-04-002 positive flow COMMITTED_CANDIDATE -> VERIFIED from prior exact-SHA CI; negative test NOT_RUN. PV-05-001 BLOCKED; no new runtime/SSOT/scheduler.
