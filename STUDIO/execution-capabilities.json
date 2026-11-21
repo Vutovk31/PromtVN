@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "mode": "SIMULATION_ONLY",
+  "source": "MAESTRO PV-00-009",
+  "description": "Fail-closed static capability policy for the local Studio. Connector permissions in the assistant session are not capabilities of this application.",
+  "runtime": {
+    "executorAvailable": false,
+    "authenticatedBackend": false,
+    "writeEnabled": false,
+    "realReceiptsAvailable": false
+  },
+  "operations": [
+    {
+      "id": "local.graph.edit",
+      "kind": "local",
+      "availability": "AVAILABLE",
+      "requiresOwnerApproval": false,
+      "receipt": "LOCAL_STATE_ONLY"
+    },
+    {
+      "id": "local.plan.simulate",
+      "kind": "simulation",
+      "availability": "AVAILABLE",
+      "requiresOwnerApproval": false,
+      "receipt": "SIMULATION_ONLY"
+    },
+    {
+      "id": "github.repository.read",
+      "kind": "external",
+      "availability": "NOT_CONNECTED",
+      "requiresOwnerApproval": false,
+      "receipt": "NONE"
+    },
+    {
+      "id": "github.branch.write",
+      "kind": "external",
+      "availability": "NOT_CONNECTED",
+      "requiresOwnerApproval": true,
+      "receipt": "NONE"
+    },
+    {
+      "id": "github.merge.main",
+      "kind": "external",
+      "availability": "DENIED",
+      "requiresOwnerApproval": true,
+      "receipt": "NONE"
+    },
+    {
+      "id": "production.deploy",
+      "kind": "external",
+      "availability": "DENIED",
+      "requiresOwnerApproval": true,
+      "receipt": "NONE"
+    }
+  ],
+  "rules": [
+    "No external tool is enabled by this manifest.",
+    "An assistant's connected GitHub tool does not grant Studio a runtime capability.",
+    "UNKNOWN or missing capabilities must fail closed.",
+    "Real execution requires separate adapter, explicit authorization, and verifiable receipt."
+  ]
+}
