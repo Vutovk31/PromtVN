@@ -13,8 +13,22 @@ for(const [path,expected] of Object.entries(inventory.sources)){
  assert.equal(actual,expected,'Git blob SHA mismatch: '+path);
 }
 for(const n of inventory.nodes){
- if(n.source===null){assert.equal(n.status,'UNKNOWN');assert.match(html,new RegExp("addNode\\('"+n.id+"'[^;]*source:'UNKNOWN "));}
- else {assert.ok(Object.hasOwn(inventory.sources,n.source));assert.equal(n.status,'PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN');}
+ if(n.source===null){assert.equal(n.status,'UNKNOWN');assert.equal(n.anchor,null);assert.match(html,new RegExp("addNode\\\\('"+n.id+"'[^;]*source:'UNKNOWN "));continue;}
+ assert.ok(Object.hasOwn(inventory.sources,n.source));
+ if(n.id==='G1'){assert.equal(n.anchor,null);assert.equal(n.status,'PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN');continue;}
+ assert.equal(n.status,'ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED');
+ const a=n.anchor;
+ assert.ok(a && Number.isInteger(a.number) && typeof a.label==='string');
+ const source=readFileSync(new URL(n.source,root),'utf8');
+ if(n.id.startsWith('S')){
+  assert.equal(a.kind,'routine_numbered_step');
+  assert.equal(a.number,Number(n.id.slice(1))+1);
+  assert.ok(source.split('\\n').some(line=>line.startsWith(a.number+'. **'+a.label+'** —')),'Missing exact routine anchor: '+n.id);
+ }else{
+  assert.equal(a.kind,'project_os_table_row');
+  assert.equal(a.number,Number(n.id.slice(1)));
+  assert.ok(source.split('\\n').some(line=>line.startsWith('| '+String(a.number).padStart(2,'0')+' '+a.label+' |')),'Missing exact module row: '+n.id);
+ }
 }
 assert.equal(Object.keys(inventory.sources).length,3);
-console.log('PASS PV-02-003: 30 node IDs, 3 verified Git blob hashes, 4 explicit UNKNOWN; semantic binding not asserted');
+console.log('PASS PV-02-003: 30 node IDs, 3 Git blobs, 25 exact textual anchors, 1 unverified gate anchor, 4 UNKNOWN; runtime authority not asserted');
