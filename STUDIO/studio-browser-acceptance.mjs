@@ -1,0 +1,56 @@
+// Zero-dependency Chromium browser smoke test for the actual Studio HTML.
+// Uses Chrome DevTools Protocol; no external package, server or paid service.
+import {createServer} from 'node:http';
+import {readFileSync, mkdtempSync, existsSync, readFileSync as read, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join, resolve, extname} from 'node:path';
+import {spawn} from 'node:child_process';
+import {setTimeout as delay} from 'node:timers/promises';
+import assert from 'node:assert/strict';
+const root=resolve('STUDIO'), profile=mkdtempSync(join(tmpdir(),'promptvn-browser-'));
+const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8'};
+const server=createServer((req,res)=>{
+ const url=new URL(req.url,'http://localhost');
+ const file=resolve(root,'.'+decodeURIComponent(url.pathname));
+ if(!file.startsWith(root+'/')){res.writeHead(403).end();return}
+ try{res.setHeader('Content-Type',types[extname(file)]||'text/plain');res.end(readFileSync(file))}
+ catch{res.writeHead(404).end()}
+});
+let browser,ws;const pending=new Map();let sequence=0;
+const close=async()=>{try{ws?.close()}catch{};try{browser?.kill('SIGKILL')}catch{};await new Promise(r=>server.close(r));rmSync(profile,{recursive:true,force:true})};
+try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ const executable=process.env.CHROME_BIN||'/usr/bin/google-chrome';
+ browser=spawn(executable,['--headless=new','--no-sandbox','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+ let port;
+ for(let i=0;i<80;i++){if(browser.exitCode!==null)throw Error('Chrome exited');const file=join(profile,'DevToolsActivePort');if(existsSync(file)){port=Number(read(file,'utf8').split('\n')[0]);break}await delay(100)}
+ if(!port)throw Error('Chrome DevTools port unavailable; set CHROME_BIN');
+ const pages=await (await fetch('http://127.0.0.1:'+port+'/json')).json();
+ ws=new WebSocket(pages.find(p=>p.type==='page').webSocketDebuggerUrl);
+ await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
+ ws.addEventListener('message',e=>{const data=JSON.parse(e.data);if(!data.id)return;const p=pending.get(data.id);if(!p)return;pending.delete(data.id);data.error?p.reject(Error(data.error.message)):p.resolve(data.result)});
+ const call=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}))});
+ const evaluate=async expression=>{const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value};
+ await call('Page.enable');await call('Runtime.enable');
+ const url='http://127.0.0.1:'+server.address().port+'/PromptVN_Workflow_Studio_v05.html';
+ await call('Page.navigate',{url});
+ for(let i=0;i<60;i++){if(await evaluate("document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный')"))break;await delay(100)}
+ assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
+ const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
+ await evaluate("document.getElementById('graph-example-route').click()");
+ await evaluate("document.getElementById('graph-save').click()");
+ let saved=await snapshot();assert.equal(saved.edges.length,6,'example must have six gate edges');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Выполнено/);
+ await evaluate("document.getElementById('graph-redo').click()");
+ await evaluate("document.getElementById('graph-save').click()");
+ await call('Page.reload',{ignoreCache:true});
+ for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('восстановлен'))break;await delay(100)}
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/восстановлен/);
+ assert.equal((await snapshot()).edges.length,6);
+ // Invalid back-edge must fail closed, preserving graph and saved draft.
+ await evaluate("document.getElementById('graph-from').value='S11';document.getElementById('graph-to').value='S0';document.getElementById('graph-connect').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Отклонено/);
+ assert.equal((await snapshot()).edges.length,6);
+ console.log('PASS browser: real Studio initialization, synthetic gate route, save, undo/redo, reload, cycle rejection');
+}finally{await close()}
