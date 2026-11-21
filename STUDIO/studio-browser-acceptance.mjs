@@ -37,6 +37,20 @@ try{
  for(let i=0;i<60;i++){if(await evaluate("document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный')"))break;await delay(100)}
  assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
  const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
+ // User-facing node-pick acceptance: two canvas nodes select endpoints, Connect draws an SVG edge.
+ const draftPaths=()=>evaluate("document.querySelectorAll('#canvas svg[aria-label=\\'Связи локального черновика\\'] path').length");
+ assert.equal(await draftPaths(),0,'draft overlay starts empty');
+ await evaluate("document.getElementById('graph-pick-nodes').click();document.querySelector('#canvas .node[data-id=\\'S0\\']').click();document.querySelector('#canvas .node[data-id=\\'G1\\']').click()");
+ assert.equal(await evaluate("document.getElementById('graph-from').value+'>'+document.getElementById('graph-to').value"),'S0>G1','canvas picks must select endpoints');
+ assert.equal(await evaluate("document.getElementById('graph-pick-nodes').getAttribute('aria-pressed')"),'false','pick mode must reset');
+ await evaluate("document.getElementById('graph-connect').click()");
+ assert.equal(await draftPaths(),1,'connected edge must render as SVG path');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),0,'undo must remove rendered edge');
+ await evaluate("document.getElementById('graph-redo').click()");
+ assert.equal(await draftPaths(),1,'redo must restore rendered edge');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),0,'reset before synthetic route acceptance');
  await evaluate("document.getElementById('graph-example-route').click()");
  await evaluate("document.getElementById('graph-save').click()");
  let saved=await snapshot();assert.equal(saved.edges.length,6,'example must have six gate edges');
@@ -52,5 +66,5 @@ try{
  await evaluate("document.getElementById('graph-from').value='S11';document.getElementById('graph-to').value='S0';document.getElementById('graph-connect').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Отклонено/);
  assert.equal((await snapshot()).edges.length,6);
- console.log('PASS browser: real Studio initialization, synthetic gate route, save, undo/redo, reload, cycle rejection');
+ console.log('PASS browser: on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
