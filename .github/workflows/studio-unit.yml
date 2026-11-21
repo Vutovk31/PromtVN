@@ -31,6 +31,8 @@ jobs:
         run: node STUDIO/deterministic-router.test.mjs
       - name: Scope to project plan regression
         run: node STUDIO/project-plan.test.mjs
+      - name: First Win project plan CLI regression
+        run: node STUDIO/first-win.test.mjs
       - name: Route Diff regression
         run: node STUDIO/route-diff.test.mjs
       - name: GAP register regression
