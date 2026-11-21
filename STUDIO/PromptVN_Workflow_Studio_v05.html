@@ -175,11 +175,20 @@ function downloadMarkdown(all){const data=md(all);if(!data)return;saveText(data,
 // Explain scenarios in plain language with user-selected project context; no simulated live agent output.
 const editor=document.createElement('section');editor.className='scenario-editor stat';const editorHeading=document.createElement('strong');editorHeading.id='contextHeading';
 const taskLabel=document.createElement('label');taskLabel.htmlFor='taskContext';taskLabel.id='taskLabel';const task=document.createElement('textarea');task.id='taskContext';task.maxLength=600;task.placeholder='Например: добавить фильтр по дате в локальном приложении';
-const riskLabel=document.createElement('label');riskLabel.htmlFor='taskRisk';riskLabel.id='riskLabel';const risk=document.createElement('select');risk.id='taskRisk';risk.innerHTML='<option value="low">Локальная обратимая задача</option><option value="medium">Функция с несколькими изменениями</option><option value="high">Данные / безопасность / production</option>';
-const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}document.dispatchEvent(new CustomEvent('promptvn:route-request',{detail:{description:content,profile:risk.value}}));});
-const explanation=document.createElement('p');explanation.id='contextExplanation';explanation.className='note';explanation.style.whiteSpace='pre-wrap';
-editor.append(editorHeading,taskLabel,task,riskLabel,risk,explain,explanation);document.querySelector('aside.right').append(editor);
-const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');riskLabel.textContent=T('Тип задачи','Task type');explain.textContent=T('Показать маршрут','Explain route');risk.options[0].textContent=T('Локальная обратимая задача','Reversible local task');risk.options[1].textContent=T('Функция с несколькими изменениями','Feature involving multiple changes');risk.options[2].textContent=T('Данные / безопасность / production','Data / security / production');};
+const scopeBox=document.createElement('fieldset');scopeBox.id='task-scope';scopeBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:grid;gap:8px;padding:12px';
+const scopeLegend=document.createElement('legend');scopeLegend.textContent='Параметры задачи — отметьте все применимые';scopeBox.append(scopeLegend);
+const flagNames=[['newProduct','Новый продукт'],['architectureChange','Архитектура'],['dataChange','Данные'],['securityImpact','Безопасность'],['costRisk','Финансовый риск'],['multiAgent','Несколько исполнителей'],['feature','Новая функция'],['multiFile','Несколько файлов'],['integration','Интеграция'],['irreversible','Необратимое действие']];
+for(const [key,title] of flagNames){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.scope=key;label.append(checkbox,document.createTextNode(' '+title));scopeBox.append(label)}
+const domainBox=document.createElement('fieldset');domainBox.id='task-domains';domainBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:flex;gap:10px;flex-wrap:wrap';
+const domainLegend=document.createElement('legend');domainLegend.textContent='Направления и скиллы';domainBox.append(domainLegend);
+for(const [key,title] of [['engineering','Разработка'],['design','Дизайн'],['marketing','Маркетинг']]){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.domain=key;label.append(checkbox,document.createTextNode(' '+title));domainBox.append(label)}
+const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}
+const scope=Object.fromEntries([...scopeBox.querySelectorAll('input[data-scope]')].map(x=>[x.dataset.scope,x.checked]));
+const domains=[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain);
+document.dispatchEvent(new CustomEvent('promptvn:plan-request',{detail:{description:content,scope,domains}}));});
+const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
+editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,explain,explanation);document.querySelector('aside.right').append(editor);
+const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');explain.textContent=T('Показать маршрут','Explain route');};
 // Keep existing translation engine; localize nodes after its synchronous render.
 $('language')?.addEventListener('change',()=>{queueMicrotask(()=>{localizeNodes();applyLabels();if(nodes.some(n=>n.el.classList.contains('active'))){} })});
 const priorSelect=selectNode;selectNode=function(id){priorSelect(id);queueMicrotask(()=>{const n=nodes.find(x=>x.id===id);if(n)$('detailTitle').textContent=localizedNode(n).name})};
@@ -343,20 +352,21 @@ input.addEventListener('change',async function(){
 });
 clear.addEventListener('click',reset);
 })();</script><script type="module">
-import {classifyRoute} from './deterministic-router.mjs';
-const routeProfiles=Object.freeze({
- low:Object.freeze({newProduct:false,architectureChange:false,dataChange:false,securityImpact:false,costRisk:false,multiAgent:false,feature:false,multiFile:false,integration:false,irreversible:false}),
- medium:Object.freeze({newProduct:false,architectureChange:false,dataChange:false,securityImpact:false,costRisk:false,multiAgent:false,feature:true,multiFile:true,integration:false,irreversible:false}),
- high:Object.freeze({newProduct:false,architectureChange:false,dataChange:true,securityImpact:true,costRisk:false,multiAgent:false,feature:true,multiFile:true,integration:false,irreversible:false})
-});
-document.addEventListener('promptvn:route-request',event=>{
+import {buildProjectPlan} from './project-plan.mjs';
+document.addEventListener('promptvn:plan-request',event=>{
  const output=document.getElementById('contextExplanation');
  if(!output)return;
- const {description,profile}=event.detail||{};
- if(typeof description!=='string'||!description.trim()||!Object.hasOwn(routeProfiles,profile)){output.textContent='UNKNOWN_SCOPE: выберите профиль задачи и опишите её.';return}
- const result=classifyRoute(routeProfiles[profile]);
- if(!result.ok){output.textContent='Маршрут не определён: '+result.code;return}
- output.textContent='Задача: '+description.trim()+'\nМаршрут: '+result.level+'\nОснования: '+result.reasons.join(', ')+'\nРежим: '+result.mode+'\nСогласование владельца: '+(result.requiresOwnerApproval?'ТРЕБУЕТСЯ':'не требуется по выбранному профилю')+'\nПрофиль: '+profile+' (предположения, не анализ текста). Проверьте все риски вручную. Это симуляция, а не исполнение.';
+ const result=buildProjectPlan(event.detail);
+ if(!result.ok){output.textContent='План не сформирован: '+result.code;return}
+ const lines=['Маршрут: '+result.route.level,'Основания: '+result.route.reasons.join(', '),'Согласование владельца: '+(result.route.requiresOwnerApproval?'ТРЕБУЕТСЯ':'по заявленному объёму не требуется'),'Режим: '+result.mode,'','План этапов:'];
+ for(const stage of result.stages)lines.push(stage.id+' · '+stage.title+' (после: '+(stage.dependsOn.join(', ')||'—')+')');
+ lines.push('','Рекомендованные скиллы:');
+ for(const skill of result.skills)lines.push('• '+skill.title+' — '+skill.path);
+ if(!result.skills.length)lines.push('Нет соответствий; требуется ручной подбор.');
+ lines.push('',result.warning);
+ output.textContent=lines.join('\\n');
+ const selected=new Set(result.stages.map(x=>x.id));
+ for(const node of document.querySelectorAll('#canvas .node[data-id]'))node.classList.toggle('active',selected.has(node.dataset.id));
 });
 import {createEditor} from './graph-editor.mjs';
 import {compareRoutes} from './route-diff.mjs';
