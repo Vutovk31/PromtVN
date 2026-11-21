@@ -65,6 +65,14 @@ try{
  for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('восстановлен'))break;await delay(100)}
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/восстановлен/);
  assert.equal((await snapshot()).edges.length,6);
+ // Corrupt local persistence must fail closed and preserve the live graph.
+ const goodDraft=JSON.stringify(await snapshot());
+ await evaluate("localStorage.setItem('promptvn.graph-draft.v1','{invalid-json');document.getElementById('graph-reload').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/недоступна|отклонён|ошибк/i,'malformed JSON must be rejected');
+ assert.equal(await draftPaths(),6,'failed import must preserve rendered edges');
+ await evaluate("localStorage.setItem('promptvn.graph-draft.v1',"+JSON.stringify("PLACEHOLDER")+");".replace("PLACEHOLDER",goodDraft));
+ await evaluate("document.getElementById('graph-reload').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/восстановлен/);
  // Invalid back-edge must fail closed, preserving graph and saved draft.
  await evaluate("document.getElementById('graph-from').value='S11';document.getElementById('graph-to').value='S0';document.getElementById('graph-connect').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Отклонено/);
