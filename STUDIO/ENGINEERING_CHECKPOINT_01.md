@@ -690,3 +690,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - IMPLEMENT: added a negative source drift regression for all three source blobs: verify original Git blob SHA matches pin; append test-only bytes in memory and assert the resulting Git blob SHA differs. No source file is modified. Commit `228a9ae2df5d647b3c844f2668abdcf1fe1bd6d8`.
 - TEST: prior exact-SHA CI #44924326428 PASS. New exact-SHA CI NOT_VERIFIED at checkpoint write; PV-02-009 COMMITTED_CANDIDATE. This proves only build-time blob mismatch detection if CI succeeds, NOT runtime freshness polling, remote update discovery or canonical approval. Owner UAT NOT_RUN.
 - NEXT: verify exact-SHA Actions for checkpoint HEAD and fix first reproducible failure; then PV-02-010 XSS in notes and imports. ROLLBACK: revert negative regression commit and this checkpoint append. No main changes.
+
+## MANUAL CYCLE 20 — PV-02-010 browser XSS import regression (2026-11-21)
+- RESTORE: HEAD `e24ff06cd91d3ce5973e0d1e73fbf8daa84b2d1c`, main `a9e56d6140874fd2c98c79806aa10cc634865862`; exact-SHA Actions #44924549923 completed SUCCESS for cycle 19. Issue #1 OPEN.
+- SELECT/AUDIT: MAESTRO PV-02-010 [P0]. Existing Studio uses textContent for note previews, validates imported overlay and requires confirmation; a browser-level malicious imported-note regression was missing. This is an evidence gap, not a demonstrated XSS exploit.
+- IMPLEMENT: added Chromium import test to existing `STUDIO/studio-browser-acceptance.mjs`: hostile img/onerror string in a valid personal overlay, actual file input/change, explicit confirm, assertion of inert text, no HTML element, no handler execution and no canonical text mutation. Commit `7d9b36fa604ab96827e7ea39b27dcc7bb1e2fa4c`. No CORE or production UI changes.
+- TEST: prior exact-SHA CI #44924549923 SUCCESS. New exact-SHA Actions NOT_VERIFIED at checkpoint write; PV-02-010 COMMITTED_CANDIDATE, not PASS. Owner UAT NOT_RUN.
+- NEXT: inspect exact-SHA Actions for checkpoint HEAD, repair first reproducible failure; if green select PV-03-001 SHORT routing regression. ROLLBACK: revert browser test commit and checkpoint append. Main unchanged.
