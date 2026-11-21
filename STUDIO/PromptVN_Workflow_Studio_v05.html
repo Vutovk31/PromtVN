@@ -176,7 +176,7 @@ function downloadMarkdown(all){const data=md(all);if(!data)return;saveText(data,
 const editor=document.createElement('section');editor.className='scenario-editor stat';const editorHeading=document.createElement('strong');editorHeading.id='contextHeading';
 const taskLabel=document.createElement('label');taskLabel.htmlFor='taskContext';taskLabel.id='taskLabel';const task=document.createElement('textarea');task.id='taskContext';task.maxLength=600;task.placeholder='Например: добавить фильтр по дате в локальном приложении';
 const riskLabel=document.createElement('label');riskLabel.htmlFor='taskRisk';riskLabel.id='riskLabel';const risk=document.createElement('select');risk.id='taskRisk';risk.innerHTML='<option value="low">Локальная обратимая задача</option><option value="medium">Функция с несколькими изменениями</option><option value="high">Данные / безопасность / production</option>';
-const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}const level=risk.value;const route=level==='low'?'SHORT':level==='medium'?'STANDARD':'DEEP';const gate=level==='high';explanation.textContent=T('Задача: ','Task: ')+content+'\n'+T('Рекомендуемый маршрут: ','Suggested route: ')+route+'\n'+(gate?T('Требуется отдельное разрешение владельца перед изменениями.','Separate owner approval required before changes.'):T('Сначала восстановите источник, затем уточните критерии приёмки.','Restore source first, then define acceptance criteria.'))+'\n'+T('Это справочная подсказка, не запуск и не автоматическая классификация риска.','This is guidance, not execution or authoritative risk classification.')});
+const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}document.dispatchEvent(new CustomEvent('promptvn:route-request',{detail:{description:content,profile:risk.value}}));});
 const explanation=document.createElement('p');explanation.id='contextExplanation';explanation.className='note';explanation.style.whiteSpace='pre-wrap';
 editor.append(editorHeading,taskLabel,task,riskLabel,risk,explain,explanation);document.querySelector('aside.right').append(editor);
 const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');riskLabel.textContent=T('Тип задачи','Task type');explain.textContent=T('Показать маршрут','Explain route');risk.options[0].textContent=T('Локальная обратимая задача','Reversible local task');risk.options[1].textContent=T('Функция с несколькими изменениями','Feature involving multiple changes');risk.options[2].textContent=T('Данные / безопасность / production','Data / security / production');};
@@ -343,6 +343,21 @@ input.addEventListener('change',async function(){
 });
 clear.addEventListener('click',reset);
 })();</script><script type="module">
+import {classifyRoute} from './deterministic-router.mjs';
+const routeProfiles=Object.freeze({
+ low:Object.freeze({newProduct:false,architectureChange:false,dataChange:false,securityImpact:false,costRisk:false,multiAgent:false,feature:false,multiFile:false,integration:false,irreversible:false}),
+ medium:Object.freeze({newProduct:false,architectureChange:false,dataChange:false,securityImpact:false,costRisk:false,multiAgent:false,feature:true,multiFile:true,integration:false,irreversible:false}),
+ high:Object.freeze({newProduct:false,architectureChange:false,dataChange:true,securityImpact:true,costRisk:false,multiAgent:false,feature:true,multiFile:true,integration:false,irreversible:false})
+});
+document.addEventListener('promptvn:route-request',event=>{
+ const output=document.getElementById('contextExplanation');
+ if(!output)return;
+ const {description,profile}=event.detail||{};
+ if(typeof description!=='string'||!description.trim()||!Object.hasOwn(routeProfiles,profile)){output.textContent='UNKNOWN_SCOPE: выберите профиль задачи и опишите её.';return}
+ const result=classifyRoute(routeProfiles[profile]);
+ if(!result.ok){output.textContent='Маршрут не определён: '+result.code;return}
+ output.textContent='Задача: '+description.trim()+'\nМаршрут: '+result.level+'\nОснования: '+result.reasons.join(', ')+'\nРежим: '+result.mode+'\nСогласование владельца: '+(result.requiresOwnerApproval?'ТРЕБУЕТСЯ':'не требуется по выбранному профилю')+'\nПрофиль: '+profile+' (предположения, не анализ текста). Проверьте все риски вручную. Это симуляция, а не исполнение.';
+});
 import {createEditor} from './graph-editor.mjs';
 import {compareRoutes} from './route-diff.mjs';
 import {assessGraphReadiness} from './graph-readiness.mjs';
