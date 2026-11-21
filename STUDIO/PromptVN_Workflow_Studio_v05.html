@@ -178,12 +178,12 @@ const taskLabel=document.createElement('label');taskLabel.htmlFor='taskContext';
 const scopeBox=document.createElement('fieldset');scopeBox.id='task-scope';scopeBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:grid;gap:8px;padding:12px';
 const scopeLegend=document.createElement('legend');scopeLegend.textContent='Параметры задачи — отметьте все применимые';scopeBox.append(scopeLegend);
 const flagNames=[['newProduct','Новый продукт'],['architectureChange','Архитектура'],['dataChange','Данные'],['securityImpact','Безопасность'],['costRisk','Финансовый риск'],['multiAgent','Несколько исполнителей'],['feature','Новая функция'],['multiFile','Несколько файлов'],['integration','Интеграция'],['irreversible','Необратимое действие']];
-for(const [key,title] of flagNames){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.scope=key;label.append(checkbox,document.createTextNode(' '+title));scopeBox.append(label)}
+for(const [key,title] of flagNames){const label=document.createElement('label'),select=document.createElement('select');select.dataset.scope=key;select.setAttribute('aria-label',title);for(const [value,name] of [['unknown','Не определено'],['yes','Да'],['no','Нет']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option)}label.append(document.createTextNode(title+' '),select);scopeBox.append(label)}
 const domainBox=document.createElement('fieldset');domainBox.id='task-domains';domainBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:flex;gap:10px;flex-wrap:wrap';
 const domainLegend=document.createElement('legend');domainLegend.textContent='Направления и скиллы';domainBox.append(domainLegend);
 for(const [key,title] of [['engineering','Разработка'],['design','Дизайн'],['marketing','Маркетинг']]){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.domain=key;label.append(checkbox,document.createTextNode(' '+title));domainBox.append(label)}
 const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}
-const scope=Object.fromEntries([...scopeBox.querySelectorAll('input[data-scope]')].map(x=>[x.dataset.scope,x.checked]));
+const scope=Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value==='unknown'?null:x.value==='yes']));
 const domains=[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain);
 document.dispatchEvent(new CustomEvent('promptvn:plan-request',{detail:{description:content,scope,domains}}));});
 const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
@@ -357,7 +357,7 @@ document.addEventListener('promptvn:plan-request',event=>{
  const output=document.getElementById('contextExplanation');
  if(!output)return;
  const result=buildProjectPlan(event.detail);
- if(!result.ok){output.textContent='План не сформирован: '+result.code;return}
+ if(!result.ok){output.textContent='План не сформирован: '+result.code+(result.missing?.length?' · Не определены: '+result.missing.join(', '):'');return}
  const lines=['Маршрут: '+result.route.level,'Основания: '+result.route.reasons.join(', '),'Согласование владельца: '+(result.route.requiresOwnerApproval?'ТРЕБУЕТСЯ':'по заявленному объёму не требуется'),'Режим: '+result.mode,'','План этапов:'];
  for(const stage of result.stages)lines.push(stage.id+' · '+stage.title+' (после: '+(stage.dependsOn.join(', ')||'—')+')');
  lines.push('','Рекомендованные скиллы:');
@@ -365,6 +365,7 @@ document.addEventListener('promptvn:plan-request',event=>{
  if(!result.skills.length)lines.push('Нет соответствий; требуется ручной подбор.');
  lines.push('',result.warning);
  output.textContent=lines.join('\\n');
+ document.dispatchEvent(new CustomEvent('promptvn:plan-ready',{detail:result}));
  const selected=new Set(result.stages.map(x=>x.id));
  for(const node of document.querySelectorAll('#canvas .node[data-id]'))node.classList.toggle('active',selected.has(node.dataset.id));
 });
@@ -375,6 +376,17 @@ const byId=id=>document.getElementById(id),status=byId('graph-status'),list=byId
 const ids=[...document.querySelectorAll('#canvas .node[data-id]')].map(n=>n.dataset.id);
 const nodes=ids.map(id=>{const el=document.querySelector('#canvas .node[data-id="'+id+'"]');return {id,x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0}});
 let editor=createEditor({schema:'promptvn.graph-draft.v1',nodes,edges:[]});
+// A generated plan is an editable graph DRAFT, not gate approval or execution.
+document.addEventListener('promptvn:plan-ready',event=>{
+ const plan=event.detail;
+ if(!plan?.ok||!Array.isArray(plan.stages))return;
+ const graph=editor.snapshot(),available=new Set(graph.nodes.map(n=>n.id));
+ if(plan.stages.some(stage=>!available.has(stage.id))){show('План построен, но граф не обновлён: отсутствуют узлы');return}
+ const edges=[];let index=0;
+ for(const stage of plan.stages)for(const source of stage.dependsOn){if(!available.has(source)){show('План отклонён: отсутствует источник '+source);return}edges.push({id:'PLAN_'+index++,source,target:stage.id})}
+ const result=editor.importJSON(JSON.stringify({...graph,edges}));
+ show(result.ok?'План перенесён в редактируемый граф: '+plan.route.level+'; доступна «Отмена» и сохранение':'План отклонён редактором: '+result.code);
+});
 let baseline=null;
 byId('route-baseline').addEventListener('click',()=>{baseline=editor.snapshot();byId('route-result').textContent='Базовый маршрут зафиксирован: '+baseline.nodes.length+' узлов, '+baseline.edges.length+' связей.'});
 byId('route-compare').addEventListener('click',()=>{if(!baseline){byId('route-result').textContent='Сначала зафиксируйте базовый маршрут.';return}const diff=compareRoutes(baseline,editor.snapshot());byId('route-result').textContent=diff.ok?JSON.stringify(diff,null,2):'Сравнение отклонено: '+diff.code});
