@@ -221,6 +221,11 @@ try{
  const draftCleared=await evaluate("(()=>{document.getElementById('clearTaskDraft').click();return {text:document.getElementById('taskContext').value,stored:localStorage.getItem('promptvn.studio.task-context.v1'),scope:document.querySelector('#task-scope select[data-scope=newProduct]').value}})()");
  assert.deepEqual(draftCleared,{text:'',stored:null,scope:'unknown'},'Clearing draft must remove private context');
 
+ // Export is a local JSON download and must not mutate the stored draft or canonical authority.
+ const exportResult=await evaluate("(()=>{const before=localStorage.getItem('promptvn.studio.task-context.v1');document.getElementById('taskContext').value='Synthetic export only';document.getElementById('exportTaskDraft').click();return {status:document.getElementById('taskDraftStatus').textContent,after:localStorage.getItem('promptvn.studio.task-context.v1'),before,simulation:document.body.textContent.includes('SIMULATION_ONLY')}})()");
+ assert.match(exportResult.status,/экспортирован локально/,'Export button must be wired in real Chromium');
+ assert.equal(exportResult.after,exportResult.before,'Export must not persist or modify draft');
+ assert.equal(exportResult.simulation,true,'Export must not remove simulation disclosure');
  // Negative browser acceptance: malformed JSON and a structurally invalid draft must fail closed.
  for(const badDraft of ['{invalid-json',JSON.stringify({schema:'promptvn.task-context.v1',description:'untrusted',scope:{},domains:['unknown-domain']})]){
   await evaluate("localStorage.setItem('promptvn.studio.task-context.v1',"+JSON.stringify(badDraft)+")");
