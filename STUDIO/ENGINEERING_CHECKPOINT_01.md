@@ -561,3 +561,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub source writes PASS; source inspection confirms assertion syntax. Exact-SHA CI and Chromium execution **NOT_VERIFIED** until the candidate's GitHub Actions run/job complete; do not count this as a functional PASS yet. Scope inventory **PASS**, UI repair **COMMITTED_CANDIDATE**.
 - NEXT_ACTION: inspect exact-SHA GitHub Actions run for the latest checkpoint commit; if failure, diagnose and repair; if PASS, close PV-00-004 and proceed to `PV-00-007` actual user journey verification (PV-00-005/006 already confirmed on prior exact SHA). No main changes.
 - ROLLBACK: revert candidate commits `6164abc`, `ddcdd96`, `0beab5c`, `7fb90a7` if necessary; checkpoint-only revert separately.
+
+## MANUAL CYCLE 5 — P0 CI failure repair / PV-00-005 + PV-00-006 (2026-11-21)
+- RESTORE: exact local MAESTRO master plan read; next queued PV-00-007 is deferred because previous cycle exact-SHA CI **FAILED**. Branch prior HEAD `1a8891948e2791be403bbd18b840c8f8ef9aa17c`.
+- EVIDENCE: GitHub Actions run #44916553122, job #136883300895, conclusion FAILURE. Full job logs inspected: real Chromium scenario printed PASS, then cleanup threw `Error: ENOTEMPTY, Directory not empty: '/tmp/promptvn-browser-4eG7EJ'` in `STUDIO/studio-browser-acceptance.mjs:20`. UI contract and Python tests were SKIPPED due to exit code 1. Earlier source SHA `7fb90a70ee7644d54ae1249c54f5587827bf6584` run #44916535264 reported SUCCESS.
+- RCA: `close()` issued Chromium SIGKILL then synchronously deleted its temporary profile without waiting for child exit. Concurrent Chrome profile writes can race with `rmSync`; cleanup failure masks successful assertions.
+- FIX: existing `STUDIO/studio-browser-acceptance.mjs` now awaits Chromium exit (bounded 5s), closes HTTP server, and uses Node `rmSync` with maxRetries=10 and retryDelay=100ms for transient ENOTEMPTY. Commit `f4b7cfc8e2a7bf5dad8d1b1a821b5cdb5b310481`. No product feature changes.
+- VERIFY: GitHub write PASS; exact-SHA CI for fix **PENDING/NOT_VERIFIED** at checkpoint creation. No claims of green CI until run/job steps are confirmed.
+- NEXT_ACTION: check GitHub Actions exact SHA of current checkpoint HEAD; if FAIL, inspect logs and repair; if PASS, continue `PV-00-007` capture actual user scenarios and regression coverage. Keep release freeze and no main changes.
+- ROLLBACK: revert fix commit `f4b7cfc` if it introduces regressions; do not revert prior validated functional improvements without evidence.
