@@ -5,7 +5,7 @@ const stages=html.match(/STAGES\.forEach\(\(s,i\)=>\{[\s\S]*?addNode\('S'\+i,[\s
 const modules=html.match(/MODULES\.forEach\(\(m,i\)=>\{[\s\S]*?addNode\('M'\+\(i\+1\),[\s\S]*?\}\);/);
 assert.ok(stages,'Stage generator not found');
 assert.ok(modules,'Module generator not found');
-const definitions=html.match(/const STAGES=(\[[^;]+?\]),MODULES=(\[[^;]+?\]);/);
+const definitions=html.match(/const STAGES=(\[[^;]+?\]),MODULES=(\[[^;]+?\]),SCENARIOS=/);
 assert.ok(definitions,'Stage and module definitions missing');
 const stageCount=JSON.parse(definitions[1]).length;
 const moduleCount=JSON.parse(definitions[2]).length;
