@@ -619,3 +619,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - IMPLEMENT: `STUDIO/node-inventory.test.mjs` dynamically checks source definitions, actual generators, exact gate IDs, uniqueness and renderer registration; workflow includes test. Commits `52d5b01`, `9a39cb4`, `e690f25`.
 - TEST: prior SHA CI PASS; new test exact-SHA CI NOT_VERIFIED at checkpoint commit. No owner UAT or live browser verification of each node. PV-02-001 source inventory COMMITTED_CANDIDATE pending CI.
 - NEXT_ACTION: confirm exact-SHA Actions for current HEAD; then PV-02-002 map all actual IDs to verified CORE/FRAMEWORKS sources or UNKNOWN, without fabricated CANON or source SHA. Rollback: revert above commits and this append. Main untouched.
+
+## MANUAL CYCLE 10 — PV-00-006 / PV-02-001 CI failure repair (2026-11-21)
+- RESTORE: MAESTRO uploaded plan and existing checkpoint. HEAD before work `9da1303a6f6b27ff273c4def4a0c40faf563396c`; Issue #1 remains OPEN. No main modification.
+- REPRO: exact-SHA Actions #44922188835 completed FAILURE; job step 'Actual Studio node inventory regression' FAILURE; all downstream tests SKIPPED. Fault: test regex assumed `MODULES` declaration terminated with semicolon; actual source continues `,SCENARIOS=`.
+- IMPLEMENT: corrected `STUDIO/node-inventory.test.mjs` regex to match real combined `STAGES, MODULES, SCENARIOS` declaration. Fix commit `9c93346c8266206b5d91860b833e7ed2490993c8`.
+- VERIFY: independent matching against live HTML source PASS (12 stages, 13 modules). Full Node/Chromium suite and exact-SHA GitHub Actions on fix commit NOT_VERIFIED at checkpoint time; PV-02-001 remains candidate until full green run.
+- NEXT_ACTION: verify exact-SHA Actions on checkpoint HEAD, repair first failure if any; only then proceed PV-02-002 source mapping. ROLLBACK: revert fix and checkpoint append; main untouched.
