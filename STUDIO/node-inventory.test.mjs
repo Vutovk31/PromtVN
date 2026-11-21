@@ -17,4 +17,7 @@ const ids=[...Array.from({length:stageCount},(_,i)=>'S'+i),...Array.from({length
 assert.equal(new Set(ids).size,30,'Node IDs must be unique');
 assert.match(html,/nodes\.push\(\{id,title,x,y,type,meta,el\}\)/,'Nodes must enter actual rendered registry');
 assert.match(html,/el\.dataset\.id=id/,'Rendered nodes must expose stable ID');
+assert.doesNotMatch(html,/source:'FRAMEWORKS\/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE\.md'/,'Missing source must not be presented as candidate');
+for(const gate of ['G2','G3','G4','G5'])assert.match(html,new RegExp("addNode\\('"+gate+"'[^;]*source:'UNKNOWN \\(source path not present in repository\\)'"),gate+' must fail closed');
+assert.match(html,/if\(!n\.meta\.source\.startsWith\('UNKNOWN'\)\)root\.append\(a\)/,'UNKNOWN source must not create a broken link');
 console.log('PASS PV-02-001 actual UI node inventory: '+ids.join(', '));
