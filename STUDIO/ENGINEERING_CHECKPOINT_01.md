@@ -611,3 +611,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub writes PASS; prior CI PASS. New smoke and full CI **NOT_VERIFIED** at checkpoint creation (workflow listing for `b0abaa6` returned no run yet). This is COMMITTED_CANDIDATE, not a verified 100-cycle increment.
 - NEXT: inspect exact-SHA Actions for checkpoint HEAD, diagnose any failure, then provide clean-checkout launch instructions and owner UAT; next functional P0 is B-01 canonical node source binding / B-02 actual export provenance, followed by authenticated workspace backend and CAS.
 - ROLLBACK: revert two implementation commits and this checkpoint append. Main and production unchanged.
+
+## MANUAL CYCLE 9 — PV-02-001 actual Studio node inventory (2026-11-21)
+- RESTORE: MAESTRO uploaded plan; live HEAD `8a92c8e4db8b001a27321263498e4ea12f79ec35`; latest checkpoint records concurrent PV-00-010 smoke. Exact-SHA Actions #44922042378 completed SUCCESS. Main not modified.
+- SELECT: PV-00-010 already handled by existing engineering cycle, avoid duplicate. Next independent P0 PV-02-001 (actual node IDs/types), prerequisite for open GitHub Issue #1 B-01 canonical bindings.
+- AUDIT: Studio HTML constructs 12 stages S0..S11, 13 modules M1..M13 and 5 gates G1..G5; addNode pushes actual nodes into rendered registry and exposes dataset ID. Existing UI has source path labels but not verified immutable SHA/anchor bindings; do not claim canonical mapping complete.
+- IMPLEMENT: `STUDIO/node-inventory.test.mjs` dynamically checks source definitions, actual generators, exact gate IDs, uniqueness and renderer registration; workflow includes test. Commits `52d5b01`, `9a39cb4`, `e690f25`.
+- TEST: prior SHA CI PASS; new test exact-SHA CI NOT_VERIFIED at checkpoint commit. No owner UAT or live browser verification of each node. PV-02-001 source inventory COMMITTED_CANDIDATE pending CI.
+- NEXT_ACTION: confirm exact-SHA Actions for current HEAD; then PV-02-002 map all actual IDs to verified CORE/FRAMEWORKS sources or UNKNOWN, without fabricated CANON or source SHA. Rollback: revert above commits and this append. Main untouched.
