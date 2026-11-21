@@ -191,6 +191,7 @@ const taskDraftKey='promptvn.studio.task-context.v1';
 const draftControls=document.createElement('div');draftControls.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
 const saveDraft=document.createElement('button');saveDraft.type='button';saveDraft.id='saveTaskDraft';saveDraft.textContent='Сохранить ввод локально';
 const clearDraft=document.createElement('button');clearDraft.type='button';clearDraft.id='clearTaskDraft';clearDraft.textContent='Очистить локальный ввод';
+const exportDraft=document.createElement('button');exportDraft.type='button';exportDraft.id='exportTaskDraft';exportDraft.textContent='Скачать контекст JSON';
 const draftStatus=document.createElement('span');draftStatus.id='taskDraftStatus';draftStatus.setAttribute('role','status');
 function taskDraftSnapshot(){return {schema:'promptvn.task-context.v1',description:task.value,scope:Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value])),domains:[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain)}}
 function restoreTaskDraft(){
@@ -205,8 +206,9 @@ function restoreTaskDraft(){
  }catch{draftStatus.textContent='Локальный черновик повреждён или недоступен; ввод не изменён'}
 }
 saveDraft.addEventListener('click',()=>{try{localStorage.setItem(taskDraftKey,JSON.stringify(taskDraftSnapshot()));draftStatus.textContent='Сохранено только в этом браузере'}catch{draftStatus.textContent='Локальное сохранение недоступно'}});
+exportDraft.addEventListener('click',()=>{const snapshot=taskDraftSnapshot();if(snapshot.description.length>600){draftStatus.textContent='Контекст слишком длинный';return}saveText(JSON.stringify(snapshot,null,2),'promptvn-task-context.json','application/json;charset=utf-8');draftStatus.textContent='Контекст экспортирован локально; не отправлен на сервер'});
 clearDraft.addEventListener('click',()=>{try{localStorage.removeItem(taskDraftKey)}catch{}task.value='';scopeBox.querySelectorAll('select[data-scope]').forEach(x=>x.value='unknown');domainBox.querySelectorAll('input[data-domain]').forEach(x=>x.checked=false);draftStatus.textContent='Локальный ввод очищен'});
-draftControls.append(saveDraft,clearDraft,draftStatus);
+draftControls.append(saveDraft,exportDraft,clearDraft,draftStatus);
 const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
 editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,draftControls,explain,explanation);document.querySelector('aside.right').append(editor);restoreTaskDraft();
 const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');explain.textContent=T('Показать маршрут','Explain route');};
