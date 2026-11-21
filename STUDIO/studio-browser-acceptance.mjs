@@ -40,8 +40,30 @@ try{
  for(let i=0;i<60;i++){if(await evaluate("document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный')"))break;await delay(100)}
  assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
  const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
+ // End-to-end task -> tri-state scope -> deterministic route -> editable DAG -> undo/redo -> persisted reload.
+  const draftPaths=()=>evaluate("document.querySelectorAll('#canvas svg[aria-label=\\'Связи локального черновика\\'] path').length");
+ assert.equal(await evaluate("document.querySelectorAll('#task-scope select[data-scope]').length"),10,'ten explicit scope controls');
+ await evaluate("document.getElementById('taskContext').value='Build a synthetic local project plan';document.querySelector('#task-domains input[data-domain=engineering]').checked=true;document.getElementById('explainContext').click()");
+ assert.match(await evaluate("document.getElementById('contextExplanation').textContent"),/UNKNOWN_SCOPE|Не определены/,'unknown scope must block planning');
+ assert.equal(await draftPaths(),0,'unknown scope must not mutate graph');
+ await evaluate("document.querySelectorAll('#task-scope select[data-scope]').forEach(s=>s.value='no');document.querySelector('#task-scope select[data-scope=newProduct]').value='yes';document.getElementById('explainContext').click()");
+ assert.match(await evaluate("document.getElementById('contextExplanation').textContent"),/Маршрут: DEEP/,'new product must select DEEP');
+ assert.match(await evaluate("document.getElementById('contextExplanation').textContent"),/SIMULATION_ONLY/,'route must not imply execution');
+ const planEdges=await draftPaths();
+ assert.ok(planEdges>0,'generated plan must draw SVG edges');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),0,'undo plan must restore empty graph');
+ await evaluate("document.getElementById('graph-redo').click()");
+ assert.equal(await draftPaths(),planEdges,'redo must restore plan');
+ await evaluate("document.getElementById('graph-save').click()");
+ await call('Page.reload',{ignoreCache:true});
+ for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('восстановлен'))break;await delay(100)}
+ assert.equal(await draftPaths(),planEdges,'generated plan must survive reload');
+ await evaluate("localStorage.removeItem('promptvn.graph-draft.v1')");
+ await call('Page.reload',{ignoreCache:true});
+ for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('Локальный'))break;await delay(100)}
  // User-facing node-pick acceptance: two canvas nodes select endpoints, Connect draws an SVG edge.
- const draftPaths=()=>evaluate("document.querySelectorAll('#canvas svg[aria-label=\\'Связи локального черновика\\'] path').length");
+
  assert.equal(await draftPaths(),0,'draft overlay starts empty');
  await evaluate("document.getElementById('graph-pick-nodes').click();document.querySelector('#canvas .node[data-id=\\'S0\\']').click();document.querySelector('#canvas .node[data-id=\\'G1\\']').click()");
  assert.equal(await evaluate("document.getElementById('graph-from').value+'>'+document.getElementById('graph-to').value"),'S0>G1','canvas picks must select endpoints');
@@ -77,5 +99,5 @@ try{
  await evaluate("document.getElementById('graph-from').value='S11';document.getElementById('graph-to').value='S0';document.getElementById('graph-connect').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Отклонено/);
  assert.equal((await snapshot()).edges.length,6);
- console.log('PASS browser: on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
+ console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
