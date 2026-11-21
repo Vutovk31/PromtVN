@@ -210,5 +210,15 @@ try{
  assert.equal(previewExternal.executed,false);
  assert.equal(previewExternal.receipt,'NONE');
  assert.equal(await evaluate("document.getElementById('beta-disclosure').textContent.trim()"),'LOCAL BETA / SIMULATION_ONLY');
+ // P0 task context: a local draft survives reload, stays isolated from canonical rules, and can be cleared.
+ const draftSaved=await evaluate("(()=>{const task=document.getElementById('taskContext');task.value='Synthetic private project goal';const scope=document.querySelector('#task-scope select[data-scope=newProduct]');scope.value='yes';document.querySelector('#task-domains input[data-domain=engineering]').checked=true;document.getElementById('saveTaskDraft').click();return document.getElementById('taskDraftStatus').textContent})()");
+ assert.match(draftSaved,/Сохранено/,'Local task draft must save explicitly');
+ await call('Page.reload',{ignoreCache:true});await new Promise(resolve=>setTimeout(resolve,800));
+ const draftRestored=await evaluate("(()=>({description:document.getElementById('taskContext').value,scope:document.querySelector('#task-scope select[data-scope=newProduct]').value,domain:document.querySelector('#task-domains input[data-domain=engineering]').checked,status:document.getElementById('taskDraftStatus').textContent}))()");
+ assert.equal(draftRestored.description,'Synthetic private project goal');
+ assert.equal(draftRestored.scope,'yes');assert.equal(draftRestored.domain,true);
+ assert.match(draftRestored.status,/восстановлен/);
+ const draftCleared=await evaluate("(()=>{document.getElementById('clearTaskDraft').click();return {text:document.getElementById('taskContext').value,stored:localStorage.getItem('promptvn.studio.task-context.v1'),scope:document.querySelector('#task-scope select[data-scope=newProduct]').value}})()");
+ assert.deepEqual(draftCleared,{text:'',stored:null,scope:'unknown'},'Clearing draft must remove private context');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
