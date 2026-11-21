@@ -186,8 +186,29 @@ const explain=make('','explainContext',()=>{const content=task.value.trim();if(!
 const scope=Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value==='unknown'?null:x.value==='yes']));
 const domains=[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain);
 document.dispatchEvent(new CustomEvent('promptvn:plan-request',{detail:{description:content,scope,domains}}));});
+// Local task context is a private draft, never canonical evidence or server persistence.
+const taskDraftKey='promptvn.studio.task-context.v1';
+const draftControls=document.createElement('div');draftControls.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+const saveDraft=document.createElement('button');saveDraft.type='button';saveDraft.id='saveTaskDraft';saveDraft.textContent='Сохранить ввод локально';
+const clearDraft=document.createElement('button');clearDraft.type='button';clearDraft.id='clearTaskDraft';clearDraft.textContent='Очистить локальный ввод';
+const draftStatus=document.createElement('span');draftStatus.id='taskDraftStatus';draftStatus.setAttribute('role','status');
+function taskDraftSnapshot(){return {schema:'promptvn.task-context.v1',description:task.value,scope:Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value])),domains:[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain)}}
+function restoreTaskDraft(){
+ try{
+  const raw=localStorage.getItem(taskDraftKey);if(!raw)return;
+  const data=JSON.parse(raw);
+  if(!data||data.schema!=='promptvn.task-context.v1'||typeof data.description!=='string'||data.description.length>600||!data.scope||typeof data.scope!=='object'||!Array.isArray(data.domains))throw Error('INVALID_DRAFT');
+  const selects=[...scopeBox.querySelectorAll('select[data-scope]')],checkboxes=[...domainBox.querySelectorAll('input[data-domain]')];
+  if(selects.some(x=>!['yes','no','unknown'].includes(data.scope[x.dataset.scope]))||data.domains.some(x=>!checkboxes.some(c=>c.dataset.domain===x)))throw Error('INVALID_DRAFT');
+  task.value=data.description;selects.forEach(x=>x.value=data.scope[x.dataset.scope]);checkboxes.forEach(x=>x.checked=data.domains.includes(x.dataset.domain));
+  draftStatus.textContent='Локальный черновик восстановлен';
+ }catch{draftStatus.textContent='Локальный черновик повреждён или недоступен; ввод не изменён'}
+}
+saveDraft.addEventListener('click',()=>{try{localStorage.setItem(taskDraftKey,JSON.stringify(taskDraftSnapshot()));draftStatus.textContent='Сохранено только в этом браузере'}catch{draftStatus.textContent='Локальное сохранение недоступно'}});
+clearDraft.addEventListener('click',()=>{try{localStorage.removeItem(taskDraftKey)}catch{}task.value='';scopeBox.querySelectorAll('select[data-scope]').forEach(x=>x.value='unknown');domainBox.querySelectorAll('input[data-domain]').forEach(x=>x.checked=false);draftStatus.textContent='Локальный ввод очищен'});
+draftControls.append(saveDraft,clearDraft,draftStatus);
 const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
-editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,explain,explanation);document.querySelector('aside.right').append(editor);
+editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,draftControls,explain,explanation);document.querySelector('aside.right').append(editor);restoreTaskDraft();
 const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');explain.textContent=T('Показать маршрут','Explain route');};
 // Keep existing translation engine; localize nodes after its synchronous render.
 $('language')?.addEventListener('change',()=>{queueMicrotask(()=>{localizeNodes();applyLabels();if(nodes.some(n=>n.el.classList.contains('active'))){} })});
