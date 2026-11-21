@@ -570,3 +570,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub write PASS; exact-SHA CI for fix **PENDING/NOT_VERIFIED** at checkpoint creation. No claims of green CI until run/job steps are confirmed.
 - NEXT_ACTION: check GitHub Actions exact SHA of current checkpoint HEAD; if FAIL, inspect logs and repair; if PASS, continue `PV-00-007` capture actual user scenarios and regression coverage. Keep release freeze and no main changes.
 - ROLLBACK: revert fix commit `f4b7cfc` if it introduces regressions; do not revert prior validated functional improvements without evidence.
+
+## AUTOMATED ENGINEERING CYCLE — 2026-11-21 18:02 MSK — browser gate bypass negative
+- RESTORE: live `main` HEAD `a9e56d6140874fd2c98c79806aa10cc634865862`; feature HEAD before change `dacd9ccca038454718dc298d9f10661afc8a2a40`. Exact-SHA GitHub Actions run #44916735733 for that feature HEAD completed **SUCCESS** (previous Chromium cleanup fix verified). Read checkpoint, workflow, graph editor, graph-readiness and Chromium acceptance source.
+- PRIORITY: P0 integrated route -> gates -> evidence, with browser-level negative security acceptance, not cosmetic refactor.
+- ACCEPTANCE: load synthetic S0→G1→G2→G3→G4→G5→S11; add user-visible S0→S11 bypass; click actual UI preflight; expect `GATE_BYPASS`; undo shortcut; preserve six SVG edges and saved safe graph. Never grant execution.
+- IMPLEMENT: `STUDIO/studio-browser-acceptance.mjs` browser-level negative acceptance committed `f7af6584c27c0190abf71f01707d9f12708f04a0`. No runtime, external canon or product UI changes.
+- VERIFY: previous HEAD CI PASS at https://github.com/Vutovk31/PromtVN/actions/runs/44916735733; new exact-SHA CI **NOT_VERIFIED** (workflow run not yet surfaced). New browser acceptance is a **candidate** until run succeeds. Do not count as verified engineering cycle.
+- NEXT_ACTION: check exact-SHA Actions for current checkpoint HEAD and inspect browser step. If FAIL, fix test or actual gate bypass defect. If PASS, implement a user-visible gate evidence report/export with verified provenance, then test in Chromium; proceed to authenticated backend only after security provider and server boundaries are verified.
+- ROLLBACK: revert `f7af658` and this checkpoint append. Keep main and production unchanged.
