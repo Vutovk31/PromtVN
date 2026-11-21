@@ -46,3 +46,19 @@ assert.deepEqual(standardPlan.skills.map(s=>s.id),['prompt-vn-engineer']);
 assert.ok(standardPlan.skills.every(s=>s.status==='SUGGESTED_NOT_EXECUTED'),'Skill recommendation is not execution');
 assert.equal(standardPlan.route.requiresOwnerApproval,false);
 console.log('PASS PV-03-002 STANDARD router-to-plan regression');
+
+// PV-03-003: architecture + data + security changes require DEEP and owner approval.
+const deepTask={description:'Изменить архитектуру хранения клиентских данных и контроль доступа',scope:{...blank,architectureChange:true,dataChange:true,securityImpact:true,feature:true},domains:['engineering']};
+const deepRoute=classifyRoute(deepTask.scope);
+assert.deepEqual(deepRoute,{ok:true,level:'DEEP',reasons:['architecture_change','data_change','security_impact'],mode:'SIMULATION_ONLY',requiresOwnerApproval:true});
+const deepPlan=buildProjectPlan(deepTask);
+assert.equal(deepPlan.ok,true);
+assert.deepEqual(deepPlan.route,deepRoute);
+assert.deepEqual(deepPlan.stages.map(s=>s.id),[...Array.from({length:10},(_,i)=>'S'+i),'G1','G2','G3','G4','G5','S10','S11']);
+assert.ok(deepPlan.stages.every((s,i)=>i===0?s.dependsOn.length===0:s.dependsOn.length===1&&s.dependsOn[0]===deepPlan.stages[i-1].id),'DEEP stage and gate dependencies must be ordered');
+assert.deepEqual(deepPlan.skills.map(s=>s.id),['prompt-vn-engineer','verify-evidence']);
+assert.ok(deepPlan.skills.every(s=>s.status==='SUGGESTED_NOT_EXECUTED'));
+assert.equal(deepPlan.mode,'SIMULATION_ONLY');
+assert.match(deepPlan.warning,/не выполнены и не утверждены/);
+assert.equal(deepPlan.route.requiresOwnerApproval,true);
+console.log('PASS PV-03-003 DEEP architecture/data/security route-to-plan regression');
