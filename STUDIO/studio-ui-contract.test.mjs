@@ -55,5 +55,8 @@ assert.ok(html.includes("promptvn:plan-ready"),"Plan event must reach graph");
 assert.ok(html.includes("editor.importJSON(JSON.stringify({...graph,edges}))"),"Graph import must preserve Undo");
 assert.ok(html.includes("id:'PLAN_'+index++"),"Generated edges must be uniquely identified");
 assert.ok(!html.includes("const route=level==='low'?'SHORT'"),'Duplicate router must remain removed');
+assert.ok(html.includes("import {previewOperation} from './execution-preview.mjs'"),'Studio must use the same policy preview module as First Win');
+assert.ok(html.includes('id="operation-preview-select"'),'Visible operation selector exists');
+assert.ok(html.includes('id="operation-preview-result" role="status"'),'Accessible preview result exists');
 assert.doesNotMatch(html,/eval\s*\(/,'No eval in Studio HTML');
 console.log('PASS: Studio inline JavaScript parses and progress UI structural contract holds');
