@@ -9,7 +9,7 @@ assert.deepEqual(inventory.nodes.map(n=>n.id),ids,'All 30 node IDs must be cover
 for(const [path,expected] of Object.entries(inventory.sources)){
  assert.match(path,/^(CORE|FRAMEWORKS)\/[A-Za-z0-9_./-]+\.md$/);
  const bytes=readFileSync(new URL(path,root));
- const actual=createHash('sha1').update(Buffer.from('blob '+bytes.length+'\\0')).update(bytes).digest('hex');
+ const actual=createHash('sha1').update(Buffer.from('blob '+bytes.length+String.fromCharCode(0))).update(bytes).digest('hex');
  assert.equal(actual,expected,'Git blob SHA mismatch: '+path);
 }
 for(const n of inventory.nodes){
