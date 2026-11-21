@@ -167,5 +167,18 @@ try{
  const restored=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return {canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',note:document.getElementById('personalNote').value}})()");
  assert.equal(restored.canonical,canonicalBefore,'Reload must not change canonical source');
  assert.equal(restored.note,notePayload,'Reload must restore personal note separately');
+ // PV-02-008: a loaded Studio must retain source provenance when disconnected.
+ await call('Network.enable');
+ await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
+ try{
+  const offlineSource=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();const box=document.querySelector('#personalPanel .canonical-view');const link=box.querySelector('a');return {text:box.textContent,href:link?.href,rule:box.textContent.includes('INTAKE'),status:document.getElementById('beta-disclosure')?.textContent}})()");
+  assert.equal(offlineSource.rule,true,'Already loaded canonical rule must remain readable offline');
+  assert.ok(offlineSource.href.startsWith('https://github.com/Vutovk31/PromtVN/blob/'),'Offline source must retain immutable repository reference');
+  assert.match(offlineSource.status,/SIMULATION_ONLY/,'Offline UI must not imply remote execution');
+  const remoteAttempt=await evaluate("fetch('https://github.com/Vutovk31/PromtVN/blob/63f79978c0423d5af10b49e99a20a5360294d0e3/CORE/MASTER_PROTOCOL.md',{mode:'no-cors'}).then(()=> 'CONNECTED',()=> 'OFFLINE')");
+  assert.equal(remoteAttempt,'OFFLINE','Offline network emulation must actually block external source fetch');
+  const unknownOffline=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=G2]').click();return document.querySelector('#personalPanel .canonical-view').textContent})()");
+  assert.match(unknownOffline,/UNKNOWN/,'Unverified source must remain UNKNOWN offline');
+ }finally{await call('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:0,uploadThroughput:0})}
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
