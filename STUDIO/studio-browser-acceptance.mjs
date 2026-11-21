@@ -151,7 +151,7 @@ try{
  for(const item of provenance){
   assert.ok(item.unknown,'No unapproved normative authority: '+item.id);
   assert.equal(item.editors,0,'Canonical details must be read-only: '+item.id);
-  for(const link of item.links){assert.match(link.text,/UNKNOWN/,'Unverified source label: '+item.id);assert.match(link.href,/^https:\\/\\/github\\.com\\/Vutovk31\\/PromtVN\\/blob\\//,'Source links must stay on repository: '+item.id);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);}
+  for(const link of item.links){assert.match(link.text,/UNKNOWN/,'Unverified source label: '+item.id);assert.ok(link.href.startsWith('https://github.com/Vutovk31/PromtVN/blob/'),'Source links must stay on repository: '+item.id);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);}
  }
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
