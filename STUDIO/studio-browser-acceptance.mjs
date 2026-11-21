@@ -167,6 +167,13 @@ try{
  const restored=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return {canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',note:document.getElementById('personalNote').value}})()");
  assert.equal(restored.canonical,canonicalBefore,'Reload must not change canonical source');
  assert.equal(restored.note,notePayload,'Reload must restore personal note separately');
+ // PV-02-010: hostile JSON import and note must render as inert text, with canonical source untouched.
+ const xss=await evaluate(`(async()=>{const payload='<img src=x onerror="window.__pvXss=1">';const before=document.querySelector('#personalPanel .canonical-view').textContent;const originalConfirm=window.confirm;window.confirm=()=>true;try{const data={schema:'promptvn.workflow.demo.v1',mode:'SIMULATION_ONLY',personal_overlay:{authority:'LOCAL_DRAFT_NOT_CANON',positions:{},colors:{},notes:{S0:payload}}};const input=document.querySelector('input[type=file][accept=".json,application/json"]');const dt=new DataTransfer();dt.items.add(new File([JSON.stringify(data)],'hostile.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(resolve=>setTimeout(resolve,150));document.querySelector('#canvas .node[data-id=S0]').click();const preview=document.querySelector('#canvas .node[data-id=S0] .personal-preview');const result={status:document.getElementById('importStatus').textContent,preview:preview?.textContent,htmlNodes:preview?.querySelectorAll('img,svg,script').length,executed:window.__pvXss===1,canonical:document.querySelector('#personalPanel .canonical-view').textContent,before};delete window.__pvXss;return result}finally{window.confirm=originalConfirm}})()`);
+ assert.match(xss.status,/импортированы/i,'Valid hostile-text overlay should import as data');
+ assert.equal(xss.preview,'<img src=x onerror="window.__pvXss=1">','Imported note must remain literal text');
+ assert.equal(xss.htmlNodes,0,'Imported note must not create executable HTML');
+ assert.equal(xss.executed,false,'Imported note must not execute event handlers');
+ assert.equal(xss.canonical,xss.before,'Imported note must not mutate canonical text');
  // PV-02-008: a loaded Studio must retain source provenance when disconnected.
  await call('Network.enable');
  await call('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
