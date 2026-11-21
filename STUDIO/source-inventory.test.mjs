@@ -23,12 +23,12 @@ for(const n of inventory.nodes){
  if(n.id.startsWith('S')){
   assert.equal(a.kind,'routine_numbered_step');
   assert.equal(a.number,Number(n.id.slice(1))+1);
-  assert.ok(source.split('\\n').some(line=>line.startsWith(a.number+'. **'+a.label+'** —')),'Missing exact routine anchor: '+n.id);
+  assert.ok(source.split(String.fromCharCode(10)).some(line=>line.startsWith(a.number+'. **'+a.label+'** —')),'Missing exact routine anchor: '+n.id);
  }else{
   assert.equal(a.kind,'project_os_table_row');
   assert.equal(a.number,Number(n.id.slice(1)));
-  assert.ok(source.split('\\n').some(line=>line.startsWith('| '+String(a.number).padStart(2,'0')+' '+a.label+' |')),'Missing exact module row: '+n.id);
+  assert.ok(source.split(String.fromCharCode(10)).some(line=>line.startsWith('| '+String(a.number).padStart(2,'0')+' '+a.label+' |')),'Missing exact module row: '+n.id);
  }
 }
 assert.equal(Object.keys(inventory.sources).length,3);
-console.log('PASS PV-02-003: 30 node IDs, 3 Git blobs, 25 exact textual anchors, 1 unverified gate anchor, 4 UNKNOWN; runtime authority not asserted');
+console.log('PASS PV-02-003/PV-02-004: 30 node IDs, 3 Git blobs, 25 exact textual anchors, 1 unverified gate anchor, 4 UNKNOWN; runtime authority not asserted');
