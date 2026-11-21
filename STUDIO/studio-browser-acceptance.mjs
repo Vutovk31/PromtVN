@@ -164,6 +164,14 @@ try{
  assert.equal(isolation.preview,notePayload,'Personal preview must render text only');
  assert.equal(isolation.unsafe,false,'Personal note must not be interpreted as HTML');
  await call('Page.reload',{ignoreCache:true});
+  // Reload is asynchronous: wait for Studio module and personal-note input before reading.
+  let personalReady=false;
+  for(let i=0;i<60;i++){
+    personalReady=await evaluate("!!document.querySelector('#canvas .node[data-id=S0]') && !!document.getElementById('personalNote') && (document.getElementById('graph-status')?.textContent||'').includes('Локальный')");
+    if(personalReady)break;
+    await delay(100);
+  }
+  assert.ok(personalReady,'Personal note panel must initialize after reload');
  const restored=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return {canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',note:document.getElementById('personalNote').value}})()");
  assert.equal(restored.canonical,canonicalBefore,'Reload must not change canonical source');
  assert.equal(restored.note,notePayload,'Reload must restore personal note separately');
