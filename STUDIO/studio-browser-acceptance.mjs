@@ -94,9 +94,9 @@ try{
  // Real UI negative path: attempt to move a gate ahead of its immediate predecessor.
  // The graph editor must reject ORDER_CONFLICT without altering the draft or undo history.
  const routeOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");
- const g1Index=routeOrder.indexOf('G1'),s0Index=routeOrder.indexOf('S0');
- assert.equal(g1Index,s0Index+1,'synthetic example must have adjacent S0 -> G1 to exercise a one-click conflict');
- await evaluate("document.getElementById('graph-order-node').value='G1';document.getElementById('graph-order-up').click()");
+ const g1Index=routeOrder.indexOf('G2'),s0Index=routeOrder.indexOf('G1');
+ assert.equal(g1Index,s0Index+1,'synthetic example must have adjacent G1 -> G2 to exercise a one-click conflict');
+ await evaluate("document.getElementById('graph-order-node').value='G2';document.getElementById('graph-order-up').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/ORDER_CONFLICT/,'UI must explain rejected gate reorder');
  assert.deepEqual(await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)"),routeOrder,'rejected reorder must preserve graph order');
  assert.equal(await draftPaths(),6,'rejected reorder must preserve rendered SVG edges');
