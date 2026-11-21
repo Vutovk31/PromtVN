@@ -154,17 +154,17 @@ try{
   for(const link of item.links){assert.match(link.text,/UNKNOWN/,'Unverified source label: '+item.id);assert.ok(link.href.startsWith('https://github.com/Vutovk31/PromtVN/blob/'),'Source links must stay on repository: '+item.id);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);}
  }
  // PV-02-007: personal notes must remain separate from immutable canonical source.
- const canonicalBefore=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=\\\"S0\\\"]').click();return document.querySelector('#personalPanel .canonical-view')?.textContent||''})()");
+ const canonicalBefore=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return document.querySelector('#personalPanel .canonical-view')?.textContent||''})()");
  assert.ok(canonicalBefore.includes('INTAKE'),'S0 canonical rule must be displayed');
  const notePayload='PERSONAL_DRAFT_ONLY_<img src=x onerror=alert(1)>';
  await evaluate("(()=>{const a=document.getElementById('personalNote');a.value="+JSON.stringify("PERSONAL_DRAFT_ONLY_<img src=x onerror=alert(1)>")+";a.dispatchEvent(new Event('input',{bubbles:true}));})()");
- const isolation=await evaluate("(()=>({canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',saved:JSON.parse(localStorage.getItem('promptvn.personal-canvas.v1')||'{}').notes?.S0,preview:document.querySelector('#canvas .node[data-id=\\\"S0\\\"] .personal-preview')?.textContent,unsafe:document.querySelector('#canvas .node[data-id=\\\"S0\\\"] .personal-preview img')!==null}))()");
+ const isolation=await evaluate("(()=>({canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',saved:JSON.parse(localStorage.getItem('promptvn.personal-canvas.v1')||'{}').notes?.S0,preview:document.querySelector('#canvas .node[data-id=S0] .personal-preview')?.textContent,unsafe:document.querySelector('#canvas .node[data-id=S0] .personal-preview img')!==null}))()");
  assert.equal(isolation.canonical,canonicalBefore,'Editing personal note must not mutate canonical text');
  assert.equal(isolation.saved,notePayload,'Personal note must persist under local-only key');
  assert.equal(isolation.preview,notePayload,'Personal preview must render text only');
  assert.equal(isolation.unsafe,false,'Personal note must not be interpreted as HTML');
  await call('Page.reload',{ignoreCache:true});
- const restored=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=\\\"S0\\\"]').click();return {canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',note:document.getElementById('personalNote').value}})()");
+ const restored=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return {canonical:document.querySelector('#personalPanel .canonical-view')?.textContent||'',note:document.getElementById('personalNote').value}})()");
  assert.equal(restored.canonical,canonicalBefore,'Reload must not change canonical source');
  assert.equal(restored.note,notePayload,'Reload must restore personal note separately');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
