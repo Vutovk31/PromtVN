@@ -1,0 +1,28 @@
+import {readFileSync} from 'node:fs';
+
+// PV-06-001: capability-scoped boundary; no connector is attached to this runtime.
+const policy=JSON.parse(readFileSync(new URL('./execution-capabilities.json',import.meta.url),'utf8'));
+const operations=new Map(policy.operations.map(op=>[op.id,op]));
+
+export function discoverCapabilities(){
+  return {schema:'promptvn.adapter.v1',mode:policy.mode,executorAvailable:policy.runtime.executorAvailable,
+    operations:policy.operations.map(({id,kind,availability,requiresOwnerApproval})=>({id,kind,availability,requiresOwnerApproval}))};
+}
+
+export function authorizeOperation(request){
+  if(!request||typeof request!=='object'||Array.isArray(request))return {ok:false,status:'BLOCKED',code:'INVALID_REQUEST'};
+  const op=operations.get(request.operation);
+  if(!op)return {ok:false,status:'BLOCKED',code:'UNKNOWN_CAPABILITY'};
+  if(op.availability!=='AVAILABLE')return {ok:false,status:'BLOCKED',code:op.availability==='DENIED'?'OPERATION_DENIED':'CAPABILITY_NOT_CONNECTED'};
+  if(op.kind==='external'&&!policy.runtime.executorAvailable)return {ok:false,status:'BLOCKED',code:'EXECUTOR_UNAVAILABLE'};
+  if(op.requiresOwnerApproval&&request.ownerApproved!==true)return {ok:false,status:'BLOCKED',code:'OWNER_APPROVAL_REQUIRED'};
+  if(op.kind==='external'&&!policy.runtime.authenticatedBackend)return {ok:false,status:'BLOCKED',code:'AUTHENTICATION_REQUIRED'};
+  return {ok:true,status:op.kind==='simulation'?'SIMULATION_ONLY':'LOCAL_STATE_ONLY',operation:op.id,receipt:'NONE',executed:false};
+}
+
+export function executeOperation(request){
+  const decision=authorizeOperation(request);
+  if(!decision.ok)return decision;
+  // Local plan/graph operations are declarations, not real actions.
+  return {...decision,executed:false};
+}
