@@ -6,6 +6,14 @@ const inventory=JSON.parse(readFileSync(new URL('./source-inventory.json',import
 const html=readFileSync(new URL('./PromptVN_Workflow_Studio_v05.html',import.meta.url),'utf8');
 const ids=[...Array.from({length:12},(_,i)=>'S'+i),...Array.from({length:13},(_,i)=>'M'+(i+1)),...Array.from({length:5},(_,i)=>'G'+(i+1))];
 assert.deepEqual(inventory.nodes.map(n=>n.id),ids,'All 30 node IDs must be covered exactly once');
+// PV-02-009: negative drift regression; a changed blob must not inherit pinned provenance.
+const gitBlobSha=bytes=>createHash('sha1').update(Buffer.from('blob '+bytes.length+String.fromCharCode(0))).update(bytes).digest('hex');
+for(const [path,pinned] of Object.entries(inventory.sources)){
+ const original=readFileSync(new URL(path,root));
+ assert.equal(gitBlobSha(original),pinned,'Pinned source baseline drift: '+path);
+ const modified=Buffer.concat([original,Buffer.from('\\n<!-- drift-regression-only -->\\n')]);
+ assert.notEqual(gitBlobSha(modified),pinned,'Changed source must be detected as STALE: '+path);
+}
 for(const [path,expected] of Object.entries(inventory.sources)){
  assert.match(path,/^(CORE|FRAMEWORKS)\/[A-Za-z0-9_./-]+\.md$/);
  const bytes=readFileSync(new URL(path,root));
