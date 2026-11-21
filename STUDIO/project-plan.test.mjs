@@ -22,4 +22,6 @@ assert.equal(buildProjectPlan({...base,scope:{feature:true}}).code,'UNKNOWN_SCOP
 assert.equal(buildProjectPlan({...base,description:' '}).code,'INVALID_DESCRIPTION');
 assert.equal(buildProjectPlan({...base,domains:['unknown']}).code,'INVALID_DOMAIN');
 assert.ok(deep.stages.every((s,i)=>s.dependsOn.every(id=>deep.stages.slice(0,i).some(p=>p.id===id))));
+assert.deepEqual(buildProjectPlan({...base,scope:{...scope,feature:null}}).missing,['feature']);
+assert.equal(buildProjectPlan({...base,scope:{...scope,securityImpact:undefined}}).code,'UNKNOWN_SCOPE');
 console.log('PASS: project plan route, stages, gates, skill mapping and negative cases');
