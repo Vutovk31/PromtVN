@@ -992,3 +992,13 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: authorized isolated backend, server auth/RBAC/CAS, 401/403/409 remain BLOCKED/NOT_RUN. P1: two-user isolation, Safari NOT_RUN; Vercel preview NOT_VERIFIED. No production merge/deploy.
 - NEXT: prioritize actual integrated SHORT/STANDARD/DEEP route + G1-G5 evidence user workflow (simulation distinctly labeled; fail closed), with browser acceptance and exact-SHA CI. Once authorized backend is confirmed, implement secure server persistence. No second SSOT/agent/runtime/automation.
 - TIMELINE DELTA: PV-04-008 awaiting CI -> VERIFIED; PV-05-001 remains BLOCKED. Rollback: revert this checkpoint-only commit; no product runtime changed.
+
+
+## 2026-11-22 16:58 MSK — PV-04-009 integrated route + gate simulation candidate
+- RESTORE: feature checkpoint and live Studio HTML fetched from GitHub; prior PV-04-008 PASS run #45020462736 is historical evidence only. Main SHA a9e56d6 from recent repository commit search; no production modification.
+- ACCEPTANCE: all ten task flags must be explicit, otherwise UNKNOWN_SCOPE; SHORT/STANDARD/DEEP comes from existing deterministic-router.mjs; graph G1–G5 preflight is evaluated independently; output clearly marks NOT_EXECUTED and evidenceVerified=false; invalid JSON blocks; no adapter, approval, graph mutation, backend write or external canon changes.
+- IMPLEMENT: STUDIO/PromptVN_Workflow_Studio_v05.html commit 0222f0fcb03c25b013e62170188c6f4e9b9f0b96 adds ten tri-state selectors and user-facing combined simulation, reusing existing router and readiness modules. No new runtime, SSOT or dependency.
+- VERIFY: GitHub commit PASS. Browser acceptance and exact-SHA CI NOT_RUN; integration status COMMITTED_CANDIDATE, NOT VERIFIED. No newly verified engineering cycle; cumulative unique count UNKNOWN.
+- RISKS: P0 dedicated backend/auth/RBAC/CAS BLOCKED; P1 Safari/two-user NOT_RUN; Vercel NOT_VERIFIED. Production/main untouched.
+- NEXT: add real Chromium negative/positive acceptance for unknown flags, invalid evidence, SHORT/STANDARD/DEEP and fail-closed gates; inspect exact-SHA Actions, repair any regressions; only count verified cycle after executed evidence. Rollback: revert 0222f0f and this checkpoint commit.
+- TIMELINE DELTA: PV-04-008 VERIFIED unchanged; PV-04-009 NOT_STARTED -> COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
