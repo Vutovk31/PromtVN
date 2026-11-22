@@ -365,6 +365,14 @@ try{
  assert.deepEqual(gapExport,JSON.parse(gap.saved),'GAP download must match locally saved register, including transition history');
  assert.equal(gapExport.items[0].status,'GAP','Export must not reclassify GAP');
  assert.ok(gapExport.items[0].history.length>=2,'Export must preserve UNKNOWN and explicit classification history');
+ // PV-04-013: imported what-if candidate must be compared without mutating the active draft.
+ const whatIf=await evaluate(`(()=>{const get=id=>document.getElementById(id);get('graph-save').click();const before=localStorage.getItem('promptvn.graph-draft.v1');get('route-baseline').click();get('route-candidate-json').value=before;get('route-compare-candidate').click();const valid=get('route-result').textContent;get('route-candidate-json').value='{broken';get('route-compare-candidate').click();const invalid=get('route-result').textContent;return {before,after:localStorage.getItem('promptvn.graph-draft.v1'),valid,invalid,hasControl:!!get('route-compare-candidate')}})()`);
+ assert.equal(whatIf.hasControl,true,'Route Diff candidate control must be integrated');
+ assert.equal(whatIf.after,whatIf.before,'What-if comparison must not change saved graph');
+ assert.match(whatIf.valid,/NOT_EXECUTED/,'Valid candidate must disclose no execution');
+ assert.match(whatIf.invalid,/некорректен/,'Malformed candidate must fail closed');
+ console.log('PASS PV-04-013 browser: side-effect-free candidate JSON comparison and malformed input');
+
  console.log('PASS PV-04-012 browser: actual GAP JSON download matches persisted history');
 
  console.log('PASS GAP Register browser: single UI, UNKNOWN, blocked auto-resolve, explicit GAP and save/reload');
