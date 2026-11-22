@@ -112,7 +112,7 @@ try{
  assert.equal(await draftPaths(),liveBeforeClear,'clear saved graph must preserve current rendered SVG edges');
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/удалён/,'clear action must report the outcome');
  await call('Page.reload',{ignoreCache:true});
- for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||'')).includes('Локальный'))break;await delay(100)}
+ for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||''")).includes('Локальный'))break;await delay(100)}
  assert.equal(await draftPaths(),0,'cleared saved graph must not return after reload');
  assert.equal(await snapshot(),null,'reload after deletion must not recreate persisted graph');
  await evaluate("document.getElementById('graph-example-route').click()");
