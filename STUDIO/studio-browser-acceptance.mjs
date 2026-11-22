@@ -105,6 +105,17 @@ try{
  await evaluate("document.getElementById('graph-example-route').click()");
  await evaluate("document.getElementById('graph-save').click()");
  let saved=await snapshot();assert.equal(saved.edges.length,6,'example must have six gate edges');
+ // PV-04-007: clearing only in-memory edges must be undoable and leave saved graph untouched.
+ await evaluate("document.getElementById('graph-clear-current').click()");
+ assert.equal(await draftPaths(),0,'clear current removes rendered edges');
+ assert.equal((await snapshot()).edges.length,6,'clear current must not delete saved graph');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),6,'undo restores cleared edges');
+ await evaluate("document.getElementById('graph-redo').click()");
+ assert.equal(await draftPaths(),0,'redo clears edges again');
+ await evaluate("document.getElementById('graph-reload').click()");
+ assert.equal(await draftPaths(),6,'reload restores saved graph after in-memory clear');
+ assert.deepEqual((await snapshot()).edges,saved.edges,'in-memory clear must not mutate persisted graph');
  // PV-04-006: deleting the saved graph must preserve the current editor, then reload empty.
  const liveBeforeClear=await draftPaths();
  await evaluate("document.getElementById('graph-clear-saved').click()");
