@@ -918,3 +918,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: PV-05-001 isolated authorized backend/auth project remains BLOCKED; 401/403/409 server tests NOT_RUN. P1 two-user isolation/Safari NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy.
 - NEXT: prioritize a genuinely user-visible graph workflow improvement or independently testable server-neutral validation while provider authorization remains unresolved. Do not repeat test-only micro-patches. Restore live HEAD before modifying. Rollback: revert this checkpoint-only commit; no product source changed in this verification run.
 - TIMELINE DELTA: PV-04-005 COMMITTED_CANDIDATE -> VERIFIED; PV-05-001 BLOCKED unchanged. No new runtime/agent/scheduler/SSOT.
+
+
+## AUTOMATED ENGINEERING CANDIDATE — 2026-11-22 08:04 MSK — PV-04-006 explicit graph draft deletion
+- RESTORE: fetched feature checkpoint and live Studio HTML; current branch listing includes `engineering/collab-optimistic-v1`, `engineering/v1-canonical-binding`, `main`. Historical main SHA is not asserted as current HEAD without branch SHA evidence.
+- ACCEPTANCE: user can delete persisted `promptvn.graph-draft.v1` without changing in-memory graph, graph history, canonical CORE or external storage. Storage errors must show a failure status. On subsequent reload, removed draft must not auto-restore.
+- IMPLEMENT: `STUDIO/PromptVN_Workflow_Studio_v05.html` commit `2172781d9b249b7d091de00351071c4f65232125` adds explicit delete-saved-draft control and localStorage.removeItem handler; does not reset current graph or invoke execution. Existing graph editor unchanged.
+- VERIFY: GitHub write PASS; actual Chromium/browser CI for exact SHA NOT_RUN; acceptance NOT_VERIFIED. Do not credit a verified engineering cycle until real browser acceptance is recorded. Historical cumulative 100-cycle ledger UNKNOWN.
+- NEXT: add and execute Chromium test for save→delete persisted draft→reload with current graph preserved before reload and default graph after reload, plus storage-error negative case. Inspect exact-SHA CI, repair failures. Higher-priority backend RBAC/CAS remains BLOCKED pending dedicated authorized provider. No merge/deploy.
+- ROLLBACK: revert `2172781d9b249b7d091de00351071c4f65232125` and checkpoint append. TIMELINE DELTA: PV-04-006 NOT_STARTED → COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
