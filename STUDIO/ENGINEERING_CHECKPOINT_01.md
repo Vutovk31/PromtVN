@@ -1022,3 +1022,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - OPEN P0: dedicated authorized backend and server-side auth, workspace RBAC, CAS and 401/403/409 tests `BLOCKED/NOT_RUN`. P1: two-user realtime/isolation, iPhone Safari `NOT_RUN`. Vercel preview `NOT_VERIFIED`; no merge/deploy.
 - NEXT: inspect connected provider/project authorization, then implement secure server persistence and atomic version compare-and-swap as a reversible feature-branch slice with negative auth/isolation tests. If unavailable, implement independent user-visible GAP/Route Diff integration with browser acceptance. Do not micro-patch tests without an observed failure.
 - TIMELINE DELTA: PV-04-009 CI pending -> VERIFIED; PV-05-001 BLOCKED unchanged. Rollback: revert checkpoint-only commit; product code unchanged this run.
+
+## 2026-11-22 19:58 MSK — PV-04-010 GAP Register UI candidate
+- RESTORE: existing checkpoint, Studio HTML, gap-register.mjs, route-diff.mjs and browser test read from feature branch. Historical PV-04-009 run #45035472536 job 137248134262 shows completed SUCCESS including Chromium; this is prior evidence only.
+- ACCEPTANCE: user can create an UNKNOWN item with owner/reason/HTTPS provenance, explicitly classify as GAP/BLOCKER, reject direct UNKNOWN→RESOLVED, preserve history, export JSON. No implicit verified provenance, no server writes or execution.
+- IMPLEMENT: existing Studio HTML integrates createGapRegister as a local module and accessible form, commit `299744ea8f0e11f3a1cbe144352d0716ad82d102`; Chromium acceptance added to existing browser test, commit `d69c5466bd43ae9985daa570db90601356cfc36c`.
+- VERIFY: GitHub writes PASS; new exact-SHA CI and Chromium test NOT_RUN/NOT_VERIFIED as of checkpoint. Candidate, not VERIFIED. No new counted verified cycles; cumulative unique count UNKNOWN.
+- P0: dedicated authorized backend/auth/RBAC/CAS and 401/403/409 tests BLOCKED. P1: two-user isolation/Safari NOT_RUN, Vercel preview NOT_VERIFIED. No merge/deploy or CORE changes.
+- NEXT: inspect exact SHA `d69c5466` Actions; fix any real browser failure and verify; then implement user-visible GAP import/reload or move to isolated backend when authorized. ROLLBACK: revert HTML and browser test commits. TIMELINE DELTA: PV-04-009 remains VERIFIED, PV-04-010 NOT_STARTED→COMMITTED_CANDIDATE, PV-05-001 remains BLOCKED.
