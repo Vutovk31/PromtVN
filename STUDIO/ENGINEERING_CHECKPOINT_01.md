@@ -889,3 +889,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - TEST MATRIX: previous exact-SHA Chromium #44959858620 PASS; current import exact-SHA CI NOT_VERIFIED; authenticated server persistence/RBAC/CAS NOT_RUN; two-user isolation NOT_RUN; Vercel preview NOT_RUN.
 - NEXT highest-impact independent slice: verify CI for import candidate exact SHA and fix any failure; then integrate full export->import browser round-trip and negative schema/oversize tests. Backend implementation only after an isolated authorized provider is confirmed. Release BLOCKED. Cumulative 100-cycle verified count UNKNOWN; newly credited cycles 0.
 - TIMELINE DELTA: PV-04-004 COMMITTED_CANDIDATE unchanged; PV-05-001 blocker refined from unknown provider to no identified dedicated authorized Prompt VN provider. No main/production changes or new scheduler/SSOT/runtime.
+
+
+## AUTOMATED ENGINEERING CYCLE — 2026-11-22 05:01 MSK — PV-04-004 negative import browser acceptance
+- RESTORE: verified live main a9e56d6140874fd2c98c79806aa10cc634865862 and feature HEAD 4d7d989d4c06d832547e529fb9f7d98b03ef4041; Actions #44969532173 SUCCESS on exact prior HEAD. Read existing checkpoint, Studio import implementation and Chromium acceptance.
+- ACCEPTANCE BEFORE EDIT: unknown domain, invalid scope and >16 KiB imported JSON must be rejected, preserving description, all scope/domain controls and localStorage. No server calls, no execution or authority changes.
+- IMPLEMENT: STUDIO/studio-browser-acceptance.mjs commit e36af21cad4c0da171a537b04fcc42a7206ee6b8 extends actual Chromium import tests with three negative cases and full-state nonmutation assertions; existing UI implementation unchanged.
+- VERIFY: GitHub write PASS. Exact-SHA runtime Chromium/CI for e36af21 NOT_RUN at checkpoint write; candidate unverified, no cycle credited. Previous CI #44969532173 SUCCESS applies to 4d7d989 only.
+- NEXT: inspect Actions exact SHA e36af21; fix browser failures, then prioritize user-facing graph persistence/auth once dedicated authorized provider is established. P0 provider ownership remains BLOCKED. Historical cumulative verified count UNKNOWN; 0 newly verified cycles credited.
+- TIMELINE DELTA: PV-04-004 negative import acceptance NOT_STARTED -> COMMITTED_CANDIDATE; server persistence and release unchanged. Rollback: revert e36af21 and checkpoint append. main/production untouched.
