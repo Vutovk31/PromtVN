@@ -953,3 +953,14 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - BLOCKERS: P0 isolated authorized Prompt VN backend/auth provider not established; server RBAC/CAS 401/403/409 NOT_RUN. P1 two-user collaboration, Safari and Vercel preview NOT_RUN/NOT_VERIFIED. No production merge/deploy.
 - NEXT: prioritize an independent user-visible graph workflow vertical slice (not cosmetic tests), or authorized isolated backend when confirmed. Acceptance must cover real UI behavior, negative security cases and exact-SHA CI. Rollback: revert this checkpoint append; no product runtime changes.
 - TIMELINE: PV-04-006 pending CI -> VERIFIED; PV-05-001 remains BLOCKED. No second SSOT, automation, agent, runtime or external canon changes.
+
+
+## 2026-11-22 13:04 MSK — PV-04-007 reversible clear-current-edges UI slice
+- RESTORE: live feature Studio HTML, browser acceptance source and existing checkpoint read. Prior PV-04-006 CI evidence recorded in checkpoint; this is a NEW unverified increment, not retroactive PASS. Historical main SHA is not assumed live without independent head verification.
+- ACCEPTANCE: clicking “Очистить текущие связи (с отменой)” clears only the in-memory edge overlay; Undo restores edges, Redo clears again, Reload recovers the previously persisted six-edge graph. No gate execution, backend write, saved draft deletion, or CORE change.
+- IMPLEMENT: STUDIO/PromptVN_Workflow_Studio_v05.html commit f4a850445f1373cedad49d6a94091320b1daad44; STUDIO/studio-browser-acceptance.mjs commit 507be81a4b42a03d42818b103b3a1d7c1f02ee5e. Existing graph editor importJSON history mechanism reused; no dependency/runtime added.
+- VERIFY: GitHub file writes PASS; Chromium exact-SHA execution NOT_RUN/NOT_VERIFIED at checkpoint update. PV-04-007 COMMITTED_CANDIDATE, not VERIFIED; new completed verified cycles this run 0. Historical cumulative unique cycles UNKNOWN.
+- NEGATIVE: empty graph click is no-op with status; persisted draft must remain unchanged; graph preflight is not an execution adapter. Browser test authored, execution NOT_VERIFIED.
+- P0: authorized isolated backend, server auth/RBAC/CAS 401/403/409 BLOCKED. P1: two-user collaboration, Safari, Vercel preview NOT_RUN. No merge/deploy.
+- NEXT_ACTION: inspect GitHub Actions on exact feature SHA and fix any browser regression; only then mark PV-04-007 VERIFIED. If no CI, run authorized local Chromium test and record evidence. Then prioritize real isolated backend when authorized or another meaningful integrated UI slice.
+- ROLLBACK: revert the two product/test commits and this checkpoint append. TIMELINE DELTA: PV-04-007 NOT_STARTED -> COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
