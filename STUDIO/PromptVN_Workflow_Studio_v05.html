@@ -192,6 +192,8 @@ const draftControls=document.createElement('div');draftControls.style.cssText='d
 const saveDraft=document.createElement('button');saveDraft.type='button';saveDraft.id='saveTaskDraft';saveDraft.textContent='Сохранить ввод локально';
 const clearDraft=document.createElement('button');clearDraft.type='button';clearDraft.id='clearTaskDraft';clearDraft.textContent='Очистить локальный ввод';
 const exportDraft=document.createElement('button');exportDraft.type='button';exportDraft.id='exportTaskDraft';exportDraft.textContent='Скачать контекст JSON';
+const importDraft=document.createElement('button');importDraft.type='button';importDraft.id='importTaskDraft';importDraft.textContent='Загрузить контекст JSON';
+const importFile=document.createElement('input');importFile.type='file';importFile.id='importTaskDraftFile';importFile.accept='.json,application/json';importFile.hidden=true;
 const draftStatus=document.createElement('span');draftStatus.id='taskDraftStatus';draftStatus.setAttribute('role','status');
 function taskDraftSnapshot(){return {schema:'promptvn.task-context.v1',description:task.value,scope:Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value])),domains:[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain)}}
 function restoreTaskDraft(){
@@ -207,8 +209,20 @@ function restoreTaskDraft(){
 }
 saveDraft.addEventListener('click',()=>{try{localStorage.setItem(taskDraftKey,JSON.stringify(taskDraftSnapshot()));draftStatus.textContent='Сохранено только в этом браузере'}catch{draftStatus.textContent='Локальное сохранение недоступно'}});
 exportDraft.addEventListener('click',()=>{const snapshot=taskDraftSnapshot();if(snapshot.description.length>600){draftStatus.textContent='Контекст слишком длинный';return}saveText(JSON.stringify(snapshot,null,2),'promptvn-task-context.json','application/json;charset=utf-8');draftStatus.textContent='Контекст экспортирован локально; не отправлен на сервер'});
+importDraft.addEventListener('click',()=>importFile.click());
+importFile.addEventListener('change',async()=>{
+ const file=importFile.files&&importFile.files[0];importFile.value='';if(!file)return;
+ try{
+  if(file.size>16384)throw Error('TOO_LARGE');
+  const data=JSON.parse(await file.text());
+  const selects=[...scopeBox.querySelectorAll('select[data-scope]')],checkboxes=[...domainBox.querySelectorAll('input[data-domain]')];
+  if(!data||data.schema!=='promptvn.task-context.v1'||typeof data.description!=='string'||data.description.length>600||!data.scope||typeof data.scope!=='object'||Array.isArray(data.scope)||!Array.isArray(data.domains)||data.domains.some(x=>typeof x!=='string')||selects.some(x=>!['yes','no','unknown'].includes(data.scope[x.dataset.scope]))||data.domains.some(x=>!checkboxes.some(c=>c.dataset.domain===x)))throw Error('INVALID_CONTEXT');
+  task.value=data.description;selects.forEach(x=>x.value=data.scope[x.dataset.scope]);checkboxes.forEach(x=>x.checked=data.domains.includes(x.dataset.domain));
+  draftStatus.textContent='Контекст импортирован только в текущую форму; для сохранения нажмите «Сохранить ввод локально»';
+ }catch{draftStatus.textContent='Импорт отклонён: неверный JSON или схема; текущий ввод сохранён без изменений'}
+});
 clearDraft.addEventListener('click',()=>{try{localStorage.removeItem(taskDraftKey)}catch{}task.value='';scopeBox.querySelectorAll('select[data-scope]').forEach(x=>x.value='unknown');domainBox.querySelectorAll('input[data-domain]').forEach(x=>x.checked=false);draftStatus.textContent='Локальный ввод очищен'});
-draftControls.append(saveDraft,exportDraft,clearDraft,draftStatus);
+draftControls.append(saveDraft,exportDraft,importDraft,importFile,clearDraft,draftStatus);
 const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
 editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,draftControls,explain,explanation);document.querySelector('aside.right').append(editor);restoreTaskDraft();
 const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');explain.textContent=T('Показать маршрут','Explain route');};
