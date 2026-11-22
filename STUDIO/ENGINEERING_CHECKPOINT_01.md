@@ -1002,3 +1002,14 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - RISKS: P0 dedicated backend/auth/RBAC/CAS BLOCKED; P1 Safari/two-user NOT_RUN; Vercel NOT_VERIFIED. Production/main untouched.
 - NEXT: add real Chromium negative/positive acceptance for unknown flags, invalid evidence, SHORT/STANDARD/DEEP and fail-closed gates; inspect exact-SHA Actions, repair any regressions; only count verified cycle after executed evidence. Rollback: revert 0222f0f and this checkpoint commit.
 - TIMELINE DELTA: PV-04-008 VERIFIED unchanged; PV-04-009 NOT_STARTED -> COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
+
+
+## 2026-11-22 17:55 MSK — PV-04-009 browser acceptance candidate
+- RESTORE: GitHub API live main HEAD `a9e56d6140874fd2c98c79806aa10cc634865862`, feature HEAD before test `dca3d0c045c7a42011a43cf88693d0dab53e885d`. Existing checkpoint remains sole SSOT.
+- VERIFIED PREVIOUS: exact-feature SHA `dca3d0c` GitHub Actions #45030361682 completed SUCCESS; this is NOT evidence that the new test passed.
+- ACCEPTANCE: actual Chromium UI sets ten tri-state flags and verifies UNKNOWN_SCOPE, SHORT, STANDARD, DEEP; route and G1–G5 remain independent; missing approvals fail closed; malformed JSON blocks; even user-supplied approvals cannot imply execution or verified evidence.
+- IMPLEMENT: `STUDIO/studio-browser-acceptance.mjs` commit `a098f7d72fb25855790e5ff105cea57e3f593572`; no product runtime changes. Existing UI is the tested entrypoint.
+- VERIFY: GitHub write PASS. Exact-SHA CI [#45035472536](https://github.com/Vutovk31/PromtVN/actions/runs/45035472536) QUEUED at checkpoint preparation; Chromium assertions NOT_RUN until job conclusion. Candidate must not count toward 100; historical unique count UNKNOWN.
+- RISK: test expects graph readiness false without evidence; if runner fails, inspect exact assertion and repair. P0 backend/auth/RBAC/CAS remains BLOCKED; P1 two-user/Safari NOT_RUN; Vercel NOT_VERIFIED.
+- NEXT: inspect run #45035472536 conclusion/logs, fix test or UI based on actual failure; record VERIFIED only with exact-SHA PASS. Then prioritize authenticated server persistence if isolated provider confirmed, otherwise next independent integrated feature.
+- TIMELINE DELTA: PV-04-009 candidate gained browser test; not yet VERIFIED. PV-05-001 remains BLOCKED. Rollback: revert a098f7d and this checkpoint append. No main/CORE/external canon/production changes.
