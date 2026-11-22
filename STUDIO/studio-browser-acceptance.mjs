@@ -320,5 +320,29 @@ try{
  }
  await evaluate("localStorage.removeItem('promptvn.studio.task-context.v1')");
 
+
+ // PV-04-009: browser-level route → G1–G5 decision must fail closed, with no execution.
+ const routeCases=[
+  {name:'unknown',flags:{},level:null,code:'UNKNOWN_SCOPE'},
+  {name:'short',flags:Object.fromEntries(['newProduct','architectureChange','dataChange','securityImpact','costRisk','multiAgent','feature','multiFile','integration','irreversible'].map(k=>[k,'false'])),level:'SHORT'},
+  {name:'standard',flags:{feature:'true'},level:'STANDARD'},
+  {name:'deep',flags:{securityImpact:'true'},level:'DEEP'}
+ ];
+ for(const scenario of routeCases){
+  const result=await evaluate(`(()=>{const test=${JSON.stringify(scenario)};for(const el of document.querySelectorAll('#route-flags select[data-route-flag]'))el.value=test.flags[el.dataset.routeFlag]??(test.name==='unknown'?'':'false');document.getElementById('graph-evidence').value='';document.getElementById('route-assess').click();return JSON.parse(document.getElementById('route-assessment').textContent)})()`);
+  assert.equal(result.route.level??null,scenario.level,scenario.name+' route level');
+  if(scenario.code)assert.equal(result.route.code,scenario.code);
+  assert.equal(result.execution,'NOT_EXECUTED',scenario.name+' never executes');
+  assert.equal(result.evidenceVerified,false,scenario.name+' cannot verify user claims');
+  assert.equal(result.decision,'BLOCKED',scenario.name+' cannot bypass missing G1–G5');
+  assert.equal(result.gate.ready,false,scenario.name+' gate must fail closed');
+ }
+ const malformedRoute=await evaluate("(()=>{document.getElementById('graph-evidence').value='{bad';document.getElementById('route-assess').click();return document.getElementById('route-assessment').textContent})()");
+ assert.match(malformedRoute,/BLOCKED: INVALID_EVIDENCE_JSON/,'Malformed evidence blocks route decision');
+ const forgedApproval=await evaluate("(()=>{const approved=Object.fromEntries(['G1','G2','G3','G4','G5'].map(id=>[id,{approved:true,authority:'self',evidence_url:'https://example.org/unverified'}]));document.getElementById('graph-evidence').value=JSON.stringify(approved);document.getElementById('route-assess').click();return JSON.parse(document.getElementById('route-assessment').textContent)})()");
+ assert.equal(forgedApproval.execution,'NOT_EXECUTED','Client supplied approval never triggers execution');
+ assert.equal(forgedApproval.evidenceVerified,false,'Client supplied URLs are not independently verified');
+ assert.notEqual(forgedApproval.decision,'EXECUTED','No client evidence can claim actual execution');
+ console.log('PASS PV-04-009 browser: unknown/SHORT/STANDARD/DEEP, missing gates, malformed JSON, unverified approval');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
