@@ -927,3 +927,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub write PASS; actual Chromium/browser CI for exact SHA NOT_RUN; acceptance NOT_VERIFIED. Do not credit a verified engineering cycle until real browser acceptance is recorded. Historical cumulative 100-cycle ledger UNKNOWN.
 - NEXT: add and execute Chromium test for save→delete persisted draft→reload with current graph preserved before reload and default graph after reload, plus storage-error negative case. Inspect exact-SHA CI, repair failures. Higher-priority backend RBAC/CAS remains BLOCKED pending dedicated authorized provider. No merge/deploy.
 - ROLLBACK: revert `2172781d9b249b7d091de00351071c4f65232125` and checkpoint append. TIMELINE DELTA: PV-04-006 NOT_STARTED → COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
+
+## 2026-11-22 09:02 MSK — PV-04-006 browser acceptance candidate
+- RESTORE: live main `a9e56d6140874fd2c98c79806aa10cc634865862`; feature HEAD before edit `4d265232144e419acedfe90378e0341ee8fb3222`. Existing UI has `graph-clear-saved` wired to `localStorage.removeItem('promptvn.graph-draft.v1')`.
+- Prior exact-head CI: SUCCESS on `4d265232144e419acedfe90378e0341ee8fb3222`, https://github.com/Vutovk31/PromtVN/actions/runs/44987794592 . This does NOT prove the newly authored scenario.
+- CHANGE: added real Chromium regression to `STUDIO/studio-browser-acceptance.mjs`: save six-edge gate graph -> delete saved draft -> assert live SVG unchanged and storage absent -> browser reload -> assert empty graph -> rebuild and re-save; commit `26abdec4f3a6dc0d6740b793e480d8aa4ddab8a6`.
+- VERIFY: GitHub write PASS; new exact-SHA CI https://github.com/Vutovk31/PromtVN/actions/runs/44992028155 was QUEUED at observation, browser acceptance NOT_VERIFIED. Do not count as a verified engineering cycle yet.
+- P0: authenticated isolated workspace backend, RBAC, CAS remain BLOCKED pending authorized provider; no server operations attempted. P1: Safari/two-user/Vercel NOT_RUN. Main/production unchanged.
+- NEXT_ACTION: inspect exact-SHA CI job steps/logs and repair if failing; if PASS, mark PV-04-006 VERIFIED. Then prioritize a real eligible UI graph feature or secure backend integration once provider is confirmed. Historical verified cycle count UNKNOWN; do not invent a cumulative count.
