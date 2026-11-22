@@ -130,6 +130,15 @@ try{
  assert.equal(await draftPaths(),liveBeforeClear,'user can rebuild the same graph after deleting saved copy');
  await evaluate("document.getElementById('graph-save').click()");
  saved=await snapshot();assert.equal(saved.edges.length,6,'re-saved example must restore gate graph fixture');
+ // User-facing evidence workflow: empty G1-G5 template is explicitly unapproved and cannot authorize a route.
+ const savedBeforeTemplate=await snapshot();
+ await evaluate("document.getElementById('graph-evidence-template').click()");
+ const template=await evaluate("JSON.parse(document.getElementById('graph-evidence').value)");
+ assert.deepEqual(Object.keys(template),['G1','G2','G3','G4','G5'],'template lists all mandatory gates');
+ for(const gate of Object.values(template))assert.deepEqual(gate,{approved:false,authority:'',evidence_url:''},'template must never preapprove gates');
+ await evaluate("document.getElementById('graph-preflight').click()");
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/MISSING_APPROVAL_EVIDENCE/,'blank evidence template must fail closed');
+ assert.deepEqual(await snapshot(),savedBeforeTemplate,'template and preflight must not mutate saved graph');
  // Real browser security negative: a shortcut S0 -> S11 must fail the mandatory-gate preflight.
  await evaluate("document.getElementById('graph-from').value='S0';document.getElementById('graph-to').value='S11';document.getElementById('graph-connect').click()");
  assert.equal(await draftPaths(),7,'shortcut should be visible in local draft, never silently executed');
