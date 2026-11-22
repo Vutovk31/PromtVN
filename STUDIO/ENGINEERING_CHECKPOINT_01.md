@@ -1039,3 +1039,14 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub file writes PASS; static post-edit invariant (one `gap-export`, one `createGapRegister` import) PASS during edit; actual Chromium execution and exact-SHA GitHub Actions NOT_RUN/NOT_VERIFIED. Candidate only, **0 newly verified engineering cycles**; historical unique total UNKNOWN. Do not interpret previous successful CI as evidence for these commits.
 - P0: backend auth/RBAC/CAS, 401/403/409 BLOCKED. P1: two-user realtime/isolation and iPhone Safari NOT_RUN; Vercel preview NOT_VERIFIED. No main merge or deployment.
 - NEXT: run/inspect exact-SHA Chromium CI, fix actual failures; verify one export download with content equal to saved register including history; then proceed to secure backend only with authorized provider. Rollback: revert `43f51882`, `c2edaad3`, `5268c761` and this checkpoint commit. Timeline delta: PV-04-010 duplicate UI issue → PV-04-011 COMMITTED_CANDIDATE, PV-05-001 remains BLOCKED.
+
+
+## 2026-11-22 23:00 MSK — PV-04-012 GAP export browser download acceptance candidate
+- RESTORE: GitHub live main HEAD `a9e56d6140874fd2c98c79806aa10cc634865862`; feature HEAD before change `dfbced3c742d7760b601b0afbbf5840e894244e0`. Existing checkpoint remains sole SSOT.
+- PRIOR EVIDENCE: [Actions #45058306089](https://github.com/Vutovk31/PromtVN/actions/runs/45058306089) completed SUCCESS at exact prior SHA `dfbced3c742d7760b601b0afbbf5840e894244e0`; job `137318366036` includes real Chromium Studio browser acceptance SUCCESS. This verifies prior candidate PV-04-011, NOT the new test.
+- ACCEPTANCE: actual browser GAP export produces downloaded JSON identical to locally saved GAP register including transition history; no reclassification or implied execution.
+- CHANGE: `STUDIO/studio-browser-acceptance.mjs` commit `c3ad8325a6c95c798dd7d64a337eb7b209c0d433` adds download-byte assertion after UNKNOWN→GAP and save/load. Product runtime unchanged.
+- VERIFY: GitHub write PASS. New test on exact commit NOT_RUN until CI completion; PV-04-012 COMMITTED_CANDIDATE, not VERIFIED. Historical cumulative unique verified engineering cycles UNKNOWN pending deduplication; this test-only increment counts 0 new feature cycles.
+- P0: authorized server backend/auth/RBAC/CAS and 401/403/409 BLOCKED. P1: two-user realtime/isolation, iPhone Safari NOT_RUN. Vercel preview NOT_VERIFIED; main/production unchanged.
+- NEXT: inspect exact-SHA CI for `c3ad8325` and repair any actual failure. Then prioritize integrated backend persistence only if provider authorized; otherwise next independent user-facing vertical slice. Rollback: revert `c3ad8325` and this checkpoint append.
+- TIMELINE DELTA: PV-04-011 candidate → VERIFIED by exact-SHA CI; PV-04-012 NOT_STARTED → COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
