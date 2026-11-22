@@ -251,6 +251,20 @@ try{
  assert.equal(invalidImport.value,'Synthetic imported context','Invalid import must preserve existing form');
  assert.match(invalidImport.status,/отклонён/,'Invalid import must fail closed');
 
+ // Import security regression: valid schema with untrusted domain, invalid scope, and oversized payload.
+ // Every rejection must preserve the complete form, not merely its description.
+ const importRejectCases=[
+  {name:'unknown-domain',payload:{schema:'promptvn.task-context.v1',description:'poison',scope:null,domains:['untrusted']}},
+  {name:'invalid-scope',payload:{schema:'promptvn.task-context.v1',description:'poison',scope:null,domains:[]}},
+  {name:'oversized',payload:null}
+ ];
+ for(const testCase of importRejectCases){
+  const result=await evaluate(`(async()=>{const test=${JSON.stringify(testCase)};const input=document.getElementById('importTaskDraftFile');const scopeEls=[...document.querySelectorAll('#task-scope select[data-scope]')];const scope=Object.fromEntries(scopeEls.map(el=>[el.dataset.scope,'unknown']));if(test.name==='invalid-scope')scope[scopeEls[0].dataset.scope]='owner-approved';const data=test.payload?{...test.payload,scope}:null;const contents=test.name==='oversized'?'x'.repeat(17000):JSON.stringify(data);const before={text:document.getElementById('taskContext').value,scope:scopeEls.map(el=>el.value),domains:[...document.querySelectorAll('#task-domains input[data-domain]')].map(el=>el.checked),stored:localStorage.getItem('promptvn.studio.task-context.v1')};const dt=new DataTransfer();dt.items.add(new File([contents],test.name+'.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(resolve=>setTimeout(resolve,100));const after={text:document.getElementById('taskContext').value,scope:scopeEls.map(el=>el.value),domains:[...document.querySelectorAll('#task-domains input[data-domain]')].map(el=>el.checked),stored:localStorage.getItem('promptvn.studio.task-context.v1')};return {before,after,status:document.getElementById('taskDraftStatus').textContent}})()`);
+  assert.deepEqual(result.after,result.before,testCase.name+' rejected import must preserve complete form and storage');
+  assert.match(result.status,/отклонён/,testCase.name+' must show rejection');
+ }
+
+
  // Negative browser acceptance: malformed JSON and a structurally invalid draft must fail closed.
  for(const badDraft of ['{invalid-json',JSON.stringify({schema:'promptvn.task-context.v1',description:'untrusted',scope:{},domains:['unknown-domain']})]){
   await evaluate("localStorage.setItem('promptvn.studio.task-context.v1',"+JSON.stringify(badDraft)+")");
