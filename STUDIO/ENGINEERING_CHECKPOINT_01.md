@@ -973,3 +973,13 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: isolated authorized Prompt VN backend/auth, RBAC/CAS and 401/403/409 server tests BLOCKED. P1: two-user concurrency/isolation and iPhone Safari NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy.
 - NEXT highest-impact eligible slice: integrated deterministic route+G1–G5 evidence UX or verified provider-independent server validation with 401/403/409 negative tests; prioritize actual user-visible end-to-end acceptance over test-only patches. Once dedicated backend is authorized, implement authenticated workspace persistence and atomic CAS. Do not change external CORE or canons.
 - TIMELINE DELTA: PV-04-007 pending CI -> VERIFIED; PV-05-001 remains BLOCKED. Rollback: revert checkpoint commit; product code unchanged in this run.
+
+
+## 2026-11-22 15:04 MSK — PV-04-008 G1–G5 fail-closed evidence template candidate
+- RESTORE: read live feature checkpoint, Studio HTML, graph-readiness.mjs and browser acceptance; prior PV-04-007 Chromium evidence #45010746078 recorded in checkpoint. Historical main SHA not asserted as live HEAD this cycle.
+- ACCEPTANCE BEFORE EDIT: user can generate five explicit gate evidence placeholders, all approved=false, blank authority and evidence_url; preflight must return MISSING_APPROVAL_EVIDENCE on a complete synthetic G1–G5 route; persisted graph unchanged; no execution or fabricated approval. Existing nonempty evidence requires user confirmation before replacement.
+- IMPLEMENT: STUDIO/PromptVN_Workflow_Studio_v05.html commit 63cd38bcd678feb75b06a66a4355d12fe3ba3b94 adds a user-facing evidence template action; STUDIO/studio-browser-acceptance.mjs commit d7ef4fec8b713b05405e54a6e0ddc79c22f001d7 adds real Chromium acceptance assertions for all five empty approvals, fail-closed preflight, and nonmutation of saved graph.
+- VERIFY: GitHub file writes PASS; exact-SHA Chromium and CI for d7ef4fec NOT_RUN/NOT_VERIFIED at checkpoint write. This is COMMITTED_CANDIDATE, NOT VERIFIED; 0 newly verified engineering cycles. Historical cumulative verified count UNKNOWN.
+- P0: isolated authorized backend/auth/RBAC/CAS 401/403/409 BLOCKED; P1 two-user/Safari NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy, no external canon, CORE, new SSOT, agent, runtime or scheduler changes.
+- NEXT: inspect exact-SHA Actions for d7ef4fec and fix any failure; then prioritize a substantive integrated route+gates evidence user workflow and authorized backend when confirmed. Rollback: revert d7ef4fec, 63cd38b and this checkpoint append.
+- TIMELINE DELTA: PV-04-008 NOT_STARTED -> COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
