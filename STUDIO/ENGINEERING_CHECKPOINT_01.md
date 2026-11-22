@@ -908,3 +908,13 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - NEXT: inspect Actions exact SHA f4667dc; if failing, repair first failing browser test; then identify authorized isolated backend and implement real server-side graph persistence (401/403/409/invalid DAG negative cases). If provider unavailable, continue independent graph user-visible acceptance.
 - ROLLBACK: revert f4667dc and this checkpoint append on feature branch. Cumulative historical verified cycle count UNKNOWN pending audited ledger; new verified cycles this run 0.
 - TIMELINE DELTA: PV-04-004 negative import COMMITTED_CANDIDATE → VERIFIED (exact-SHA CI); PV-04-005 NOT_STARTED → COMMITTED_CANDIDATE; PV-05-001 remains BLOCKED.
+
+
+## AUTOMATED VERIFICATION — 2026-11-22 07:00 MSK — PV-04-005 downloaded JSON round-trip
+- RESTORE: GitHub branch API confirms main HEAD a9e56d6140874fd2c98c79806aa10cc634865862 and feature HEAD a8e83f254fe7801411f688c01821798adba18861 before this checkpoint update. Existing checkpoint read as sole progress authority.
+- EXACT-SHA CI: GitHub Actions run https://github.com/Vutovk31/PromtVN/actions/runs/44978335417 completed SUCCESS on head_sha a8e83f254fe7801411f688c01821798adba18861. Job studio-unit SUCCESS; real Chromium Studio edit-save-reload browser acceptance step SUCCESS. The committed test contains actual downloaded JSON -> import -> restored scope/domains/description and negative import assertions. This is runtime evidence for PV-04-005, not a source-only assertion.
+- ACCEPTANCE: PV-04-005 COMMITTED_CANDIDATE -> VERIFIED (exact-SHA CI). Previous full user-facing workflow remains SIMULATION_ONLY. CI validates browser test, not backend/auth, mobile Safari or production.
+- VERIFIED ENGINEERING CYCLES: this run verified the prior functional test increment PV-04-005; newly evidence-backed increment = 1, but cumulative historical count remains UNKNOWN until unique-SHA cycle ledger audit. Do not present 1/100 as cumulative progress.
+- P0: PV-05-001 isolated authorized backend/auth project remains BLOCKED; 401/403/409 server tests NOT_RUN. P1 two-user isolation/Safari NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy.
+- NEXT: prioritize a genuinely user-visible graph workflow improvement or independently testable server-neutral validation while provider authorization remains unresolved. Do not repeat test-only micro-patches. Restore live HEAD before modifying. Rollback: revert this checkpoint-only commit; no product source changed in this verification run.
+- TIMELINE DELTA: PV-04-005 COMMITTED_CANDIDATE -> VERIFIED; PV-05-001 BLOCKED unchanged. No new runtime/agent/scheduler/SSOT.
