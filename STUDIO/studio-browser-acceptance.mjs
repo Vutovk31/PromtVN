@@ -350,6 +350,23 @@ try{
  assert.match(gap.denied,/UNKNOWN_CANNOT_AUTO_RESOLVE/,'UNKNOWN cannot directly resolve');
  assert.equal(JSON.parse(gap.saved).items[0].status,'GAP','saved register must retain explicit classification');
  assert.match(gap.loaded,/GAP/,'reload must restore the classified register');
+
+ // PV-04-012: verify actual downloaded GAP JSON is the same classified, persisted register.
+ const priorDownloads=new Set(readdirSync(downloadDir));
+ await evaluate("document.getElementById('gap-export').click()");
+ let gapDownload=null;
+ for(let i=0;i<60;i++){
+  const names=readdirSync(downloadDir).filter(name=>name.endsWith('.json')&&!priorDownloads.has(name));
+  if(names.length){gapDownload=join(downloadDir,names[0]);break}
+  await delay(100);
+ }
+ assert.ok(gapDownload,'GAP export must produce a real browser JSON download');
+ const gapExport=JSON.parse(read(gapDownload,'utf8'));
+ assert.deepEqual(gapExport,JSON.parse(gap.saved),'GAP download must match locally saved register, including transition history');
+ assert.equal(gapExport.items[0].status,'GAP','Export must not reclassify GAP');
+ assert.ok(gapExport.items[0].history.length>=2,'Export must preserve UNKNOWN and explicit classification history');
+ console.log('PASS PV-04-012 browser: actual GAP JSON download matches persisted history');
+
  console.log('PASS GAP Register browser: single UI, UNKNOWN, blocked auto-resolve, explicit GAP and save/reload');
  console.log('PASS PV-04-009 browser: unknown/SHORT/STANDARD/DEEP, missing gates, malformed JSON, unverified approval');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
