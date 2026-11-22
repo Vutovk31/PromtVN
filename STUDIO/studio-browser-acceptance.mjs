@@ -242,6 +242,15 @@ try{
  assert.ok(exported.scope && typeof exported.scope==='object','Downloaded JSON must include scope');
  assert.ok(Array.isArray(exported.domains),'Downloaded JSON must include domains');
 
+ // Import round-trip from actual downloaded JSON: current form changes, saved draft does not.
+ const importResult=await evaluate(`(async()=>{const input=document.getElementById('importTaskDraftFile');const data={"schema":"promptvn.task-context.v1","description":"Synthetic imported context","scope":{},"domains":[]};for(const el of document.querySelectorAll('#task-scope select[data-scope]'))data.scope[el.dataset.scope]='unknown';const file=new File([JSON.stringify(data)],'context.json',{type:'application/json'});const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,80));return {value:document.getElementById('taskContext').value,status:document.getElementById('taskDraftStatus').textContent,stored:localStorage.getItem('promptvn.studio.task-context.v1')}})()`);
+ assert.equal(importResult.value,'Synthetic imported context','Import must populate task context in Chromium');
+ assert.match(importResult.status,/импортирован/,'Import must report local-only status');
+ assert.equal(importResult.stored,null,'Import must not silently persist task context');
+ const invalidImport=await evaluate(`(async()=>{const input=document.getElementById('importTaskDraftFile');const dt=new DataTransfer();dt.items.add(new File(['{broken'],'bad.json',{type:'application/json'}));input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,80));return {value:document.getElementById('taskContext').value,status:document.getElementById('taskDraftStatus').textContent}})()`);
+ assert.equal(invalidImport.value,'Synthetic imported context','Invalid import must preserve existing form');
+ assert.match(invalidImport.status,/отклонён/,'Invalid import must fail closed');
+
  // Negative browser acceptance: malformed JSON and a structurally invalid draft must fail closed.
  for(const badDraft of ['{invalid-json',JSON.stringify({schema:'promptvn.task-context.v1',description:'untrusted',scope:{},domains:['unknown-domain']})]){
   await evaluate("localStorage.setItem('promptvn.studio.task-context.v1',"+JSON.stringify(badDraft)+")");
