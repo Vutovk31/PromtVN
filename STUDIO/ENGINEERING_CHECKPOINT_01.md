@@ -983,3 +983,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - P0: isolated authorized backend/auth/RBAC/CAS 401/403/409 BLOCKED; P1 two-user/Safari NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy, no external canon, CORE, new SSOT, agent, runtime or scheduler changes.
 - NEXT: inspect exact-SHA Actions for d7ef4fec and fix any failure; then prioritize a substantive integrated route+gates evidence user workflow and authorized backend when confirmed. Rollback: revert d7ef4fec, 63cd38b and this checkpoint append.
 - TIMELINE DELTA: PV-04-008 NOT_STARTED -> COMMITTED_CANDIDATE; PV-05-001 BLOCKED unchanged.
+
+
+## 2026-11-22 15:56 MSK — PV-04-008 exact-HEAD CI verification
+- RESTORE: live main HEAD `a9e56d6140874fd2c98c79806aa10cc634865862`; feature HEAD before update `f34fe1be0a2bab54e4086f09628b32913fa98de5`. Read existing checkpoint as sole SSOT.
+- EXECUTABLE EVIDENCE: [GitHub Actions run #45020462736](https://github.com/Vutovk31/PromtVN/actions/runs/45020462736), head_sha `f34fe1be0a2bab54e4086f09628b32913fa98de5`, completed SUCCESS. Job `137201976509` SUCCESS; all listed steps PASS, including real Chromium Studio edit-save-reload browser acceptance, integrated graph/gate acceptance, graph preflight, router, GAP, Route Diff, timeline and Skill regression. This verifies PV-04-008 candidate's Chromium checks on exact committed branch source, not backend or Safari.
+- ACCEPTANCE DELTA: PV-04-008 COMMITTED_CANDIDATE -> VERIFIED (Chromium/CI). Implementation commits `63cd38bcd678feb75b06a66a4355d12fe3ba3b94`, `d7ef4fec8b713b05405e54a6e0ddc79c22f001d7`. This run changes checkpoint only, 0 newly implemented and verified cycles; historical unique cumulative count UNKNOWN pending deduplication.
+- P0: authorized isolated backend, server auth/RBAC/CAS, 401/403/409 remain BLOCKED/NOT_RUN. P1: two-user isolation, Safari NOT_RUN; Vercel preview NOT_VERIFIED. No production merge/deploy.
+- NEXT: prioritize actual integrated SHORT/STANDARD/DEEP route + G1-G5 evidence user workflow (simulation distinctly labeled; fail closed), with browser acceptance and exact-SHA CI. Once authorized backend is confirmed, implement secure server persistence. No second SSOT/agent/runtime/automation.
+- TIMELINE DELTA: PV-04-008 awaiting CI -> VERIFIED; PV-05-001 remains BLOCKED. Rollback: revert this checkpoint-only commit; no product runtime changed.
