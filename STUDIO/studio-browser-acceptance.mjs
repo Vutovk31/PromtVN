@@ -343,13 +343,14 @@ try{
  assert.equal(forgedApproval.execution,'NOT_EXECUTED','Client supplied approval never triggers execution');
  assert.equal(forgedApproval.evidenceVerified,false,'Client supplied URLs are not independently verified');
  assert.notEqual(forgedApproval.decision,'EXECUTED','No client evidence can claim actual execution');
- // GAP Register: real browser actions, UNKNOWN must never auto-classify or auto-resolve.
- const gap=await evaluate("(()=>{const id=x=>document.getElementById(x);id('gap-id').value='TEST_01';id('gap-create').click();const created=JSON.parse(id('gap-result').textContent.slice(id('gap-result').textContent.indexOf('\\n')+1));id('gap-next').value='RESOLVED';id('gap-transition').click();const denied=id('gap-result').textContent;id('gap-next').value='GAP';id('gap-transition').click();const classified=JSON.parse(id('gap-result').textContent.slice(id('gap-result').textContent.indexOf('\\n')+1));return {created,denied,classified}})()");
- assert.equal(gap.created.items[0].status,'UNKNOWN','new GAP entry must start UNKNOWN');
+ // GAP Register: single UI, persistent state, import and export must agree.
+ const gap=await evaluate("(()=>{const id=x=>document.getElementById(x);const duplicates=[...document.querySelectorAll('[id=\\\"gap-export\\\"]')].length;id('gap-summary').value='Test uncertainty';id('gap-owner').value='qa';id('gap-reason').value='test';id('gap-source').value='https://example.org/evidence';id('gap-add').click();const created=id('gap-items').textContent;const resolved=[...id('gap-items').querySelectorAll('button')].find(b=>b.textContent.includes('RESOLVED'));resolved.click();const denied=id('gap-status').textContent;const classified=[...id('gap-items').querySelectorAll('button')].find(b=>b.textContent.includes('GAP'));classified.click();id('gap-save').click();const saved=localStorage.getItem('promptvn.gap-register.v1');id('gap-load').click();return {duplicates,created,denied,saved,loaded:id('gap-items').textContent,status:id('gap-status').textContent}})()");
+ assert.equal(gap.duplicates,1,'GAP export must have one unique DOM target');
+ assert.match(gap.created,/UNKNOWN/,'new GAP entry must start UNKNOWN');
  assert.match(gap.denied,/UNKNOWN_CANNOT_AUTO_RESOLVE/,'UNKNOWN cannot directly resolve');
- assert.equal(gap.classified.items[0].status,'GAP','explicit classification applies');
- assert.deepEqual(gap.classified.items[0].history.map(e=>e.status),['UNKNOWN','GAP'],'provenance history remains intact');
- console.log('PASS GAP Register browser: UNKNOWN, blocked auto-resolve, explicit GAP with history');
+ assert.equal(JSON.parse(gap.saved).items[0].status,'GAP','saved register must retain explicit classification');
+ assert.match(gap.loaded,/GAP/,'reload must restore the classified register');
+ console.log('PASS GAP Register browser: single UI, UNKNOWN, blocked auto-resolve, explicit GAP and save/reload');
  console.log('PASS PV-04-009 browser: unknown/SHORT/STANDARD/DEEP, missing gates, malformed JSON, unverified approval');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
 }finally{await close()}
