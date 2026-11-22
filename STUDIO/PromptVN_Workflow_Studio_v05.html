@@ -576,7 +576,12 @@ get('gap-save').addEventListener('click',()=>{try{localStorage.setItem(key,regis
 get('gap-load').addEventListener('click',()=>{try{const saved=localStorage.getItem(key);if(!saved)throw Error('Нет сохранённых данных');const result=register.importJSON(saved);render(result.ok?'Загружено':'Отклонено: '+result.code)}catch(e){render('Ошибка загрузки: '+e.message)}});
 get('gap-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([register.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-gap-register.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 get('gap-import').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>200000){render('Файл превышает 200 КБ');return}try{const result=register.importJSON(await file.text());render(result.ok?'Импорт выполнен':'Отклонено: '+result.code)}catch(err){render('Ошибка импорта: '+err.message)}});
-render('Локальный GAP Register готов');
+// Restore only validated local GAP data on page load; never grant authority or auto-classify UNKNOWN.
+try {
+ const saved=localStorage.getItem(key);
+ if(saved){const result=register.importJSON(saved);render(result.ok?'Сохранённый GAP Register восстановлен после перезагрузки':'Сохранённый GAP Register отклонён: '+result.code+'; реестр не изменён')}
+ else render('Локальный GAP Register готов');
+} catch(err){render('Автовосстановление GAP недоступно: '+err.message+'; реестр не изменён')}
 </script>
 <section id="operation-preview-panel" aria-label="Предпросмотр возможностей" style="margin:12px 18px;padding:14px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff">
 <h3>Предпросмотр операции · без выполнения</h3><label for="operation-preview-select">Операция</label>
