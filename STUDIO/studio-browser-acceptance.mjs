@@ -105,6 +105,20 @@ try{
  await evaluate("document.getElementById('graph-example-route').click()");
  await evaluate("document.getElementById('graph-save').click()");
  let saved=await snapshot();assert.equal(saved.edges.length,6,'example must have six gate edges');
+ // PV-04-006: deleting the saved graph must preserve the current editor, then reload empty.
+ const liveBeforeClear=await draftPaths();
+ await evaluate("document.getElementById('graph-clear-saved').click()");
+ assert.equal(await snapshot(),null,'clear saved graph must remove only the graph draft storage key');
+ assert.equal(await draftPaths(),liveBeforeClear,'clear saved graph must preserve current rendered SVG edges');
+ assert.match(await evaluate("document.getElementById('graph-status').textContent"),/удалён/,'clear action must report the outcome');
+ await call('Page.reload',{ignoreCache:true});
+ for(let i=0;i<60;i++){if((await evaluate("document.getElementById('graph-status')?.textContent||'')).includes('Локальный'))break;await delay(100)}
+ assert.equal(await draftPaths(),0,'cleared saved graph must not return after reload');
+ assert.equal(await snapshot(),null,'reload after deletion must not recreate persisted graph');
+ await evaluate("document.getElementById('graph-example-route').click()");
+ assert.equal(await draftPaths(),liveBeforeClear,'user can rebuild the same graph after deleting saved copy');
+ await evaluate("document.getElementById('graph-save').click()");
+ saved=await snapshot();assert.equal(saved.edges.length,6,'re-saved example must restore gate graph fixture');
  // Real browser security negative: a shortcut S0 -> S11 must fail the mandatory-gate preflight.
  await evaluate("document.getElementById('graph-from').value='S0';document.getElementById('graph-to').value='S11';document.getElementById('graph-connect').click()");
  assert.equal(await draftPaths(),7,'shortcut should be visible in local draft, never silently executed');
