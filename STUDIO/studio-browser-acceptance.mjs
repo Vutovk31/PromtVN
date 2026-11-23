@@ -395,6 +395,20 @@ try{
   await delay(100);
  }
  assert.match(autoRestored||'',/Second autosaved uncertainty/,'Autosaved GAP edit must survive real browser reload');
+ // Mobile Chromium touch acceptance: emulate a narrow touch viewport, tap the actual canvas picker,
+ // and ensure the control responds without changing the persisted graph.
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
+ await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const mobileBefore=await snapshot();
+ const tap=await evaluate("(()=>{const e=document.getElementById('graph-pick-nodes');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.width>0&&r.height>0,pressed:e.getAttribute('aria-pressed')}})()");
+ assert.equal(tap.visible,true,'mobile canvas picker must have a rendered touch target');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:tap.x,y:tap.y}]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.notEqual(await evaluate("document.getElementById('graph-pick-nodes').getAttribute('aria-pressed')"),tap.pressed,'mobile touch must toggle node picker');
+ assert.deepEqual(await snapshot(),mobileBefore,'mobile touch mode must not mutate saved graph');
+ await call('Emulation.clearDeviceMetricsOverride');
+ await call('Emulation.setTouchEmulationEnabled',{enabled:false});
+ console.log('PASS mobile Chromium: 390px touch viewport, real CDP tap, no graph mutation');
  console.log('PASS PV-04-015 browser: successful GAP edit autosaves and survives reload');
  console.log('PASS PV-04-014 browser: validated GAP register auto-restore after reload');
  console.log('PASS PV-04-013 browser: side-effect-free candidate JSON comparison and malformed input');
