@@ -436,6 +436,8 @@ try{
  // and ensure the control responds without changing the persisted graph.
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
  await call('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const targetSizes=await evaluate("(()=>['graph-connect','graph-pick-nodes','graph-order-up','graph-order-down','graph-undo','graph-redo','graph-from','graph-to','graph-order-node'].map(id=>{const e=document.getElementById(id),r=e.getBoundingClientRect();return {id,height:r.height,width:r.width}}))()");
+ for(const target of targetSizes){assert.ok(target.height>=44,`mobile touch target ${target.id} must be at least 44 CSS px high; got ${target.height}`);assert.ok(target.width>0,`mobile touch target ${target.id} must remain visible`)}
  const mobileBefore=await snapshot();
  const tap=await evaluate("(()=>{const e=document.getElementById('graph-pick-nodes');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,visible:r.width>0&&r.height>0,pressed:e.getAttribute('aria-pressed')}})()");
  assert.equal(tap.visible,true,'mobile canvas picker must have a rendered touch target');
