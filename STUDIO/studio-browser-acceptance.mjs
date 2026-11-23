@@ -395,6 +395,36 @@ try{
   await delay(100);
  }
  assert.match(autoRestored||'',/Second autosaved uncertainty/,'Autosaved GAP edit must survive real browser reload');
+ // PV-04-017: importing a valid graph must persist across reload without a separate Save click.
+ // The same file must remain selectable after import; malformed input must not overwrite storage.
+ const graphImport=await evaluate(`(async()=>{
+  const input=document.getElementById('graph-import');
+  const saved=localStorage.getItem('promptvn.graph-draft.v1');
+  const send=async text=>{
+   const transfer=new DataTransfer();
+   transfer.items.add(new File([text],'graph.json',{type:'application/json'}));
+   input.files=transfer.files;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<30&&input.value;i++)await new Promise(r=>setTimeout(r,20));
+   await new Promise(r=>setTimeout(r,100));
+   return {status:document.getElementById('graph-status').textContent,storage:localStorage.getItem('promptvn.graph-draft.v1'),cleared:input.value===''};
+  };
+  const first=await send(saved);
+  const second=await send(saved);
+  const malformed=await send('{bad json');
+  return {saved,first,second,malformed};
+ })()`);
+ assert.match(graphImport.first.status,/импортирован и сохранён/,'valid graph import must persist');
+ assert.equal(graphImport.first.storage,graphImport.saved,'valid import must preserve canonical graph JSON');
+ assert.equal(graphImport.first.cleared,true,'graph file input must reset');
+ assert.match(graphImport.second.status,/импортирован и сохранён/,'same graph file must import again');
+ assert.match(graphImport.malformed.status,/отклонён/,'malformed graph import must be rejected');
+ assert.equal(graphImport.malformed.storage,graphImport.saved,'malformed graph must not replace persisted draft');
+ await call('Page.reload',{ignoreCache:true});
+ const importedAfterReload=await evaluate("(()=>({saved:localStorage.getItem('promptvn.graph-draft.v1'),status:document.getElementById('graph-status').textContent}))()");
+ assert.equal(importedAfterReload.saved,graphImport.saved,'imported graph must survive real reload');
+ assert.match(importedAfterReload.status,/восстановлен/,'imported graph must restore after reload');
+ console.log('PASS PV-04-017 browser: validated graph import persists, repeat import, malformed rejected, reload');
  // Mobile Chromium touch acceptance: emulate a narrow touch viewport, tap the actual canvas picker,
  // and ensure the control responds without changing the persisted graph.
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:3,mobile:true});
