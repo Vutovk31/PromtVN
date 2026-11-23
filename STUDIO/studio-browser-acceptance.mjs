@@ -445,6 +445,29 @@ try{
  await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  assert.notEqual(await evaluate("document.getElementById('graph-pick-nodes').getAttribute('aria-pressed')"),tap.pressed,'mobile touch must toggle node picker');
  assert.deepEqual(await snapshot(),mobileBefore,'mobile touch mode must not mutate saved graph');
+ // Mobile graph editing acceptance: use actual touch on Connect and verify undo/redo and durable save.
+ // Start from a known local fixture without changing the normative graph or external state.
+ await evaluate("document.getElementById('graph-pick-nodes').click();document.getElementById('graph-clear-current').click();document.getElementById('graph-from').value='S0';document.getElementById('graph-to').value='G1'");
+ const mobileEdgesBefore=await draftPaths();
+ const connectTouch=await evaluate("(()=>{const e=document.getElementById('graph-connect');e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()");
+ assert.ok(connectTouch.x>=0&&connectTouch.x<390&&connectTouch.y>=0&&connectTouch.y<844,'mobile Connect must be reachable in viewport');
+ await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[connectTouch]});
+ await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert.equal(await draftPaths(),mobileEdgesBefore+1,'mobile touch Connect must render an SVG edge');
+ await evaluate("document.getElementById('graph-undo').click()");
+ assert.equal(await draftPaths(),mobileEdgesBefore,'mobile undo must remove edge');
+ await evaluate("document.getElementById('graph-redo').click()");
+ assert.equal(await draftPaths(),mobileEdgesBefore+1,'mobile redo must restore edge');
+ await evaluate("document.getElementById('graph-save').click()");
+ const mobileSaved=await snapshot();
+ assert.equal(mobileSaved.edges.length,mobileEdgesBefore+1,'mobile edited edge must persist');
+ await call('Page.reload',{ignoreCache:true});
+ let mobileRestored=false;
+ for(let i=0;i<60;i++){mobileRestored=await evaluate("document.getElementById('graph-status')?.textContent.includes('восстановлен')");if(mobileRestored)break;await delay(100)}
+ assert.ok(mobileRestored,'mobile edited graph must restore after reload');
+ assert.equal(await draftPaths(),mobileEdgesBefore+1,'mobile saved SVG edge must render after reload');
+ assert.deepEqual(await snapshot(),mobileSaved,'mobile reload must preserve exact saved graph');
+ console.log('PASS PV-04-019 mobile: CDP touch Connect -> SVG -> undo/redo -> save -> reload');
  await call('Emulation.clearDeviceMetricsOverride');
  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
  console.log('PASS mobile Chromium: 390px touch viewport, real CDP tap, no graph mutation');
