@@ -555,7 +555,7 @@ byId('graph-export-block').addEventListener('click',()=>{
  show('Экспортирован блок '+id+' (только просмотр, не полный граф)');
 });
 byId('graph-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([editor.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-graph-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-byId('graph-import').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>200000){show('Файл больше 200 КБ');return}try{const result=editor.importJSON(await file.text());show(result.ok?'Черновик импортирован':'Импорт отклонён: '+result.code)}catch(err){show('Ошибка чтения: '+err.message)}});
+byId('graph-import').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;try{if(file.size>200000){show('Файл больше 200 КБ');return}const result=editor.importJSON(await file.text());if(!result.ok){show('Импорт отклонён: '+result.code);return}try{localStorage.setItem(key,editor.exportJSON());show('Черновик импортирован и сохранён локально')}catch(err){show('Черновик импортирован, но сохранение недоступно: '+err.message)}}catch(err){show('Ошибка чтения: '+err.message)}finally{input.value=''}});
 // Restore only validated local drafts on page reload; malformed storage is never applied.
 try {
  const saved=localStorage.getItem(key);
