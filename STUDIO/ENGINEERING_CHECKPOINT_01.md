@@ -1211,3 +1211,12 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - THIS RUN: no product implementation changed; 0 new verified implementation cycles. Cumulative historical deduplicated verified implementation count UNKNOWN, not 100. Checkpoint evidence update does not count as an engineering cycle.
 - P0 BLOCKED: no verified authorized active auth/workspace/RBAC/CAS provider; HTTP 401/403/409 negative tests NOT_RUN. P1 NOT_RUN: physical Safari, actual two-user reconnect/isolation. Vercel preview NOT_VERIFIED. Production NOT_DEPLOYED; main unchanged.
 - NEXT: implement a real user-visible acceptance improvement or authorized backend binding when provider access is verified. Before editing define positive and negative tests; run exact-SHA CI; preserve CORE and existing Studio. TIMELINE DELTA: PV-04-019 candidate -> VERIFIED; PV-05-001 BLOCKED unchanged.
+
+
+## 2026-11-23 21:03 MSK — PV-04-020 cross-tab local draft overwrite guard candidate
+- RESTORE: feature branch Studio HTML and existing checkpoint read live; PV-04-019 was previously VERIFIED. This run did not independently revalidate live main HEAD or Vercel status.
+- ACCEPTANCE: tab A saves; tab B with stale baseline must not silently overwrite or delete tab A's changed draft; user can export unsaved graph; reload adopts current saved baseline. Negative: stale import cannot overwrite newer storage; storage events warn but are not trusted as an atomic CAS. This is best-effort local protection, NOT race-free cross-tab transaction or server CAS.
+- CHANGE: STUDIO/PromptVN_Workflow_Studio_v05.html commit fbc03053e155b776912564c274b0b545204828db: baseline comparison before save/import/delete, storage-event warning, baseline refresh on reload, preserve graph JSON export. Existing UI retained.
+- VERIFICATION: GitHub commit PASS; exact-source Chromium two-tab and CI NOT_RUN/NOT_VERIFIED at checkpoint write. Candidate only, no verified cycle increment. Known limitation: localStorage read-then-write is non-atomic under truly simultaneous writes; backend CAS still required.
+- NEXT: implement and execute Chromium two-tab acceptance with stale save/import/delete and valid reload; inspect exact-SHA CI. Do not merge/deploy until PASS. P0 backend Auth/RBAC/CAS BLOCKED; Safari/two-user server tests NOT_RUN; Vercel NOT_VERIFIED.
+- TIMELINE DELTA: PV-04-019 VERIFIED unchanged; PV-04-020 candidate; PV-05-001 BLOCKED unchanged. Cumulative unique verified implementation cycles UNKNOWN. ROLLBACK: revert fbc03053; no main/CORE/canon changes.
