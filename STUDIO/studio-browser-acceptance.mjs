@@ -383,6 +383,19 @@ try{
  assert.match(gapRestored.status,/восстановлен/,'Valid saved GAP register must restore automatically');
  assert.match(gapRestored.items,/GAP/,'Reload must preserve explicit GAP classification');
  assert.match(gapRestored.items,/история: 2/,'Reload must preserve transition history');
+ // PV-04-015: a new successful edit must persist without pressing Save.
+ const autoSaved=await evaluate("(()=>{const id=x=>document.getElementById(x);id('gap-summary').value='Second autosaved uncertainty';id('gap-owner').value='qa';id('gap-reason').value='autosave regression';id('gap-source').value='https://example.org/second';id('gap-add').click();const saved=JSON.parse(localStorage.getItem('promptvn.gap-register.v1'));return {count:saved.items.length,second:saved.items.some(x=>x.summary==='Second autosaved uncertainty'&&x.status==='UNKNOWN')}})()");
+ assert.equal(autoSaved.count,2,'Successful GAP create must autosave without manual Save');
+ assert.equal(autoSaved.second,true,'Autosave must preserve UNKNOWN status');
+ await call('Page.reload',{ignoreCache:true});
+ let autoRestored=null;
+ for(let i=0;i<60;i++){
+  autoRestored=await evaluate("(()=>{const status=document.getElementById('gap-status');return status&&/восстановлен/.test(status.textContent)?document.getElementById('gap-items').textContent:null})()");
+  if(autoRestored)break;
+  await delay(100);
+ }
+ assert.match(autoRestored||'',/Second autosaved uncertainty/,'Autosaved GAP edit must survive real browser reload');
+ console.log('PASS PV-04-015 browser: successful GAP edit autosaves and survives reload');
  console.log('PASS PV-04-014 browser: validated GAP register auto-restore after reload');
  console.log('PASS PV-04-013 browser: side-effect-free candidate JSON comparison and malformed input');
 
