@@ -468,6 +468,38 @@ try{
  assert.equal(await draftPaths(),mobileEdgesBefore+1,'mobile saved SVG edge must render after reload');
  assert.deepEqual(await snapshot(),mobileSaved,'mobile reload must preserve exact saved graph');
  console.log('PASS PV-04-019 mobile: CDP touch Connect -> SVG -> undo/redo -> save -> reload');
+ // PV-04-020 negative acceptance: simulate an external tab replacing the stored draft
+ // while this Studio instance still holds its original baseline. This tests the
+ // real UI guards, but does not claim simultaneous two-tab atomicity.
+ const staleGuard=await evaluate(`(async()=>{
+  const key='promptvn.graph-draft.v1',id=x=>document.getElementById(x);
+  const original=localStorage.getItem(key);
+  const remote=JSON.stringify({...JSON.parse(original),externalTabMarker:'remote-update'});
+  localStorage.setItem(key,remote);
+  id('graph-save').click();
+  const save={status:id('graph-status').textContent,stored:localStorage.getItem(key)};
+  id('graph-clear-saved').click();
+  const removal={status:id('graph-status').textContent,stored:localStorage.getItem(key)};
+  const transfer=new DataTransfer();
+  transfer.items.add(new File([original],'stale-graph.json',{type:'application/json'}));
+  const input=id('graph-import');input.files=transfer.files;
+  input.dispatchEvent(new Event('change',{bubbles:true}));
+  for(let i=0;i<40&&input.value;i++)await new Promise(r=>setTimeout(r,20));
+  await new Promise(r=>setTimeout(r,100));
+  const imported={status:id('graph-status').textContent,stored:localStorage.getItem(key)};
+  id('graph-reload').click();
+  const refreshed={status:id('graph-status').textContent,stored:localStorage.getItem(key)};
+  id('graph-save').click();
+  const afterRefresh={status:id('graph-status').textContent,stored:localStorage.getItem(key)};
+  return {remote,save,removal,imported,refreshed,afterRefresh};
+ })()`);
+ for(const kind of ['save','removal','imported']){
+  assert.match(staleGuard[kind].status,/КОНФЛИКТ/,`stale ${kind} must show conflict`);
+  assert.equal(staleGuard[kind].stored,staleGuard.remote,`stale ${kind} must not overwrite external version`);
+ }
+ assert.match(staleGuard.refreshed.status,/восстановлен/,'reload must adopt latest external draft');
+ assert.match(staleGuard.afterRefresh.status,/Сохранено/,'save after refresh must succeed');
+ console.log('PASS PV-04-020 browser: external-write stale save/delete/import rejected; reload resolves conflict');
  await call('Emulation.clearDeviceMetricsOverride');
  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
  console.log('PASS mobile Chromium: 390px touch viewport, real CDP tap, no graph mutation');
