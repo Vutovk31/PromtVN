@@ -1139,3 +1139,11 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: source committed PASS; exact-commit Node/Chromium CI NOT_VERIFIED pending Actions run; Safari NOT_RUN; backend Auth/RBAC/CAS BLOCKED; no production merge/deploy.
 - NEXT: inspect GitHub Actions exact SHA 87a06e2 and correct any mobile CDP regression. Only mark VERIFIED after runtime PASS. Then prioritize an actual mobile UX defect or authorized backend.
 - CUMULATIVE 100-CYCLE VERIFIED COUNT: UNKNOWN (historical unique-cycle reconciliation pending); this candidate is NOT counted.
+
+
+## 2026-11-23 09:57 MSK — PV-04-016 exact-SHA CI verification
+- RESTORE: GitHub branch API resolves main `a9e56d6140874fd2c98c79806aa10cc634865862`, feature HEAD `ffe04df9db1a56332fcd626a2070e97a8b924d89` before this evidence append.
+- VERIFIED: [Actions #45120963575](https://github.com/Vutovk31/PromtVN/actions/runs/45120963575), head `ffe04df9db1a56332fcd626a2070e97a8b924d89`, completed SUCCESS; job `137514385856` SUCCESS. Real Chromium Studio browser acceptance step SUCCESS, including mobile touch emulation introduced in `87a06e2ada54d736b03900ae3a6688ef6c82b1a2`. Node inventory, graph gate, edit-save-reload, GAP, Route Diff, router, Skill validation also SUCCESS in this job.
+- ACCEPTANCE DELTA: PV-04-016 COMMITTED_CANDIDATE -> VERIFIED for Chromium CDP touch emulation at 390x844; physical iPhone Safari remains NOT_RUN. This run made no implementation change, so **0 newly implemented engineering cycles**; cumulative deduplicated 100-cycle total remains UNKNOWN pending reconciliation. Do not count evidence-only checkpoint updates as cycles.
+- P0 BLOCKED: authorized Prompt VN backend/auth/RBAC/CAS provider and HTTP 401/403/409. P1 NOT_RUN: two-user collaboration isolation/reconnect, physical Safari. Vercel preview NOT_VERIFIED. No main merge, deploy, external canon, CORE or scheduler changes.
+- NEXT: prioritize real mobile UX functional fix or an authorized server-side auth/workspace/CAS slice. Rollback: revert this checkpoint-only commit. TIMELINE: PV-04-016 candidate -> VERIFIED, PV-05-001 BLOCKED unchanged.
