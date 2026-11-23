@@ -547,9 +547,23 @@ byId('graph-preflight').addEventListener('click',()=>{
  const result=assessGraphReadiness(editor.snapshot(),evidence);
  show('Предпроверка: '+result.code+(result.missing.length?' · отсутствуют: '+result.missing.join(', '):'')+' · данные введены пользователем и НЕ ВЕРИФИЦИРОВАНЫ; разрешение на исполнение НЕ предоставлено');
 });
-byId('graph-save').addEventListener('click',()=>{try{localStorage.setItem(key,editor.exportJSON());show('Сохранено в браузере')}catch(err){show('Сохранение недоступно: '+err.message)}});
-byId('graph-reload').addEventListener('click',()=>{try{const data=localStorage.getItem(key);if(!data)throw Error('Нет сохранённого черновика');const result=editor.importJSON(data);show(result.ok?'Черновик восстановлен':'Импорт отклонён: '+result.code)}catch(err){show('Загрузка недоступна: '+err.message)}});
-byId('graph-clear-saved').addEventListener('click',()=>{try{localStorage.removeItem(key);show('Сохранённый черновик удалён; текущий граф не изменён')}catch(err){show('Удаление недоступно: '+err.message)}});
+// Optimistic local-draft guard: storage events are advisory; compare actual storage on every write.
+let graphStoredBaseline=null;
+function graphWriteSafely(){
+ const current=localStorage.getItem(key);
+ if(current!==graphStoredBaseline){show('КОНФЛИКТ: черновик изменён в другой вкладке. Скачайте текущий граф JSON, затем загрузите свежую версию. Перезапись заблокирована.');return false}
+ const next=editor.exportJSON();
+ localStorage.setItem(key,next);
+ graphStoredBaseline=next;
+ return true;
+}
+window.addEventListener('storage',event=>{
+ if(event.key===key&&event.newValue!==graphStoredBaseline)
+  show('КОНФЛИКТ: другая вкладка изменила сохранённый граф. Экспортируйте свою версию перед загрузкой.');
+});
+byId('graph-save').addEventListener('click',()=>{try{if(graphWriteSafely())show('Сохранено в браузере')}catch(err){show('Сохранение недоступно: '+err.message)}});
+byId('graph-reload').addEventListener('click',()=>{try{const data=localStorage.getItem(key);if(!data)throw Error('Нет сохранённого черновика');const result=editor.importJSON(data);if(result.ok)graphStoredBaseline=data;show(result.ok?'Черновик восстановлен':'Импорт отклонён: '+result.code)}catch(err){show('Загрузка недоступна: '+err.message)}});
+byId('graph-clear-saved').addEventListener('click',()=>{try{if(localStorage.getItem(key)!==graphStoredBaseline){show('КОНФЛИКТ: удаление чужой версии заблокировано');return}localStorage.removeItem(key);graphStoredBaseline=null;show('Сохранённый черновик удалён; текущий граф не изменён')}catch(err){show('Удаление недоступно: '+err.message)}});
 // Export the selected block with its incident edges as a read-only, non-importable fragment.
 const blockSelect=byId('graph-block-id');
 for(const id of ids){const option=document.createElement('option');option.value=id;option.textContent=id;blockSelect.appendChild(option)}
@@ -562,10 +576,11 @@ byId('graph-export-block').addEventListener('click',()=>{
  show('Экспортирован блок '+id+' (только просмотр, не полный граф)');
 });
 byId('graph-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([editor.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-graph-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-byId('graph-import').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;try{if(file.size>200000){show('Файл больше 200 КБ');return}const result=editor.importJSON(await file.text());if(!result.ok){show('Импорт отклонён: '+result.code);return}try{localStorage.setItem(key,editor.exportJSON());show('Черновик импортирован и сохранён локально')}catch(err){show('Черновик импортирован, но сохранение недоступно: '+err.message)}}catch(err){show('Ошибка чтения: '+err.message)}finally{input.value=''}});
+byId('graph-import').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;try{if(file.size>200000){show('Файл больше 200 КБ');return}const result=editor.importJSON(await file.text());if(!result.ok){show('Импорт отклонён: '+result.code);return}try{if(graphWriteSafely())show('Черновик импортирован и сохранён локально')}catch(err){show('Черновик импортирован, но сохранение недоступно: '+err.message)}}catch(err){show('Ошибка чтения: '+err.message)}finally{input.value=''}});
 // Restore only validated local drafts on page reload; malformed storage is never applied.
 try {
  const saved=localStorage.getItem(key);
+ graphStoredBaseline=saved;
  if(saved){
   const result=editor.importJSON(saved);
   show(result.ok?'Сохранённый локальный черновик восстановлен после перезагрузки':'Сохранённый черновик отклонён: '+result.code+'; текущий граф не изменён');
