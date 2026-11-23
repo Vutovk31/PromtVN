@@ -421,7 +421,14 @@ try{
  assert.match(graphImport.malformed.status,/отклонён/,'malformed graph import must be rejected');
  assert.equal(graphImport.malformed.storage,graphImport.saved,'malformed graph must not replace persisted draft');
  await call('Page.reload',{ignoreCache:true});
- const importedAfterReload=await evaluate("(()=>({saved:localStorage.getItem('promptvn.graph-draft.v1'),status:document.getElementById('graph-status').textContent}))()");
+ // Page.reload returns before the Studio module finishes initialization. Wait for
+ // the actual restored UI state, not the transient "Модуль загружается…" placeholder.
+ let importedAfterReload=null;
+ for(let i=0;i<60;i++){
+  importedAfterReload=await evaluate("(()=>({saved:localStorage.getItem('promptvn.graph-draft.v1'),status:document.getElementById('graph-status')?.textContent||''}))()");
+  if(/восстановлен/.test(importedAfterReload.status))break;
+  await delay(100);
+ }
  assert.equal(importedAfterReload.saved,graphImport.saved,'imported graph must survive real reload');
  assert.match(importedAfterReload.status,/восстановлен/,'imported graph must restore after reload');
  console.log('PASS PV-04-017 browser: validated graph import persists, repeat import, malformed rejected, reload');
