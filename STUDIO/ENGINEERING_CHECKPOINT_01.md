@@ -1129,3 +1129,13 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - INTEGRATION AUDIT: Studio HTML still uses browser localStorage for graph and GAP drafts; no server-backed identity or workspace isolation is established. No production readiness claim.
 - CYCLE COUNT: 0 new verified implementation cycles this run; cumulative deduplicated count UNKNOWN. No new feature code, main, CORE, production, external canon or scheduler changes. This checkpoint is evidence-only and MUST NOT count toward target 100.
 - NEXT ELIGIBLE SLICE: independent user-visible graph/mobile acceptance with real browser execution; alternatively implement backend only after an authorized Prompt VN provider is identified and active. Security tests required: unauthenticated 401, foreign-workspace 403, stale-version 409, forged identity rejected. TIMELINE DELTA: PV-04-015 VERIFIED unchanged; PV-05-001 BLOCKED with newly identified inactive/unbound provider; no milestone advanced. ROLLBACK: revert this checkpoint append.
+
+
+## PV-04-016 — mobile touch acceptance candidate (2026-11-23 09:00 MSK)
+- RESTORE: live main a9e56d6140874fd2c98c79806aa10cc634865862; feature HEAD before edit e8b0c3090d3fc4929dff53ee187275cb0dce5968. Previous GitHub Actions run 45115141043: studio-unit SUCCESS on e8b0c30 (not evidence for new commit).
+- SCOPE: added real Chromium DevTools mobile touch emulation at 390x844, 3x DPR to existing browser acceptance; taps graph node-pick button using Input.dispatchTouchEvent, verifies aria-pressed transition and no persisted graph mutation. This is Chromium touch emulation, NOT physical iPhone Safari acceptance.
+- CHANGE: STUDIO/studio-browser-acceptance.mjs, commit 87a06e2ada54d736b03900ae3a6688ef6c82b1a2; reversible test-only increment, no runtime/UI or CORE modifications.
+- ACCEPTANCE: touch picker toggles and local graph snapshot unchanged. Negative: touch must not mutate persisted draft.
+- VERIFY: source committed PASS; exact-commit Node/Chromium CI NOT_VERIFIED pending Actions run; Safari NOT_RUN; backend Auth/RBAC/CAS BLOCKED; no production merge/deploy.
+- NEXT: inspect GitHub Actions exact SHA 87a06e2 and correct any mobile CDP regression. Only mark VERIFIED after runtime PASS. Then prioritize an actual mobile UX defect or authorized backend.
+- CUMULATIVE 100-CYCLE VERIFIED COUNT: UNKNOWN (historical unique-cycle reconciliation pending); this candidate is NOT counted.
