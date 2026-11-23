@@ -373,16 +373,16 @@ try{
  assert.match(whatIf.invalid,/некорректен/,'Malformed candidate must fail closed');
  // PV-04-014: saved GAP state must automatically survive a real browser reload.
  await call('Page.reload',{ignoreCache:true});
- let restored=null;
+ let gapRestored=null;
  for(let i=0;i<60;i++){
-  restored=await evaluate("(()=>{const el=document.getElementById('gap-status');return el&&/восстановлен|отклонён/.test(el.textContent)?{status:el.textContent,items:document.getElementById('gap-items').textContent}:null})()");
-  if(restored)break;
+  gapRestored=await evaluate("(()=>{const el=document.getElementById('gap-status');return el&&/восстановлен|отклонён/.test(el.textContent)?{status:el.textContent,items:document.getElementById('gap-items').textContent}:null})()");
+  if(gapRestored)break;
   await delay(100);
  }
- assert.ok(restored,'GAP restoration must finish after actual browser reload');
- assert.match(restored.status,/восстановлен/,'Valid saved GAP register must restore automatically');
- assert.match(restored.items,/GAP/,'Reload must preserve explicit GAP classification');
- assert.match(restored.items,/история: 2/,'Reload must preserve transition history');
+ assert.ok(gapRestored,'GAP restoration must finish after actual browser reload');
+ assert.match(gapRestored.status,/восстановлен/,'Valid saved GAP register must restore automatically');
+ assert.match(gapRestored.items,/GAP/,'Reload must preserve explicit GAP classification');
+ assert.match(gapRestored.items,/история: 2/,'Reload must preserve transition history');
  console.log('PASS PV-04-014 browser: validated GAP register auto-restore after reload');
  console.log('PASS PV-04-013 browser: side-effect-free candidate JSON comparison and malformed input');
 
