@@ -11,6 +11,10 @@ This is a portable skill, **not** a new runtime, agent, scheduler or state autho
 
 When the owner issues NEXT CYCLE, «Следующий цикл», or an unambiguous continuation request, read `references/nextcycle.md` and apply its RESTORE → RECONCILE → SELECT → PLAN → EXECUTE → VERIFY → COMMIT → CHECKPOINT → REPORT procedure through the existing workflow below. Use current project state and the authorized roadmap; never create a second SSOT, scheduler, executor or runtime. Preserve SHORT/STANDARD/DEEP and mandatory G1–G5 fail closed; UNKNOWN is not GAP. A timer is a trigger, not execution authority. Apply bounded ALBR recovery without bypassing permissions or gates. Unknown ownership, active competing writes or unverified prerequisites block the affected mutation. Report actual evidence and the next eligible step, or STOP/DONE when appropriate. The reference is not a new CORE canon; real behavioral acceptance is separate from static packaging checks.
 
+## Blocker recovery (ALBR)
+
+For a blocked task or failed operation, read `references/albr.md` and apply its bounded recovery, blocker classification, deduplication, resume condition and independent-task selection. CORE and G1–G5 retain authority; an ACCESS or SECURITY denial stops the affected operation immediately. Missing authority or required dependency is not permission to proceed. Use only the existing project checkpoint or GAP Register; no secondary SSOT. The historical hourly-loop reference in ALBR section 9 does not authorize enabling or creating a scheduler: use only the current owner-authorized trigger (including NextCycle where selected). The 12 scenarios in the reference are acceptance specifications, not evidence of actual execution.
+
 ## Workflow
 
 1. **RESTORE** — read `CORE/MASTER_PROTOCOL.md`, `CORE/ROUTER.md`, `CORE/AUTHORITY_AND_SSOT.md`; inspect live project HEAD, authorized permissions, existing checkpoint and verified evidence. Missing facts are UNKNOWN.
