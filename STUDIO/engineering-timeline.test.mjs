@@ -14,3 +14,20 @@ const verified=copy(base);verified.slots[0].state='VERIFIED';verified.slots[0].t
 assert.equal(base.slots[0].state,'PLANNED');
 assert.throws(()=>projectTimeline({...base,observed_at:'yesterday'}),/INVALID_TIMELINE_INPUT/);
 console.log('PASS 10/10 timeline assertions');
+
+const recovery={blocker_id:'B1',severity:'P0',category:'ACCESS',status:'WAITING_USER',recovery_attempts:0,resume_condition:'Owner grants authorized access',owner_action:'Confirm permission',next_independent_task:'Local QA'};
+const blocked={...base,slots:[{...base.slots[0],state:'BLOCKED',recovery}]};
+const before=JSON.stringify(blocked),projected=projectTimeline(blocked);
+assert.deepEqual(projected.json.slots[0].recovery,recovery);
+assert.match(projected.markdown,/ALBR.*заявленные/);
+assert.match(projected.markdown,/Local QA/);
+assert.equal(JSON.stringify(blocked),before);
+assert.ok(Object.isFrozen(projected.json.slots[0].recovery));
+assert.equal(projectTimeline(base).json.slots[0].recovery,undefined);
+for(const change of [{category:'INVALID'},{severity:'P9'},{status:'UNKNOWN'},{recovery_attempts:3},{resume_condition:''},{owner_action:42},{blocker_id:'bad id'}]){
+ assert.throws(()=>projectTimeline({...blocked,slots:[{...blocked.slots[0],recovery:{...recovery,...change}}]}),/INVALID_RECOVERY/);
+}
+assert.throws(()=>projectTimeline({...blocked,slots:[{...blocked.slots[0],state:'VERIFIED',tests:'PASS',evidence:['https://example.org/test']}]}),/UNRESOLVED_RECOVERY_REQUIRES_BLOCKED/);
+const resolved={...blocked,slots:[{...blocked.slots[0],state:'READY',recovery:{...recovery,status:'RESOLVED'}}]};
+assert.equal(projectTimeline(resolved).json.slots[0].state,'READY');
+console.log('PASS ALBR timeline: read-only projection, legacy compatibility, negative validation and unresolved-blocker guard');
