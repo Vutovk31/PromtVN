@@ -13,6 +13,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+          echo "PASS exact source SHA: $actual"
       - name: Check Node runtime
         run: node --version
       - name: Verified Studio source blob SHA regression
@@ -61,3 +71,10 @@ jobs:
         run: python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
       - name: Skill package regression
         run: python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'
+
+      - name: Build and verify portable Skill ZIP
+        run: |
+          archive="$RUNNER_TEMP/prompt-vn-skill.zip"
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build "$archive"
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py verify "$archive"
+          sha256sum "$archive"
