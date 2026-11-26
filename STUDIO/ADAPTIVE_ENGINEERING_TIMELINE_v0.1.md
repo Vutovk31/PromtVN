@@ -43,6 +43,29 @@ At the end derive the next prompt from verified deltas; do not mutate the stable
 ```
 Schema is a portable data contract, not an assertion that the sample occurred. Future producers should validate required keys, state vocabulary, timestamp, provenance and evidence URL type. No credentials or personal data.
 
+## Optional ALBR recovery projection
+
+A slot may carry a `recovery` object derived from the existing checkpoint. Legacy slots without it remain valid. This is a read-only subset, not a second blocker register or an execution policy.
+
+```json
+{
+  "blocker_id": "B1",
+  "severity": "P0",
+  "category": "ACCESS",
+  "status": "WAITING_USER",
+  "recovery_attempts": 0,
+  "resume_condition": "Confirm authorized access",
+  "owner_action": "Confirm permission",
+  "next_independent_task": "Local QA"
+}
+```
+
+- Status: OPEN, WAITING_USER, DEFERRED, RESOLVED; unresolved recovery requires a BLOCKED slot.
+- Category: TRANSIENT, ACCESS, CONTRACT, DEPENDENCY, SECURITY, DESIGN, UNKNOWN. Severity: P0/P1/P2.
+- Recovery attempts: integer 0–2, counting additional recovery attempts after the initial failure in the current bounded recovery episode, not total historical attempts.
+- Resume condition is required; owner action and next independent task are optional strings (or null). Strings are limited to 1000 characters; blocker ID uses the same format as slot IDs.
+- The browser shows declared data only, and the Markdown fallback includes the same recovery fields. No imported status grants access, verifies evidence, schedules work, or resolves a real blocker. Full fingerprint, history, alternatives, evidence and authority remain in the existing checkpoint. GAP Register is not modified by timeline import.
+
 ## Rendering priority
 1. Rich interactive timeline only when host supports it: ordered connected stages, status icons, expandable evidence, selected cycle, filter by status, keyboard and screen-reader labels; no false progress animation.
 2. Markdown fallback for all LLMs: one compact line per slot, e.g. `12:00 | QA/DevOps | BLOCKED | CI DNS failure | next: inspect runner`.
