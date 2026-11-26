@@ -39,7 +39,7 @@ class ContractIntegrityTests(unittest.TestCase):
         for name, case_ids in expected.items():
             path = 'SKILLS/prompt-vn-engineer/references/' + name + '.md'
             source = (repo / path).read_text(encoding='utf-8')
-            found = set(re.findall(r'(?m)^\\| (NC\\d{2}) \\|' if name == 'nextcycle' else r'(?m)^- (ALBR-\\d{2}):', source))
+            found = set(re.findall(r'(?m)^\| (NC\d{2}) \|' if name == 'nextcycle' else r'(?m)^- (ALBR-\d{2}):', source))
             self.assertEqual(found, case_ids)
             for case in CASES['cases']:
                 if case['id'] in case_ids:
