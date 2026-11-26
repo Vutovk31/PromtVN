@@ -30,3 +30,23 @@ Do not load for a simple answer or if the task is better served by a specialized
 ## Output
 
 Current milestone and specialty; what changed; exact source revision and test evidence; blockers and risks; next task with acceptance and estimated effort. Mark unverified progress explicitly.
+
+## Portable package installation (manual, local)
+
+Requires Python 3.9+ (standard library only). From the authorized source repository root:
+
+```sh
+python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build prompt-vn-skill.zip
+python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py verify prompt-vn-skill.zip
+```
+
+On Windows use `py -3` instead of `python3` when needed. The builder refuses to overwrite an existing archive. Keep the verified SHA-256 from the build output and compare it with the trusted delivery receipt before extraction. An internal manifest detects corruption; it is not a signature or proof of authorship.
+
+Extract only a trusted, verified archive into a new empty directory, keeping its relative paths intact. From that extracted root run:
+
+```sh
+python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
+python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'
+```
+
+Use the extracted skill entrypoint with its CORE and references accessible to the chosen AI host; do not copy just the entrypoint into a host that cannot resolve those paths. This package is an allowlisted local procedure, not an installer, scheduler, backend or execution adapter. Host-specific automatic discovery, external canon recovery and distribution licensing are separate acceptance requirements. No secrets or project checkpoint are packaged. To uninstall, remove only the dedicated extracted package directory; do not delete the project or its canonical state.
