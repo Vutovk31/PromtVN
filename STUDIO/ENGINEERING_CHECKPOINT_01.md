@@ -1229,3 +1229,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - VERIFY: GitHub source commit PASS. Exact-source Chromium CI NOT_RUN/NOT_VERIFIED at checkpoint time; new test may reveal a failure. No product implementation changed; 0 newly verified implementation cycles; cumulative deduplicated count UNKNOWN.
 - P0 backend Auth/RBAC/CAS and HTTP 401/403/409 BLOCKED/NOT_RUN; P1 physical Safari and actual two-user reconnect/isolation NOT_RUN; Vercel preview NOT_VERIFIED. No merge/deploy, CORE/canon changes, new scheduler, runtime or SSOT.
 - NEXT: inspect exact-source Actions for a3ed001, fix any browser test failure; then run true two-tab browser acceptance and only after evidence upgrade PV-04-020. ROLLBACK: revert a3ed001 and this checkpoint append. TIMELINE: PV-04-020 remains candidate; no verified milestone advanced.
+
+
+## 2026-11-26 — PV-04-020 actual two-tab acceptance candidate
+- RESTORE: feature baseline d7c32a42c9028f4b35745830b1d4990a56772aaf; main a9e56d6140874fd2c98c79806aa10cc634865862 confirmed unchanged. Existing exact-baseline CI #45255222187 SUCCESS.
+- CHANGE: test-only commit 81248d12629d158b700a27cffa5d1b682449b116 adds actual second CDP target, shared draft restore, changed graph save, stale first-tab save/delete rejection and recovery. Existing simulated stale import regression retained. Real two-tab import and simultaneous atomic writes not covered.
+- VERIFY: commit PASS; exact candidate workflow lookup returned no runs at observation; runtime NOT_VERIFIED. No new product implementation or verified cycle. Cumulative count UNKNOWN.
+- NEXT: inspect exact candidate CI; repair any CDP/test or product defect demonstrated; extend real two-tab import coverage. Backend Auth/RBAC/CAS remains BLOCKED per prior checkpoint, not freshly revalidated. No merge/deploy. Rollback: revert test commit and checkpoint append.
