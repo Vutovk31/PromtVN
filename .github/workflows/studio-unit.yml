@@ -76,7 +76,30 @@ jobs:
 
       - name: Build and verify portable Skill ZIP
         run: |
-          archive="$RUNNER_TEMP/prompt-vn-skill.zip"
+          delivery="$RUNNER_TEMP/prompt-vn-delivery"
+          mkdir "$delivery"
+          archive="$delivery/prompt-vn-skill.zip"
           python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build "$archive"
           python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py verify "$archive"
-          sha256sum "$archive"
+          (cd "$delivery" && sha256sum prompt-vn-skill.zip > SHA256SUMS && cat SHA256SUMS)
+          git rev-parse HEAD > "$delivery/SOURCE_SHA"
+      - name: Install and test portable Skill outside checkout
+        run: |
+          delivery="$RUNNER_TEMP/prompt-vn-delivery"
+          isolated="$(mktemp -d "$RUNNER_TEMP/prompt-vn-install.XXXXXX")"
+          python3 -m zipfile -e "$delivery/prompt-vn-skill.zip" "$isolated"
+          cd "$isolated"
+          test ! -e .git
+          python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
+          python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build "$isolated/rebuilt.zip"
+          cmp "$delivery/prompt-vn-skill.zip" "$isolated/rebuilt.zip"
+          echo "PASS portable Skill clean install and byte-identical rebuild"
+      - name: Publish private engineering candidate artifact
+        if: ${{ github.repository == 'Vutovk31/PromtVN' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'engineering/collab-optimistic-v1') || (github.event_name != 'pull_request' && github.ref == 'refs/heads/engineering/collab-optimistic-v1')) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-vn-skill-candidate-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/prompt-vn-delivery/
+          if-no-files-found: error
+          retention-days: 14
