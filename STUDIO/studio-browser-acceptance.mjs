@@ -528,6 +528,18 @@ try{
    assert.match(await evaluate("document.getElementById('graph-status').textContent"),/КОНФЛИКТ/);
    assert.deepEqual(await snapshot(),latest,'stale first tab must preserve second tab data');
   }
+  const staleImport=await evaluate(`(async()=>{
+   const input=document.getElementById('graph-import');
+   const transfer=new DataTransfer();
+   transfer.items.add(new File([${JSON.stringify(JSON.stringify(before))}],'stale-tab.json',{type:'application/json'}));
+   input.files=transfer.files;
+   input.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<60&&input.value;i++)await new Promise(r=>setTimeout(r,50));
+   return {status:document.getElementById('graph-status').textContent,cleared:input.value===''};
+  })()`);
+  assert.equal(staleImport.cleared,true,'stale import must finish');
+  assert.match(staleImport.status,/КОНФЛИКТ/,'actual stale tab import must be rejected');
+  assert.deepEqual(await snapshot(),latest,'stale import must preserve second tab data');
   await evaluate("document.getElementById('graph-reload').click()");
   assert.equal(await draftPaths(),0,'first tab must adopt second tab graph');
   await evaluate("document.getElementById('graph-save').click()");
