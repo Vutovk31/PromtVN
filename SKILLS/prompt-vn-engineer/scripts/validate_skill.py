@@ -41,6 +41,15 @@ def validate():
             errors.append("Expected exactly one skill catalog entry")
         elif matches[0].get("Path") != "SKILLS/prompt-vn-engineer/SKILL.md":
             errors.append("Incorrect catalog path")
+    # Validate every explicit Markdown dependency in the skill entrypoint.
+    # Root-relative CORE paths and skill-relative references share one repo root.
+    for ref in sorted(set(re.findall(r"`([^\x60\n]+\.md)`", body))):
+        base = ROOT if ref.startswith("CORE/") else SKILL.parent
+        target = (base / ref).resolve()
+        if not target.is_relative_to(ROOT.resolve()):
+            errors.append("Dependency escapes repository: " + ref)
+        elif not target.is_file():
+            errors.append("Missing skill dependency: " + ref)
     for phrase in ["RESTORE", "ROUTE", "PLAN", "EXECUTE", "VERIFY", "RECORD"]:
         if phrase not in body:
             errors.append("Missing workflow stage: " + phrase)
