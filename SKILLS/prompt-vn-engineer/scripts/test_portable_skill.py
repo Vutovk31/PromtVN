@@ -52,6 +52,31 @@ class PortableSkillTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Missing dependency: .*nextcycle"):
                 m.build(root)
 
+    def test_albr_reference_is_required_and_packaged(self):
+        name = m.SKILL + "references/albr.md"
+        archive = m.build()
+        self.assertIn(name, m.REQUIRED)
+        self.assertEqual(m.verify(archive)["files"][name]["role"], "required")
+        with zipfile.ZipFile(io.BytesIO(archive)) as z:
+            source = z.read(name)
+            self.assertEqual(source, (m.ROOT / name).read_bytes())
+            text = source.decode("utf-8")
+            for n in range(1, 13):
+                self.assertIn("ALBR-%02d:" % n, text)
+            entrypoint = z.read(m.SKILL + "SKILL.md").decode("utf-8")
+            for marker in ("references/albr.md", "G1–G5 retain authority",
+                           "stops the affected operation immediately",
+                           "no secondary SSOT", "current owner-authorized trigger"):
+                self.assertIn(marker, entrypoint)
+
+    def test_missing_albr_reference_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            (root / (m.SKILL + "references/albr.md")).unlink()
+            with self.assertRaisesRegex(ValueError, "Missing dependency: .*albr"):
+                m.build(root)
+
     def fixture(self, root):
         for name in m.FILES:
             dest = root / name
