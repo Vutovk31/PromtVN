@@ -120,6 +120,57 @@ def safe_artifact(root, relative):
     return digest(data)
 
 
+def requirement_projection(baseline, task, evidence, reviews, revision):
+    """Project integrity-checked receipts and declared reviews, not acceptance."""
+    reqs = {r["id"]: r for r in baseline["requirements"]}
+    scoped = set(task["requirement_ids"])
+    grouped = {rid: [] for rid in reqs}
+    for receipt in evidence:
+        grouped[receipt["requirement_id"]].append(receipt)
+    require(type(reviews) is list and len(reviews) <= len(scoped), "INVALID_REVIEW_LIST")
+    review_by_req = {}
+    for review in reviews:
+        shape(review, {"project_id", "task_id", "requirement_id", "source_revision",
+                       "requirement_sha256", "evidence_sha256", "reviewer_ref",
+                       "review_ref", "outcome", "reason"}, "INVALID_REVIEW")
+        rid = review["requirement_id"]
+        require(identifier(rid) and rid in scoped and rid not in review_by_req,
+                "UNRELATED_OR_DUPLICATE_REVIEW")
+        require(review["project_id"] == baseline["project_id"] and
+                review["task_id"] == task["id"], "UNRELATED_REVIEW")
+        require(review["source_revision"] == revision, "STALE_REVIEW")
+        require(review["requirement_sha256"] == contract_digest(reqs[rid]), "REVIEW_REQUIREMENT_MISMATCH")
+        receipts = sorted(grouped[rid], key=lambda e: e["id"])
+        require(bool(receipts), "REVIEW_WITHOUT_EVIDENCE")
+        require(review["evidence_sha256"] == contract_digest(receipts), "REVIEW_EVIDENCE_MISMATCH")
+        require(all(string(review[k]) for k in ("reviewer_ref", "review_ref", "reason")),
+                "INCOMPLETE_REVIEW")
+        require(review["outcome"] in ("PASS", "FAIL", "UNKNOWN"), "INVALID_REVIEW_OUTCOME")
+        require(review["outcome"] != "PASS" or all(e["observed_status"] == "PASS" for e in receipts),
+                "REVIEW_PASS_CONTRADICTS_EVIDENCE")
+        review_by_req[rid] = review
+    rows = []
+    for rid, req in reqs.items():
+        receipts = sorted(grouped[rid], key=lambda e: e["id"])
+        if rid not in scoped:
+            observed = "UNKNOWN"
+        elif any(e["observed_status"] == "FAIL" for e in receipts):
+            observed = "FAIL"
+        elif receipts:
+            observed = "PASS"
+        else:
+            observed = "BLOCKED" if task["status"] == "BLOCKED" else "NOT_RUN"
+        review = review_by_req.get(rid)
+        rows.append({"requirement_id": rid, "mandatory": req["mandatory"],
+                     "in_scope": rid in scoped, "requirement_sha256": contract_digest(req),
+                     "evidence_ids": [e["id"] for e in receipts],
+                     "evidence_sha256": contract_digest(receipts) if receipts else None,
+                     "observed_status": observed,
+                     "review_status": "REPORTED_" + review["outcome"] if review else "UNKNOWN",
+                     "acceptance": "NOT_VERIFIED"})
+    return rows
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
@@ -133,7 +184,9 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_head"] = head
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
-        shape(candidate, BASE_FIELDS | {"task", "evidence"}, "INVALID_CANDIDATE")
+        fields = BASE_FIELDS | {"task", "evidence"}
+        require(type(candidate) is dict and set(candidate) in (fields, fields | {"reviews"}),
+                "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
         require(json.dumps(immutable, sort_keys=True, ensure_ascii=True) ==
@@ -162,7 +215,9 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             require(isinstance(e["sha256"], str) and HEX.fullmatch(e["sha256"]), "INVALID_EVIDENCE_HASH")
             require(safe_artifact(evidence_root, e["artifact_path"]) == e["sha256"], "EVIDENCE_HASH_MISMATCH")
             covered.add(e["requirement_id"])
+        rows = requirement_projection(baseline, task, ev, candidate.get("reviews", []), expected_revision)
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
+        result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
     except (ValueError, OSError, TypeError, UnicodeError, KeyError, RecursionError) as exc:
         # Never echo raw data or filesystem paths from an exception.

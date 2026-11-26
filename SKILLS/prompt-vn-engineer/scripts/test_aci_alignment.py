@@ -121,6 +121,90 @@ class AlignmentTests(unittest.TestCase):
         self.c["evidence"][0]["artifact_path"] = "alias.txt"
         self.assertIn("SYMLINK_EVIDENCE", self.check()["errors"])
 
+    def review_fixture(self):
+        self.capture()
+        review = {"project_id": self.base["project_id"], "task_id": self.c["task"]["id"],
+                  "requirement_id": "REQ-001", "source_revision": REV,
+                  "requirement_sha256": m.contract_digest(self.base["requirements"][0]),
+                  "evidence_sha256": m.contract_digest(self.c["evidence"]),
+                  "reviewer_ref": "synthetic-reviewer", "review_ref": "synthetic-review",
+                  "outcome": "PASS", "reason": "Fixture only"}
+        self.c["reviews"] = [review]
+        return review
+
+    def test_requirement_projection_missing_and_out_of_scope(self):
+        other = dict(self.base["requirements"][0], id="REQ-002", mandatory=False)
+        self.base["requirements"].append(other)
+        self.c["requirements"].append(copy.deepcopy(other))
+        rows = self.check()["requirement_results"]
+        self.assertEqual([r["observed_status"] for r in rows], ["NOT_RUN", "UNKNOWN"])
+        self.assertEqual([r["mandatory"] for r in rows], [True, False])
+        self.c["task"]["status"] = "BLOCKED"
+        self.assertEqual(self.check()["requirement_results"][0]["observed_status"], "BLOCKED")
+
+    def test_requirement_projection_mixed_evidence_fail_dominates(self):
+        self.capture()
+        self.c["evidence"].append(dict(self.c["evidence"][0], id="EV-002", observed_status="FAIL"))
+        row = self.check()["requirement_results"][0]
+        self.assertEqual(row["observed_status"], "FAIL")
+        self.assertEqual(row["evidence_ids"], ["EV-001", "EV-002"])
+        self.assertEqual(row["acceptance"], "NOT_VERIFIED")
+
+    def test_declared_review_is_never_semantic_acceptance(self):
+        review = self.review_fixture()
+        r = self.check()
+        self.assertEqual(r["errors"], [])
+        row = r["requirement_results"][0]
+        self.assertEqual(row["observed_status"], "PASS")
+        self.assertEqual(row["review_status"], "REPORTED_PASS")
+        self.assertEqual(row["acceptance"], "NOT_VERIFIED")
+        self.assertEqual(r["authority"], "NOT_GRANTED")
+        for outcome in ("FAIL", "UNKNOWN"):
+            review["outcome"] = outcome
+            self.assertEqual(self.check()["requirement_results"][0]["review_status"], "REPORTED_" + outcome)
+
+    def test_review_is_bound_to_project_task_revision_requirement_and_receipts(self):
+        review = self.review_fixture()
+        for key, value, error in (
+            ("project_id", "OTHER", "UNRELATED_REVIEW"),
+            ("task_id", "OTHER", "UNRELATED_REVIEW"),
+            ("source_revision", "b" * 40, "STALE_REVIEW"),
+            ("requirement_sha256", "0" * 64, "REVIEW_REQUIREMENT_MISMATCH"),
+            ("evidence_sha256", "0" * 64, "REVIEW_EVIDENCE_MISMATCH"),
+            ("reviewer_ref", "", "INCOMPLETE_REVIEW"),
+            ("outcome", "VERIFIED", "INVALID_REVIEW_OUTCOME")):
+            with self.subTest(key=key):
+                old = review[key]
+                review[key] = value
+                r = self.check()
+                self.assertIn(error, r["errors"])
+                self.assertNotIn("requirement_results", r)
+                review[key] = old
+
+    def test_review_cannot_hide_failed_receipt(self):
+        review = self.review_fixture()
+        self.c["evidence"].append(dict(self.c["evidence"][0], id="EV-002", observed_status="FAIL"))
+        self.assertIn("REVIEW_EVIDENCE_MISMATCH", self.check()["errors"])
+        review["evidence_sha256"] = m.contract_digest(self.c["evidence"])
+        self.assertIn("REVIEW_PASS_CONTRADICTS_EVIDENCE", self.check()["errors"])
+        review["outcome"] = "FAIL"
+        self.assertEqual(self.check()["requirement_results"][0]["observed_status"], "FAIL")
+
+    def test_review_without_receipts_and_unknown_requirement_rejected(self):
+        review = self.review_fixture()
+        self.c["task"]["status"] = "NOT_RUN"
+        self.c["evidence"] = []
+        self.assertIn("REVIEW_WITHOUT_EVIDENCE", self.check()["errors"])
+        review["requirement_id"] = "REQ-999"
+        self.assertIn("UNRELATED_OR_DUPLICATE_REVIEW", self.check()["errors"])
+
+    def test_requirement_projection_uses_effective_amended_contract(self):
+        chain, head = self.amendment_fixture()
+        r = m.evaluate(self.base, self.c, self.root, REV, chain, head)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual([(x["requirement_id"], x["observed_status"]) for x in r["requirement_results"]],
+                         [("REQ-001", "UNKNOWN"), ("REQ-002", "NOT_RUN")])
+
     def amendment_fixture(self):
         req = {"id": "REQ-002", "text": "Search", "source": "owner clarification",
                "mandatory": True, "acceptance": "Find card"}
