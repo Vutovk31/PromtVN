@@ -2,6 +2,7 @@
 """ACI P0: offline alignment and evidence-integrity preflight, not an authorizer."""
 import argparse
 import copy
+import difflib
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -171,6 +172,65 @@ def requirement_projection(baseline, task, evidence, reviews, revision):
     return rows
 
 
+def prompt_projection(baseline, task, evidence, rows, revision, history):
+    """Bounded MPE projection; proposed text is data, never execution authority."""
+    header_fields = {"schema", "project_id", "original_sha256", "intent_sha256",
+                     "task_id", "source_revision"}
+    shape(history, header_fields | {"versions"}, "INVALID_PROMPT_HISTORY")
+    header = {k: history[k] for k in header_fields}
+    expected = {"schema": "promptvn.aci.mpe.v1", "project_id": baseline["project_id"],
+                "original_sha256": baseline["original_prompt"]["sha256"],
+                "intent_sha256": contract_digest(baseline),
+                "task_id": task["id"], "source_revision": revision}
+    require(header == expected, "PROMPT_CONTEXT_MISMATCH")
+    versions = history["versions"]
+    require(type(versions) is list and 0 < len(versions) <= 50, "INVALID_PROMPT_VERSION_COUNT")
+    head = contract_digest(header)
+    previous = ""
+    seen = set()
+    for n, v in enumerate(versions, 1):
+        shape(v, {"id", "sequence", "previous_sha256", "text", "assumptions",
+                  "action", "reason"}, "INVALID_PROMPT_VERSION")
+        require(identifier(v["id"]) and v["id"] not in seen, "DUPLICATE_PROMPT_VERSION")
+        seen.add(v["id"])
+        require(type(v["sequence"]) is int and v["sequence"] == n and
+                v["previous_sha256"] == head, "BROKEN_PROMPT_CHAIN")
+        require(all(string(v[k]) and len(v[k]) <= 10000 for k in ("text", "action", "reason")),
+                "INVALID_PROMPT_TEXT")
+        require(type(v["assumptions"]) is list and len(v["assumptions"]) <= 50 and
+                all(string(x) and len(x) <= 1000 for x in v["assumptions"]), "INVALID_PROMPT_ASSUMPTIONS")
+        previous = versions[n-2]["text"] if n > 1 else ""
+        head = contract_digest(v)
+    latest = versions[-1]
+    # A diff is a description of proposed text changes, not a quality score.
+    diff = list(difflib.unified_diff(previous.splitlines(), latest["text"].splitlines(),
+                                     fromfile="P2-previous", tofile="P2-current", lineterm=""))
+    refs = set(task["requirement_ids"])
+    criteria = [{"requirement_id": r["id"], "mandatory": r["mandatory"],
+                 "criterion": r["acceptance"], "requirement_sha256": contract_digest(r)}
+                for r in baseline["requirements"] if r["id"] in refs]
+    return {
+        "schema": "promptvn.aci.mpe.projection.v1",
+        "chain_integrity": "CONSISTENT_UNANCHORED",
+        "head_sha256": head, "version": latest["sequence"],
+        "P0": {"sha256": expected["original_sha256"], "immutable": True},
+        "P1": {"sha256": expected["intent_sha256"], "goal": baseline["goal"],
+               "autonomy": copy.deepcopy(baseline["autonomy"]), "immutable": True},
+        "P2": {"text": latest["text"], "assumptions": list(latest["assumptions"]),
+               "reason": latest["reason"], "diff": diff, "status": "PROPOSED"},
+        "P3": {"task_id": task["id"], "source_revision": revision,
+               "requirement_ids": list(task["requirement_ids"]),
+               "action": latest["action"], "goal": baseline["goal"],
+               "autonomy": copy.deepcopy(baseline["autonomy"]),
+               "status": "PROPOSED_NOT_AUTHORIZED"},
+        "P4": {"criteria": criteria, "source": "EFFECTIVE_INTENT",
+               "status": "NOT_VERIFIED"},
+        "P5": {"observations": [copy.deepcopy(r) for r in rows if r["evidence_ids"]],
+               "evidence_sha256": contract_digest(sorted(evidence, key=lambda e: e["id"])) if evidence else None,
+               "status": "REPORTED_EVIDENCE" if evidence else "NOT_RUN"},
+        "comparison": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
@@ -185,7 +245,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and set(candidate) in (fields, fields | {"reviews"}),
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -216,6 +276,9 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             require(safe_artifact(evidence_root, e["artifact_path"]) == e["sha256"], "EVIDENCE_HASH_MISMATCH")
             covered.add(e["requirement_id"])
         rows = requirement_projection(baseline, task, ev, candidate.get("reviews", []), expected_revision)
+        if "prompt_history" in candidate:
+            result["prompt_projection"] = prompt_projection(baseline, task, ev, rows,
+                                                            expected_revision, candidate["prompt_history"])
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
