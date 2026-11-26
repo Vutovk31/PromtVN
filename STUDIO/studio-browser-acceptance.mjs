@@ -500,6 +500,40 @@ try{
  assert.match(staleGuard.refreshed.status,/восстановлен/,'reload must adopt latest external draft');
  assert.match(staleGuard.afterRefresh.status,/Сохранено/,'save after refresh must succeed');
  console.log('PASS PV-04-020 browser: external-write stale save/delete/import rejected; reload resolves conflict');
+
+ // PV-04-020: two actual same-origin tabs, sharing the browser profile.
+ const target=await call('Target.createTarget',{url});
+ const attached=await call('Target.attachToTarget',{targetId:target.targetId,flatten:true});
+ const secondCall=(method,params={})=>new Promise((resolve,reject)=>{
+  const id=++sequence;pending.set(id,{resolve,reject});
+  ws.send(JSON.stringify({id,method,params,sessionId:attached.sessionId}));
+ });
+ const secondEval=async expression=>{
+  const r=await secondCall('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+  if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));
+  return r.result.value;
+ };
+ try{
+  let ready=false;
+  for(let i=0;i<100;i++){ready=await secondEval("document.getElementById('graph-status')?.textContent.includes('восстановлен')");if(ready)break;await delay(100)}
+  assert.ok(ready,'second tab must restore shared draft');
+  const before=await snapshot();
+  await secondEval("document.getElementById('graph-clear-current').click();document.getElementById('graph-save').click()");
+  const latest=await snapshot();
+  assert.ok(before.edges.length>0,'fixture must have an edge');
+  assert.equal(latest.edges.length,0,'second tab must persist changed graph');
+  assert.notDeepEqual(latest,before);
+  for(const id of ['graph-save','graph-clear-saved']){
+   await evaluate("document.getElementById("+JSON.stringify(id)+").click()");
+   assert.match(await evaluate("document.getElementById('graph-status').textContent"),/КОНФЛИКТ/);
+   assert.deepEqual(await snapshot(),latest,'stale first tab must preserve second tab data');
+  }
+  await evaluate("document.getElementById('graph-reload').click()");
+  assert.equal(await draftPaths(),0,'first tab must adopt second tab graph');
+  await evaluate("document.getElementById('graph-save').click()");
+  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Сохранено/);
+  console.log('PASS PV-04-020 actual two-tab sequential conflict and recovery');
+ }finally{await call('Target.closeTarget',{targetId:target.targetId})}
  await call('Emulation.clearDeviceMetricsOverride');
  await call('Emulation.setTouchEmulationEnabled',{enabled:false});
  console.log('PASS mobile Chromium: 390px touch viewport, real CDP tap, no graph mutation');
