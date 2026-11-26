@@ -7,6 +7,10 @@ description: Plan, implement, test and report evidence-backed engineering work i
 
 This is a portable skill, **not** a new runtime, agent, scheduler or state authority. It does not replace CORE, product policy, external AES/TAS/SKYNET canons or actual tools. Read only task-relevant references.
 
+## NextCycle continuation
+
+When the owner issues NEXT CYCLE, «Следующий цикл», or an unambiguous continuation request, read `references/nextcycle.md` and apply its RESTORE → RECONCILE → SELECT → PLAN → EXECUTE → VERIFY → COMMIT → CHECKPOINT → REPORT procedure through the existing workflow below. Use current project state and the authorized roadmap; never create a second SSOT, scheduler, executor or runtime. Preserve SHORT/STANDARD/DEEP and mandatory G1–G5 fail closed; UNKNOWN is not GAP. A timer is a trigger, not execution authority. Apply bounded ALBR recovery without bypassing permissions or gates. Unknown ownership, active competing writes or unverified prerequisites block the affected mutation. Report actual evidence and the next eligible step, or STOP/DONE when appropriate. The reference is not a new CORE canon; real behavioral acceptance is separate from static packaging checks.
+
 ## Workflow
 
 1. **RESTORE** — read `CORE/MASTER_PROTOCOL.md`, `CORE/ROUTER.md`, `CORE/AUTHORITY_AND_SSOT.md`; inspect live project HEAD, authorized permissions, existing checkpoint and verified evidence. Missing facts are UNKNOWN.
