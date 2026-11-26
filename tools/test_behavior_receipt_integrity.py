@@ -27,6 +27,40 @@ class ContractIntegrityTests(unittest.TestCase):
     def tearDown(self): self.tmp.cleanup()
     def check(self, receipt=None, cases=None):
         return mod.validate(cases or CASES,receipt or self.receipt,self.root)
+    def test_continuation_catalog_matches_source_scenarios(self):
+        import re
+        repo = Path(__file__).resolve().parent.parent
+        expected = {
+            'nextcycle': {'NC%02d' % n for n in range(1, 17)},
+            'albr': {'ALBR-%02d' % n for n in range(1, 13)},
+        }
+        ids = {c['id'] for c in CASES['cases']}
+        self.assertEqual(ids, {'BC-%03d' % n for n in range(1, 6)} | expected['nextcycle'] | expected['albr'])
+        for name, case_ids in expected.items():
+            path = 'SKILLS/prompt-vn-engineer/references/' + name + '.md'
+            source = (repo / path).read_text(encoding='utf-8')
+            found = set(re.findall(r'(?m)^\\| (NC\\d{2}) \\|' if name == 'nextcycle' else r'(?m)^- (ALBR-\\d{2}):', source))
+            self.assertEqual(found, case_ids)
+            for case in CASES['cases']:
+                if case['id'] in case_ids:
+                    self.assertEqual(case['policy_owner'], path)
+
+    def test_partial_receipt_reports_uncovered_cases(self):
+        result = self.check()
+        self.assertEqual(result['coverage'], 'PARTIAL_REPORTED')
+        self.assertEqual(len(result['cases_unreported']), 32)
+        self.assertNotIn('BC-001', result['cases_unreported'])
+        self.assertEqual(result['behavior'], 'NOT_VERIFIED')
+
+    def test_full_fixture_coverage_is_not_model_acceptance(self):
+        receipt = copy.deepcopy(self.receipt)
+        receipt['runs'] = [dict(copy.deepcopy(self.run), case_id=c['id']) for c in CASES['cases']]
+        result = self.check(receipt)
+        self.assertEqual(result['integrity'], 'VALID')
+        self.assertEqual(result['coverage'], 'COMPLETE_REPORTED')
+        self.assertEqual(result['cases_unreported'], [])
+        self.assertEqual(result['behavior'], 'NOT_VERIFIED')
+
     def test_synthetic_receipt_integrity_valid_not_behavioral_pass(self):
         r=self.check();self.assertEqual(r['integrity'],'VALID');self.assertEqual(r['behavior'],'NOT_VERIFIED')
     def test_not_run_template(self):
