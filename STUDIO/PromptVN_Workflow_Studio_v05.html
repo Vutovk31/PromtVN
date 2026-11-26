@@ -635,4 +635,39 @@ document.getElementById('operation-preview-run').addEventListener('click',()=>{
  const result=previewOperation({operation:select.value});
  document.getElementById('operation-preview-result').textContent=JSON.stringify(result,null,2);
 });
-</script></body></html>
+</script>
+<section id="aci-report-panel" aria-label="ACI — импорт отчёта" style="margin:12px 18px;padding:14px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff;overflow-wrap:anywhere">
+<h3>ACI · Когнитивный контур</h3>
+<p>Локальный просмотр JSON-отчёта Python ACI preflight. Импорт не проверяет подлинность файла, не запускает методы и не меняет граф, полномочия или проект. NOT_VERIFIED / NOT_GRANTED.</p>
+<label for="aci-report-import">Отчёт ACI (JSON, до 8 МиБ)</label>
+<input type="file" id="aci-report-import" accept=".json,application/json">
+<button type="button" id="aci-report-clear">Очистить просмотр</button>
+<p id="aci-report-status" role="status" aria-live="polite">Отчёт не загружен · NOT_RUN</p>
+<div id="aci-methods" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"></div>
+<ul id="aci-requirements"></ul>
+</section>
+<script type="module">
+import {projectACIReport, MAX_REPORT_BYTES} from './aci-report-view.mjs';
+(()=>{
+ const input=document.getElementById('aci-report-import'), status=document.getElementById('aci-report-status');
+ const methods=document.getElementById('aci-methods'), requirements=document.getElementById('aci-requirements');
+ let generation=0;
+ function reset(message){methods.replaceChildren();requirements.replaceChildren();status.textContent=message;}
+ function render(result){
+  if(!result.ok){reset('Отклонено: '+result.code+' · NOT_VERIFIED');return;}
+  reset('IMPORTED_UNVERIFIED · evidence заявлено: '+result.evidence+' · NOT_GRANTED / NOT_VERIFIED');
+  for(const row of result.methods){const el=document.createElement('div');el.style.cssText='padding:8px;border:1px solid #52658a;border-radius:8px';el.textContent=row.method+' · '+row.status;methods.append(el);}
+  for(const row of result.requirements){const el=document.createElement('li');el.textContent=row.id+' · '+(row.mandatory?'MANDATORY':'OPTIONAL')+' · заявлено: '+row.observed+' · review: '+row.review;requirements.append(el);}
+ }
+ input.addEventListener('change',async()=>{
+  const token=++generation,file=input.files?.[0];input.value='';reset('Отчёт не загружен');
+  if(!file)return;
+  if(file.size>MAX_REPORT_BYTES){reset('Отклонено: INVALID_SIZE');return;}
+  try{const text=await file.text();if(token===generation)render(projectACIReport(text));}
+  catch{if(token===generation)reset('Отклонено: INVALID_FILE');}
+ });
+ document.getElementById('aci-report-clear').addEventListener('click',()=>{generation++;input.value='';reset('Отчёт не загружен · NOT_RUN');});
+ reset('Отчёт не загружен · NOT_RUN');
+})();
+</script>
+</body></html>

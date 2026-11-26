@@ -4,7 +4,9 @@ import {createServer} from 'node:http';
 import {readFileSync, mkdtempSync, existsSync, readFileSync as read, rmSync, mkdirSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve, extname} from 'node:path';
-import {spawn} from 'node:child_process';
+import {spawn,execFileSync} from 'node:child_process';
+import {writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 const root=resolve('STUDIO'), profile=mkdtempSync(join(tmpdir(),'promptvn-browser-'));
@@ -55,6 +57,45 @@ try{
  assert.ok(await evaluate("document.getElementById('graph-status')?.textContent.includes('Локальный')"),'Studio module did not initialize');
  const betaDisclosure=await evaluate("(()=>{const e=document.getElementById('beta-disclosure');return {text:e?.textContent?.trim(),visible:!!e && !!e.getClientRects().length,role:e?.getAttribute('role')}})()");
  assert.deepEqual(betaDisclosure,{text:'LOCAL BETA / SIMULATION_ONLY',visible:true,role:'status'},'Local beta simulation limitation must be visible to users');
+ // Generate actual CLI output from a synthetic intent; browser only displays untrusted report.
+ const aciRoot=mkdtempSync(join(tmpdir(),'promptvn-aci-ui-'));
+ try{
+  const text='Create local card', sha=createHash('sha256').update(text).digest('hex');
+  const baseline={schema:'promptvn.aci.intent.v1',project_id:'EXAMPLE',original_prompt:{text,sha256:sha},goal:'Local card',
+   requirements:[{id:'REQ-001',text:'Card',source:'owner fixture',mandatory:true,acceptance:'Reopen card'}],
+   autonomy:{level:'A1',approved:false,prohibited:['change_goal','increase_budget','weaken_security','irreversible_action']}};
+  const candidate={...baseline,task:{id:'TASK-001',requirement_ids:['REQ-001'],status:'NOT_RUN'},evidence:[],
+   method_context:{route_level:'SHORT',risk_level:'LOW',gate_status:'PASS',signals:['PROMPT_PROBLEM'],external_method_ids:[]}};
+  writeFileSync(join(aciRoot,'base.json'),JSON.stringify(baseline));
+  writeFileSync(join(aciRoot,'candidate.json'),JSON.stringify(candidate));
+  const raw=execFileSync('python3',['SKILLS/prompt-vn-engineer/scripts/aci_alignment.py',join(aciRoot,'base.json'),
+   join(aciRoot,'candidate.json'),'--evidence-root',aciRoot,'--source-revision','a'.repeat(40)],{encoding:'utf8'});
+  const importACI=async raw=>evaluate(`(async()=>{
+   const input=document.getElementById('aci-report-import'),transfer=new DataTransfer();
+   transfer.items.add(new File([${JSON.stringify(raw)}],'aci.json',{type:'application/json'}));
+   input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<80;i++){
+    const status=document.getElementById('aci-report-status').textContent;
+    if(status.includes('IMPORTED_UNVERIFIED')||status.includes('Отклонено'))return {status,
+      methods:[...document.querySelectorAll('#aci-methods>div')].map(x=>x.textContent),
+      requirements:document.getElementById('aci-requirements').textContent};
+    await new Promise(r=>setTimeout(r,50));
+   }throw Error('ACI import did not settle');
+  })()`);
+  const storageBefore=await evaluate("JSON.stringify({...localStorage})");
+  const actual=await importACI(raw);
+  assert.match(actual.status,/IMPORTED_UNVERIFIED/);
+  assert.equal(actual.methods.length,11);
+  assert.ok(actual.methods.includes('IMR · REPORTED_PROJECTION'));
+  assert.match(actual.requirements,/REQ-001.*NOT_RUN/);
+  const invalid=await importACI(JSON.stringify({...JSON.parse(raw),authority:'GRANTED'}));
+  assert.match(invalid.status,/Отклонено/);assert.equal(invalid.methods.length,0);
+  await importACI(raw);
+  await evaluate("document.getElementById('aci-report-clear').click()");
+  assert.equal(await evaluate("document.querySelectorAll('#aci-methods>div').length"),0);
+  assert.equal(await evaluate("JSON.stringify({...localStorage})"),storageBefore);
+  console.log('PASS ACI Studio browser: actual Python CLI output, untrusted projection, invalid authority rejection and no storage mutation');
+ }finally{rmSync(aciRoot,{recursive:true,force:true})}
  const snapshot=()=>evaluate("JSON.parse(localStorage.getItem('promptvn.graph-draft.v1')||'null')");
  // Actual UI ordering: move the last node up, then Undo/Redo and restore.
  const beforeOrder=await evaluate("Array.from(document.querySelectorAll('#graph-order-node option')).map(x=>x.value)");

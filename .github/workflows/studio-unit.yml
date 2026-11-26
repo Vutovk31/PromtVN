@@ -71,6 +71,8 @@ jobs:
         env:
           CHROME_BIN: /usr/bin/google-chrome
         run: node STUDIO/studio-browser-acceptance.mjs
+      - name: ACI read-only report view regression
+        run: node STUDIO/aci-report-view.test.mjs
       - name: Studio UI JavaScript and progress contract
         run: node STUDIO/studio-ui-contract.test.mjs
       - name: Behavior case coverage and receipt integrity (offline fixtures only)
