@@ -539,8 +539,125 @@ def strategy_projection(baseline, task, revision, roadmap, expected_digest):
             "execution": "NOT_EXECUTED", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
 
 
+def reengineering_projection(baseline, task, revision, snapshot, anchor, root, strategy, initiatives):
+    """ARE strategic review signals from a separately anchored checkpoint projection."""
+    require(isinstance(anchor, str) and HEX.fullmatch(anchor), "MISSING_TRUSTED_ARE_SNAPSHOT")
+    shape(snapshot, {"schema", "project_id", "task_id", "intent_sha256", "source_revision",
+                     "cycles", "attempts", "signals", "interventions"}, "INVALID_ARE_SNAPSHOT")
+    require(contract_digest(snapshot) == anchor, "ARE_SNAPSHOT_MISMATCH")
+    require(snapshot["schema"] == "promptvn.aci.are.v1" and
+            snapshot["project_id"] == baseline["project_id"] and snapshot["task_id"] == task["id"] and
+            snapshot["intent_sha256"] == contract_digest(baseline) and
+            snapshot["source_revision"] == revision, "ARE_CONTEXT_MISMATCH")
+    used_ids = set()
+
+    def evidence(record):
+        require(identifier(record["id"]) and record["id"] not in used_ids, "DUPLICATE_ARE_RECORD")
+        used_ids.add(record["id"])
+        require(isinstance(record["sha256"], str) and HEX.fullmatch(record["sha256"]) and
+                safe_artifact(root, record["artifact_path"]) == record["sha256"], "ARE_EVIDENCE_MISMATCH")
+
+    def records(name, limit):
+        items = snapshot[name]
+        require(type(items) is list and len(items) <= limit, "INVALID_ARE_RECORDS")
+        return items
+
+    cycles = records("cycles", 50)
+    streak = 0
+    accepted = set()
+    previous_sequence = None
+    for c in cycles:
+        shape(c, {"id", "sequence", "status", "increment_ids", "artifact_path", "sha256"}, "INVALID_ARE_CYCLE")
+        evidence(c)
+        n = c["sequence"]
+        require(type(n) is int and n >= 1 and (previous_sequence is None or n == previous_sequence + 1),
+                "NONCONTIGUOUS_ARE_CYCLES")
+        previous_sequence = n
+        require(c["status"] in ("COMPARABLE_COMPLETED", "WAITING_CI", "EXCLUDED", "UNKNOWN"), "INVALID_ARE_CYCLE_STATUS")
+        increments = c["increment_ids"]
+        require(type(increments) is list and all(identifier(i) for i in increments) and
+                len(set(increments)) == len(increments) and not (set(increments) & accepted),
+                "DUPLICATE_OR_INVALID_ARE_INCREMENT")
+        require(c["status"] == "COMPARABLE_COMPLETED" or not increments, "UNRESOLVED_CYCLE_CLAIMS_INCREMENT")
+        accepted.update(increments)
+        streak = streak + 1 if c["status"] == "COMPARABLE_COMPLETED" and not increments else 0
+    attempts = records("attempts", 50)
+    failures = 0
+    approach = None
+    previous_sequence = None
+    for a in attempts:
+        shape(a, {"id", "sequence", "approach_id", "condition_id", "outcome",
+                  "artifact_path", "sha256"}, "INVALID_ARE_ATTEMPT")
+        evidence(a)
+        n = a["sequence"]
+        require(type(n) is int and n >= 1 and (previous_sequence is None or n == previous_sequence + 1),
+                "NONCONTIGUOUS_ARE_ATTEMPTS")
+        previous_sequence = n
+        require(identifier(a["approach_id"]) and identifier(a["condition_id"]) and
+                a["outcome"] in ("PASS", "FAIL", "UNKNOWN"), "INVALID_ARE_ATTEMPT_STATUS")
+        key = (a["approach_id"], a["condition_id"])
+        failures = (failures + 1 if key == approach else 1) if a["outcome"] == "FAIL" else 0
+        approach = key
+    triggers = []
+    if streak >= 3:
+        triggers.append("STAGNATION_REPORTED")
+    if failures >= 2:
+        triggers.append("REPEATED_FAILURE_REPORTED")
+    signal_kinds = {"BLOCKER_LOOP", "VALUE_DRIFT", "SCOPE_CREEP", "ARCHITECTURE_OVERLOAD",
+                    "DEPENDENCY_LOCK", "EVIDENCE_GAP", "COST_ESCALATION", "REGRESSION_LOOP",
+                    "STRATEGIC_OPPORTUNITY", "OWNER_REQUEST", "SECURITY", "ACCESS"}
+    for s in records("signals", 20):
+        shape(s, {"id", "kind", "reason", "artifact_path", "sha256"}, "INVALID_ARE_SIGNAL")
+        evidence(s)
+        require(s["kind"] in signal_kinds and string(s["reason"]), "INVALID_ARE_SIGNAL_KIND")
+        if s["kind"] not in triggers:
+            triggers.append(s["kind"])
+    # Reuse existing initiative triage; never treat a rejected/deferred option as eligible.
+    choices = {}
+    if initiatives is not None:
+        for i in initiatives["initiatives"]:
+            for opt in i["options"]:
+                choices[(i["initiative_id"], opt["option_id"])] = opt["decision"]
+    options = []
+    seen_options = set()
+    for proposal in records("interventions", 20):
+        shape(proposal, {"initiative_id", "option_id", "level", "adequacy", "preserve_refs",
+                         "reason"}, "INVALID_ARE_INTERVENTION")
+        key = (proposal["initiative_id"], proposal["option_id"])
+        require(all(identifier(x) for x in key) and key in choices and key not in seen_options,
+                "UNRELATED_ARE_INTERVENTION")
+        seen_options.add(key)
+        level = proposal["level"]
+        require(type(level) is int and 0 <= level <= 5 and proposal["adequacy"] in ("PASS", "FAIL", "UNKNOWN") and
+                string(proposal["reason"]), "INVALID_ARE_LEVEL")
+        refs = proposal["preserve_refs"]
+        require(type(refs) is list and bool(refs) and len(refs) <= 100 and all(string(x) for x in refs),
+                "MISSING_ARE_PRESERVATION")
+        options.append({"initiative_id": key[0], "option_id": key[1], "level": level,
+                        "adequacy_reported": proposal["adequacy"], "triage": choices[key],
+                        "owner_review_required": level >= 3, "preserve_refs": list(refs)})
+    eligible = sorted((o for o in options if o["triage"] == "REVIEW" and o["adequacy_reported"] == "PASS"),
+                      key=lambda o: (o["level"], o["initiative_id"], o["option_id"]))
+    stopped = bool({"SECURITY", "ACCESS"} & set(triggers))
+    recommendation = "STOP_AFFECTED_ACTION" if stopped else (
+        "REVIEW_STRATEGY" if triggers else "INSUFFICIENT_OR_NO_TRIGGER_REPORTED")
+    return {"schema": "promptvn.aci.are.projection.v1", "snapshot_sha256": anchor,
+            "triggers_reported": triggers, "comparable_zero_increment_streak": streak,
+            "same_approach_condition_failure_streak": failures,
+            "recommendation": recommendation,
+            "no_change_alternatives": [{"initiative_id": i["initiative_id"],
+                                        "option_id": i["no_change_option_id"]}
+                                       for i in initiatives["initiatives"]] if initiatives else [],
+            "interventions": options,
+            "lowest_reported_adequate_review_option": eligible[0] if eligible and triggers and not stopped else None,
+            "independent_ready_candidates_reported": strategy["independent_ready_candidates_reported"] if strategy else [],
+            "history_status": "REPORTED_NOT_AUTHENTICATED", "phi": None,
+            "retry_authorized": False, "reconfiguration": "NOT_EXECUTED",
+            "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
-             comparison_plan_sha256=None, roadmap_sha256=None):
+             comparison_plan_sha256=None, roadmap_sha256=None, are_snapshot_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
     result = {"schema": "promptvn.aci.preflight.v1", "alignment": "INVALID",
@@ -554,7 +671,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -588,6 +705,9 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
         initiatives = initiative_projection(baseline, task, ev, candidate["initiatives"]) if "initiatives" in candidate else None
         require(("roadmap" in candidate) == (roadmap_sha256 is not None), "ROADMAP_INPUT_PAIR_REQUIRED")
         strategy = strategy_projection(baseline, task, expected_revision, candidate["roadmap"], roadmap_sha256) if "roadmap" in candidate else None
+        require(("are_snapshot" in candidate) == (are_snapshot_sha256 is not None), "ARE_INPUT_PAIR_REQUIRED")
+        are = reengineering_projection(baseline, task, expected_revision, candidate["are_snapshot"],
+                                       are_snapshot_sha256, evidence_root, strategy, initiatives) if "are_snapshot" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -603,6 +723,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["initiative_projection"] = initiatives
         if strategy is not None:
             result["strategy_projection"] = strategy
+        if are is not None:
+            result["are_projection"] = are
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
@@ -637,11 +759,12 @@ def main():
     p.add_argument("--amendment-head")
     p.add_argument("--comparison-plan-sha256")
     p.add_argument("--roadmap-sha256")
+    p.add_argument("--are-snapshot-sha256")
     a = p.parse_args()
     try:
         result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision,
                           load(a.amendments) if a.amendments is not None else None, a.amendment_head,
-                          a.comparison_plan_sha256, a.roadmap_sha256)
+                          a.comparison_plan_sha256, a.roadmap_sha256, a.are_snapshot_sha256)
     except (ValueError, OSError, TypeError, UnicodeError, RecursionError):
         result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))

@@ -218,6 +218,116 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def are_fixture(self):
+        def receipt(ident):
+            data = ident.encode()
+            path = ident + ".txt"
+            (self.root / path).write_bytes(data)
+            return {"id": ident, "artifact_path": path, "sha256": m.digest(data)}
+        cycles = [dict(receipt("C" + str(n)), sequence=n, status="COMPARABLE_COMPLETED",
+                       increment_ids=[]) for n in range(1, 4)]
+        attempts = [dict(receipt("A" + str(n)), sequence=n, approach_id="APPROACH",
+                         condition_id="CONDITION", outcome="FAIL") for n in range(1, 3)]
+        snapshot = {"schema": "promptvn.aci.are.v1", "project_id": "EXAMPLE", "task_id": "TASK-001",
+                    "intent_sha256": m.contract_digest(self.base), "source_revision": REV,
+                    "cycles": cycles, "attempts": attempts, "signals": [], "interventions": []}
+        self.c["are_snapshot"] = snapshot
+        return snapshot, receipt
+
+    def are_check(self, snapshot, anchor=None, **kw):
+        return m.evaluate(self.base, self.c, self.root, REV,
+                          are_snapshot_sha256=anchor or m.contract_digest(snapshot), **kw)
+
+    def test_are_stagnation_and_repeat_failure_are_review_not_retry(self):
+        self.assertNotIn("are_projection", self.check())
+        snapshot, _ = self.are_fixture()
+        p = self.are_check(snapshot)["are_projection"]
+        self.assertEqual(p["triggers_reported"], ["STAGNATION_REPORTED", "REPEATED_FAILURE_REPORTED"])
+        self.assertEqual(p["recommendation"], "REVIEW_STRATEGY")
+        self.assertFalse(p["retry_authorized"])
+        self.assertIsNone(p["phi"])
+        self.assertEqual(p["authority"], "NOT_GRANTED")
+
+    def test_are_pending_excluded_and_changed_condition_break_streaks(self):
+        snapshot, _ = self.are_fixture()
+        for state in ("WAITING_CI", "EXCLUDED", "UNKNOWN"):
+            snapshot["cycles"][1]["status"] = state
+            snapshot["attempts"][1]["condition_id"] = "CHANGED"
+            p = self.are_check(snapshot)["are_projection"]
+            self.assertEqual(p["comparable_zero_increment_streak"], 1)
+            self.assertEqual(p["same_approach_condition_failure_streak"], 1)
+            self.assertEqual(p["triggers_reported"], [])
+
+    def test_are_increment_dedup_and_noncontiguous_history(self):
+        snapshot, _ = self.are_fixture()
+        snapshot["cycles"][0]["increment_ids"] = ["INC-1"]
+        snapshot["cycles"][1]["increment_ids"] = ["INC-1"]
+        self.assertIn("DUPLICATE_OR_INVALID_ARE_INCREMENT", self.are_check(snapshot)["errors"])
+        snapshot["cycles"][1]["increment_ids"] = []
+        snapshot["cycles"][1]["sequence"] = 4
+        self.assertIn("NONCONTIGUOUS_ARE_CYCLES", self.are_check(snapshot)["errors"])
+
+    def test_are_anchor_context_and_tampered_receipts(self):
+        snapshot, _ = self.are_fixture()
+        anchor = m.contract_digest(snapshot)
+        self.assertIn("ARE_INPUT_PAIR_REQUIRED", self.check()["errors"])
+        snapshot["task_id"] = "OTHER"
+        self.assertIn("ARE_SNAPSHOT_MISMATCH", self.are_check(snapshot, anchor)["errors"])
+        self.assertIn("ARE_CONTEXT_MISMATCH", self.are_check(snapshot)["errors"])
+        snapshot["task_id"] = "TASK-001"
+        (self.root / snapshot["cycles"][0]["artifact_path"]).write_bytes(b"changed")
+        self.assertIn("ARE_EVIDENCE_MISMATCH", self.are_check(snapshot)["errors"])
+
+    def test_are_reuses_sae_and_pie_with_minimal_reported_level(self):
+        snapshot, receipt = self.are_fixture()
+        plan = self.roadmap_fixture()
+        item, _, simple = self.initiative_fixture()
+        new = dict(copy.deepcopy(simple), id="NEW", kind="NEW")
+        item["options"].append(new)
+        snapshot["interventions"] = [
+            {"initiative_id": item["id"], "option_id": "NEW", "level": 3,
+             "adequacy": "PASS", "preserve_refs": ["existing-ui"], "reason": "fixture"},
+            {"initiative_id": item["id"], "option_id": simple["id"], "level": 1,
+             "adequacy": "PASS", "preserve_refs": ["existing-ui"], "reason": "fixture"}]
+        p = self.are_check(snapshot, roadmap_sha256=m.contract_digest(plan))["are_projection"]
+        self.assertEqual(p["lowest_reported_adequate_review_option"]["level"], 1)
+        self.assertEqual(p["no_change_alternatives"][0]["option_id"], "KEEP")
+        self.assertIn("DOCS", p["independent_ready_candidates_reported"])
+        simple["gates"]["safety"] = "FAIL"
+        p = self.are_check(snapshot, roadmap_sha256=m.contract_digest(plan))["are_projection"]
+        self.assertTrue(p["lowest_reported_adequate_review_option"]["owner_review_required"])
+        snapshot["signals"] = [dict(receipt("SEC"), kind="SECURITY", reason="fixture")]
+        p = self.are_check(snapshot, roadmap_sha256=m.contract_digest(plan))["are_projection"]
+        self.assertEqual(p["recommendation"], "STOP_AFFECTED_ACTION")
+        self.assertIsNone(p["lowest_reported_adequate_review_option"])
+
+    def test_are_owner_signal_and_pivot_are_not_authority(self):
+        snapshot, receipt = self.are_fixture()
+        snapshot["cycles"] = []
+        snapshot["attempts"] = []
+        snapshot["signals"] = [dict(receipt("OWNER"), kind="OWNER_REQUEST", reason="fixture")]
+        item, _, opt = self.initiative_fixture()
+        snapshot["interventions"] = [{"initiative_id": item["id"], "option_id": opt["id"],
+                                       "level": 5, "adequacy": "PASS", "preserve_refs": ["old"],
+                                       "reason": "fixture"}]
+        p = self.are_check(snapshot)["are_projection"]
+        self.assertEqual(p["triggers_reported"], ["OWNER_REQUEST"])
+        self.assertTrue(p["lowest_reported_adequate_review_option"]["owner_review_required"])
+        self.assertEqual(p["reconfiguration"], "NOT_EXECUTED")
+        snapshot["interventions"][0]["preserve_refs"] = []
+        self.assertIn("MISSING_ARE_PRESERVATION", self.are_check(snapshot)["errors"])
+
+    def test_are_cli(self):
+        snapshot, _ = self.are_fixture()
+        a, b = self.root / "base.json", self.root / "candidate.json"
+        a.write_text(json.dumps(self.base), encoding="utf-8")
+        b.write_text(json.dumps(self.c), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b), "--evidence-root", str(self.root),
+                "--source-revision", REV, "--are-snapshot-sha256", m.contract_digest(snapshot)]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["are_projection"]["acceptance"], "NOT_VERIFIED")
+
     def roadmap_fixture(self):
         def node(tid, effort, status="OPEN", deps=None, priority=1):
             return {"id": tid, "requirement_ids": ["REQ-001"], "status": status,
