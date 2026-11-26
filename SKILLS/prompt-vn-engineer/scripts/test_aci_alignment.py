@@ -218,6 +218,102 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def roadmap_fixture(self):
+        def node(tid, effort, status="OPEN", deps=None, priority=1):
+            return {"id": tid, "requirement_ids": ["REQ-001"], "status": status,
+                    "effort": effort, "dependencies": deps or [], "state_ref": "synthetic-state",
+                    "priority": priority}
+        def edge(tid, kind="HARD"):
+            return {"id": tid, "kind": kind, "reason": "fixture dependency"}
+        plan = {"schema": "promptvn.aci.roadmap.v1", "project_id": "EXAMPLE",
+                "intent_sha256": m.contract_digest(self.base), "source_revision": REV,
+                "decision_ref": "synthetic-plan", "release_requirement_ids": ["REQ-001"],
+                "release_task_ids": ["RELEASE"], "tasks": [
+                    node("TASK-001", 2, "REPORTED_DONE"),
+                    node("API", 5, "BLOCKED"),
+                    node("UI", 3, deps=[edge("TASK-001"), edge("API", "ADVISORY")]),
+                    node("RELEASE", 1, deps=[edge("UI"), edge("API")]),
+                    node("DOCS", 2)]}
+        self.c["roadmap"] = plan
+        return plan
+
+    def roadmap_check(self, plan, anchor=None):
+        return m.evaluate(self.base, self.c, self.root, REV,
+                          roadmap_sha256=anchor or m.contract_digest(plan))
+
+    def test_sae_critical_path_and_independent_work(self):
+        self.assertNotIn("strategy_projection", self.check())
+        plan = self.roadmap_fixture()
+        p = self.roadmap_check(plan)["strategy_projection"]
+        self.assertEqual(p["critical_path"], ["API", "RELEASE"])
+        self.assertEqual(p["remaining_path_effort_units"], 6)
+        self.assertEqual(p["release_blockers_reported"], ["API"])
+        self.assertEqual(p["ready_candidates_reported"], ["UI", "DOCS"])
+        self.assertEqual(p["outside_release_ready_candidates_reported"], ["DOCS"])
+        self.assertEqual(p["authority"], "NOT_GRANTED")
+        self.assertEqual(p["acceptance"], "NOT_VERIFIED")
+
+    def test_sae_unknown_effort_no_invented_path_or_eta(self):
+        plan = self.roadmap_fixture()
+        plan["tasks"][1]["effort"] = None
+        p = self.roadmap_check(plan)["strategy_projection"]
+        self.assertIsNone(p["critical_path"])
+        self.assertIsNone(p["remaining_path_effort_units"])
+        self.assertEqual(p["unknown_release_effort_ids"], ["API"])
+
+    def test_sae_anchor_and_current_context(self):
+        plan = self.roadmap_fixture()
+        anchor = m.contract_digest(plan)
+        self.assertIn("ROADMAP_INPUT_PAIR_REQUIRED", self.check()["errors"])
+        plan["tasks"][1]["status"] = "OPEN"
+        self.assertIn("ROADMAP_DIGEST_MISMATCH", self.roadmap_check(plan, anchor)["errors"])
+        plan["source_revision"] = "b"*40
+        self.assertIn("ROADMAP_CONTEXT_MISMATCH", self.roadmap_check(plan)["errors"])
+
+    def test_sae_rejects_cycles_unknown_edges_and_false_done(self):
+        plan = self.roadmap_fixture()
+        api = plan["tasks"][1]
+        api["dependencies"] = [{"id": "RELEASE", "kind": "HARD", "reason": "cycle"}]
+        self.assertIn("HARD_DEPENDENCY_CYCLE", self.roadmap_check(plan)["errors"])
+        api["dependencies"][0]["id"] = "MISSING"
+        self.assertIn("UNKNOWN_ROADMAP_DEPENDENCY", self.roadmap_check(plan)["errors"])
+        api["dependencies"] = []
+        plan["tasks"][3]["status"] = "REPORTED_DONE"
+        self.assertIn("DONE_WITH_UNRESOLVED_DEPENDENCY", self.roadmap_check(plan)["errors"])
+
+    def test_sae_release_scope_and_mandatory_not_silently_dropped(self):
+        plan = self.roadmap_fixture()
+        extra = dict(self.base["requirements"][0], id="REQ-002")
+        self.base["requirements"].append(extra)
+        self.c["requirements"].append(copy.deepcopy(extra))
+        plan["intent_sha256"] = m.contract_digest(self.base)
+        p = self.roadmap_check(plan)["strategy_projection"]
+        self.assertEqual(p["mandatory_outside_release"], ["REQ-002"])
+        plan["release_requirement_ids"].append("REQ-002")
+        self.assertIn("UNCOVERED_RELEASE_REQUIREMENTS", self.roadmap_check(plan)["errors"])
+
+    def test_sae_hard_blocker_propagation_and_typed_effort(self):
+        plan = self.roadmap_fixture()
+        plan["tasks"][2]["dependencies"][1]["kind"] = "HARD"
+        p = self.roadmap_check(plan)["strategy_projection"]
+        self.assertEqual(p["ready_candidates_reported"], ["DOCS"])
+        self.assertEqual(p["critical_path"], ["API", "UI", "RELEASE"])
+        self.assertEqual(p["remaining_path_effort_units"], 9)
+        plan["tasks"][2]["effort"] = True
+        self.assertIn("INVALID_ROADMAP_EFFORT", self.roadmap_check(plan)["errors"])
+
+    def test_sae_cli(self):
+        plan = self.roadmap_fixture()
+        a, b = self.root / "base.json", self.root / "candidate.json"
+        a.write_text(json.dumps(self.base), encoding="utf-8")
+        b.write_text(json.dumps(self.c), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b),
+                "--evidence-root", str(self.root), "--source-revision", REV,
+                "--roadmap-sha256", m.contract_digest(plan)]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["strategy_projection"]["execution"], "NOT_EXECUTED")
+
     def initiative_fixture(self):
         gates = {"scope": "PASS", "safety": "PASS", "authority": "PASS"}
         base = {"id": "KEEP", "kind": "NO_CHANGE", "description": "Keep current flow",

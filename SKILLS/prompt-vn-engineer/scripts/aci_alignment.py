@@ -433,8 +433,114 @@ def initiative_projection(baseline, task, evidence, initiatives):
             "acceptance": "NOT_VERIFIED"}
 
 
+def strategy_projection(baseline, task, revision, roadmap, expected_digest):
+    """Read-only SAE dependency and effort projection, not a scheduler or acceptance."""
+    require(isinstance(expected_digest, str) and HEX.fullmatch(expected_digest), "MISSING_TRUSTED_ROADMAP")
+    shape(roadmap, {"schema", "project_id", "intent_sha256", "source_revision",
+                    "decision_ref", "release_requirement_ids", "release_task_ids", "tasks"}, "INVALID_ROADMAP")
+    require(contract_digest(roadmap) == expected_digest, "ROADMAP_DIGEST_MISMATCH")
+    require(roadmap["schema"] == "promptvn.aci.roadmap.v1" and
+            roadmap["project_id"] == baseline["project_id"] and
+            roadmap["intent_sha256"] == contract_digest(baseline) and
+            roadmap["source_revision"] == revision, "ROADMAP_CONTEXT_MISMATCH")
+    require(string(roadmap["decision_ref"]), "MISSING_ROADMAP_DECISION")
+    reqs = {r["id"]: r for r in baseline["requirements"]}
+
+    def ids(value, allowed, code):
+        require(type(value) is list and bool(value) and all(identifier(x) for x in value) and
+                len(set(value)) == len(value) and set(value) <= allowed, code)
+        return set(value)
+
+    tasks = roadmap["tasks"]
+    require(type(tasks) is list and 0 < len(tasks) <= 200, "INVALID_ROADMAP_TASKS")
+    by_id, hard, advisory = {}, {}, {}
+    for node in tasks:
+        shape(node, {"id", "requirement_ids", "status", "effort", "dependencies",
+                     "state_ref", "priority"}, "INVALID_ROADMAP_TASK")
+        tid = node["id"]
+        require(identifier(tid) and tid not in by_id, "DUPLICATE_ROADMAP_TASK")
+        ids(node["requirement_ids"], set(reqs), "INVALID_ROADMAP_TRACE")
+        require(node["status"] in ("OPEN", "BLOCKED", "UNKNOWN", "REPORTED_DONE"), "INVALID_ROADMAP_STATUS")
+        require(string(node["state_ref"]), "MISSING_ROADMAP_STATE_REF")
+        require(node["effort"] is None or (type(node["effort"]) is int and 1 <= node["effort"] <= 1000),
+                "INVALID_ROADMAP_EFFORT")
+        require(type(node["priority"]) is int and 0 <= node["priority"] <= 3, "INVALID_ROADMAP_PRIORITY")
+        deps = node["dependencies"]
+        require(type(deps) is list and len(deps) <= 199, "INVALID_ROADMAP_DEPENDENCIES")
+        by_id[tid], hard[tid], advisory[tid] = node, [], []
+        used = set()
+        for dep in deps:
+            shape(dep, {"id", "kind", "reason"}, "INVALID_ROADMAP_DEPENDENCY")
+            did = dep["id"]
+            require(identifier(did) and did != tid and did not in used and
+                    dep["kind"] in ("HARD", "ADVISORY") and string(dep["reason"]), "INVALID_ROADMAP_EDGE")
+            used.add(did)
+            (hard if dep["kind"] == "HARD" else advisory)[tid].append(did)
+    for tid in by_id:
+        require(set(hard[tid] + advisory[tid]) <= set(by_id), "UNKNOWN_ROADMAP_DEPENDENCY")
+    require(task["id"] in by_id and set(task["requirement_ids"]) == set(by_id[task["id"]]["requirement_ids"]),
+            "CURRENT_TASK_ROADMAP_MISMATCH")
+    release = ids(roadmap["release_task_ids"], set(by_id), "INVALID_RELEASE_TASKS")
+    release_reqs = ids(roadmap["release_requirement_ids"], set(reqs), "INVALID_RELEASE_REQUIREMENTS")
+    require(release_reqs <= set().union(*(set(by_id[t]["requirement_ids"]) for t in release)),
+            "UNCOVERED_RELEASE_REQUIREMENTS")
+
+    # Topological order over declared hard dependencies only; advisory edges are review notes.
+    order, pending = [], set(by_id)
+    while pending:
+        available = sorted(t for t in pending if not (set(hard[t]) & pending))
+        require(bool(available), "HARD_DEPENDENCY_CYCLE")
+        order.extend(available)
+        pending.difference_update(available)
+    ancestors = {}
+    for tid in order:
+        ancestors[tid] = set(hard[tid]).union(*(ancestors[d] for d in hard[tid]))
+        if by_id[tid]["status"] == "REPORTED_DONE":
+            require(all(by_id[d]["status"] == "REPORTED_DONE" for d in hard[tid]),
+                    "DONE_WITH_UNRESOLVED_DEPENDENCY")
+    release_closure = release.union(*(ancestors[t] for t in release))
+    blockers = {t for t in by_id if by_id[t]["status"] in ("BLOCKED", "UNKNOWN")}
+    ready = [t for t in order if by_id[t]["status"] == "OPEN" and
+             all(by_id[d]["status"] == "REPORTED_DONE" for d in hard[t])]
+    ready.sort(key=lambda t: (t not in release_closure, by_id[t]["priority"], t))
+    independent = [t for t in ready if not (ancestors[t] & blockers)]
+    missing_effort = sorted(t for t in release_closure if by_id[t]["status"] != "REPORTED_DONE"
+                            and by_id[t]["effort"] is None)
+    path, total = None, None
+    if not missing_effort:
+        longest = {}
+        for tid in order:
+            if tid not in release_closure:
+                continue
+            if by_id[tid]["status"] == "REPORTED_DONE":
+                longest[tid] = (0, ())
+                continue
+            prefix = max((longest[d] for d in hard[tid]), default=(0, ()))
+            longest[tid] = (prefix[0] + by_id[tid]["effort"], prefix[1] + (tid,))
+        total, chosen = max(longest[t] for t in release)
+        path = list(chosen)
+    mandatory = {rid for rid, r in reqs.items() if r["mandatory"]}
+    return {"schema": "promptvn.aci.strategy.projection.v1", "roadmap_sha256": expected_digest,
+            "snapshot_status": "MATCHED_SUPPLIED_ANCHOR", "release_task_ids": sorted(release),
+            "release_requirement_ids": sorted(release_reqs),
+            "mandatory_outside_release": sorted(mandatory - release_reqs),
+            "release_blockers_reported": sorted(release_closure & blockers),
+            "critical_path": path, "remaining_path_effort_units": total,
+            "unknown_release_effort_ids": missing_effort,
+            "effort_status": "UNKNOWN" if missing_effort else "DECLARED_NOT_ELAPSED_TIME",
+            "ready_candidates_reported": ready, "independent_ready_candidates_reported": independent,
+            "outside_release_ready_candidates_reported": [t for t in independent if t not in release_closure],
+            "advisory_edges": [{"task_id": t, "dependency_id": d} for t in sorted(advisory) for d in advisory[t]],
+            "tasks": [{"task_id": t, "status": by_id[t]["status"], "requirement_ids": by_id[t]["requirement_ids"],
+                       "in_release_path": t in release_closure,
+                       "unresolved_hard_dependencies": sorted(d for d in hard[t] if by_id[d]["status"] != "REPORTED_DONE"),
+                       "blocking_ancestors_reported": sorted(ancestors[t] & blockers),
+                       "acceptance": "NOT_VERIFIED"} for t in order],
+            "execution": "NOT_EXECUTED", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
-             comparison_plan_sha256=None):
+             comparison_plan_sha256=None, roadmap_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
     result = {"schema": "promptvn.aci.preflight.v1", "alignment": "INVALID",
@@ -448,7 +554,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -480,6 +586,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             covered.add(e["requirement_id"])
         rows = requirement_projection(baseline, task, ev, candidate.get("reviews", []), expected_revision)
         initiatives = initiative_projection(baseline, task, ev, candidate["initiatives"]) if "initiatives" in candidate else None
+        require(("roadmap" in candidate) == (roadmap_sha256 is not None), "ROADMAP_INPUT_PAIR_REQUIRED")
+        strategy = strategy_projection(baseline, task, expected_revision, candidate["roadmap"], roadmap_sha256) if "roadmap" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -493,6 +601,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["prompt_projection"] = projection
         if initiatives is not None:
             result["initiative_projection"] = initiatives
+        if strategy is not None:
+            result["strategy_projection"] = strategy
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
@@ -526,11 +636,12 @@ def main():
     p.add_argument("--amendments", type=Path)
     p.add_argument("--amendment-head")
     p.add_argument("--comparison-plan-sha256")
+    p.add_argument("--roadmap-sha256")
     a = p.parse_args()
     try:
         result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision,
                           load(a.amendments) if a.amendments is not None else None, a.amendment_head,
-                          a.comparison_plan_sha256)
+                          a.comparison_plan_sha256, a.roadmap_sha256)
     except (ValueError, OSError, TypeError, UnicodeError, RecursionError):
         result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
