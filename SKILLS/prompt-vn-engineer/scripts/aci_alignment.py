@@ -656,6 +656,89 @@ def reengineering_projection(baseline, task, revision, snapshot, anchor, root, s
             "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
 
 
+def counterfactual_projection(baseline, task, revision, roadmap, strategy, initiatives, scenarios):
+    """CFE/RPE: hypothetical dependency change and declared risk review, never mutation."""
+    require(strategy is not None and initiatives is not None, "CFE_REQUIRES_ROADMAP_AND_INITIATIVES")
+    require(type(scenarios) is list and 0 < len(scenarios) <= 20, "INVALID_CFE_SCENARIOS")
+    choices = {(i["initiative_id"], o["option_id"]): o
+               for i in initiatives["initiatives"] for o in i["options"]}
+    categories = {"SECURITY", "PRIVACY", "DATA_RECOVERY", "DEPENDENCY", "REGRESSION"}
+    seen, results = set(), []
+    for scenario in scenarios:
+        shape(scenario, {"initiative_id", "option_id", "hypothesis", "edge_changes", "risks",
+                         "pilot"}, "INVALID_CFE_SCENARIO")
+        key = (scenario["initiative_id"], scenario["option_id"])
+        require(all(identifier(k) for k in key) and key in choices and key not in seen,
+                "UNRELATED_OR_DUPLICATE_CFE_SCENARIO")
+        seen.add(key)
+        require(string(scenario["hypothesis"]), "MISSING_CFE_HYPOTHESIS")
+        changes = scenario["edge_changes"]
+        require(type(changes) is list and len(changes) <= 10, "INVALID_CFE_EDGE_CHANGES")
+        alternate = copy.deepcopy(roadmap)
+        nodes = {n["id"]: n for n in alternate["tasks"]}
+        changed = set()
+        for change in changes:
+            shape(change, {"task_id", "dependency_id", "reason"}, "INVALID_CFE_EDGE_CHANGE")
+            tid, did = change["task_id"], change["dependency_id"]
+            require(identifier(tid) and identifier(did) and tid in nodes and did in nodes
+                    and (tid, did) not in changed and string(change["reason"]), "INVALID_CFE_EDGE_CHANGE")
+            changed.add((tid, did))
+            edges = [e for e in nodes[tid]["dependencies"] if e["id"] == did and e["kind"] == "HARD"]
+            require(len(edges) == 1, "CFE_REQUIRES_EXISTING_HARD_EDGE")
+            edges[0]["kind"] = "ADVISORY"
+            edges[0]["reason"] = change["reason"]
+        # A hypothetical snapshot deliberately does not receive the original trusted anchor.
+        projected = strategy_projection(baseline, task, revision, alternate, contract_digest(alternate))
+        risks = scenario["risks"]
+        require(type(risks) is list and 0 < len(risks) <= 40, "INVALID_CFE_RISK_LIST")
+        risk_ids, covered, unresolved, critical = set(), set(), [], []
+        for risk in risks:
+            shape(risk, {"id", "category", "failure_mode", "impact", "likelihood",
+                         "owner_ref", "mitigation", "detection", "residual", "reason"}, "INVALID_CFE_RISK")
+            rid = risk["id"]
+            require(identifier(rid) and rid not in risk_ids, "DUPLICATE_CFE_RISK")
+            risk_ids.add(rid)
+            require(risk["category"] in categories and
+                    all(string(risk[k]) for k in ("failure_mode", "owner_ref", "mitigation",
+                                                 "detection", "reason")), "INCOMPLETE_CFE_RISK")
+            covered.add(risk["category"])
+            require(risk["impact"] in ("LOW", "MEDIUM", "HIGH", "CRITICAL", "UNKNOWN")
+                    and risk["likelihood"] in ("LOW", "MEDIUM", "HIGH", "UNKNOWN")
+                    and risk["residual"] in ("OPEN", "REPORTED_MITIGATED", "UNKNOWN"), "INVALID_CFE_RISK_LEVEL")
+            if risk["residual"] != "REPORTED_MITIGATED" or "UNKNOWN" in (risk["impact"], risk["likelihood"]):
+                unresolved.append(rid)
+            if risk["impact"] == "CRITICAL" and rid in unresolved:
+                critical.append(rid)
+        missing = sorted(categories - covered)
+        pilot = scenario["pilot"]
+        shape(pilot, {"scope", "success_criterion", "stop_condition", "rollback", "data_class"},
+              "INVALID_CFE_PILOT")
+        require(all(string(pilot[k]) for k in ("scope", "success_criterion", "stop_condition", "rollback")),
+                "INCOMPLETE_CFE_PILOT")
+        require(pilot["data_class"] in ("SYNTHETIC", "UNKNOWN", "REAL"), "INVALID_CFE_PILOT_DATA")
+        triage = choices[key]["decision"]
+        if critical or pilot["data_class"] == "REAL" or triage == "REJECT":
+            decision = "STOP_REVIEW"
+        elif missing or unresolved or pilot["data_class"] == "UNKNOWN" or triage == "DEFER":
+            decision = "DEFER_PENDING_RISK_REVIEW"
+        else:
+            decision = "REVIEW_HYPOTHESIS"
+        results.append({"initiative_id": key[0], "option_id": key[1],
+                        "baseline_effort_units": strategy["remaining_path_effort_units"],
+                        "hypothetical_effort_units": projected["remaining_path_effort_units"],
+                        "baseline_blockers": strategy["release_blockers_reported"],
+                        "hypothetical_blockers": projected["release_blockers_reported"],
+                        "hypothetical_ready": projected["ready_candidates_reported"],
+                        "changed_edges": [dict(c) for c in changes],
+                        "missing_risk_categories": missing, "unresolved_risk_ids": unresolved,
+                        "critical_risk_ids": critical, "decision": decision,
+                        "dependency_change_requires_review": bool(changes),
+                        "pilot_status": "NOT_RUN", "measurement": "NOT_RUN"})
+    return {"schema": "promptvn.aci.cfe_rpe.projection.v1", "scenarios": results,
+            "estimate_status": "HYPOTHETICAL_UNVERIFIED", "execution": "NOT_EXECUTED",
+            "authority": "NOT_GRANTED", "acceptance": "NOT_VERIFIED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
              comparison_plan_sha256=None, roadmap_sha256=None, are_snapshot_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
@@ -671,7 +754,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot", "counterfactuals"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -705,9 +788,23 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
         initiatives = initiative_projection(baseline, task, ev, candidate["initiatives"]) if "initiatives" in candidate else None
         require(("roadmap" in candidate) == (roadmap_sha256 is not None), "ROADMAP_INPUT_PAIR_REQUIRED")
         strategy = strategy_projection(baseline, task, expected_revision, candidate["roadmap"], roadmap_sha256) if "roadmap" in candidate else None
+        counterfactuals = counterfactual_projection(baseline, task, expected_revision, candidate.get("roadmap"),
+                                                   strategy, initiatives, candidate["counterfactuals"]) if "counterfactuals" in candidate else None
+        are_initiatives = initiatives
+        if counterfactuals is not None:
+            # A risk review may narrow ARE recommendations but never grant eligibility.
+            are_initiatives = copy.deepcopy(initiatives)
+            restricted = {(s["initiative_id"], s["option_id"]): s["decision"] for s in counterfactuals["scenarios"]}
+            for item in are_initiatives["initiatives"]:
+                for opt in item["options"]:
+                    decision = restricted.get((item["initiative_id"], opt["option_id"]))
+                    if decision == "STOP_REVIEW":
+                        opt["decision"] = "REJECT"
+                    elif decision == "DEFER_PENDING_RISK_REVIEW" and opt["decision"] == "REVIEW":
+                        opt["decision"] = "DEFER"
         require(("are_snapshot" in candidate) == (are_snapshot_sha256 is not None), "ARE_INPUT_PAIR_REQUIRED")
         are = reengineering_projection(baseline, task, expected_revision, candidate["are_snapshot"],
-                                       are_snapshot_sha256, evidence_root, strategy, initiatives) if "are_snapshot" in candidate else None
+                                       are_snapshot_sha256, evidence_root, strategy, are_initiatives) if "are_snapshot" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -725,6 +822,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["strategy_projection"] = strategy
         if are is not None:
             result["are_projection"] = are
+        if counterfactuals is not None:
+            result["counterfactual_projection"] = counterfactuals
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"

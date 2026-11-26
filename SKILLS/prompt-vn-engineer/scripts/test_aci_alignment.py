@@ -218,6 +218,97 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def counterfactual_fixture(self):
+        plan = self.roadmap_fixture()
+        item, _, opt = self.initiative_fixture()
+        risks = [{"id": "R-" + str(n), "category": cat, "failure_mode": "Fixture failure",
+                  "impact": "HIGH", "likelihood": "LOW", "owner_ref": "fixture-owner",
+                  "mitigation": "Fixture mitigation", "detection": "Fixture test",
+                  "residual": "REPORTED_MITIGATED", "reason": "Fixture only"}
+                 for n, cat in enumerate(("SECURITY", "PRIVACY", "DATA_RECOVERY", "DEPENDENCY", "REGRESSION"))]
+        scenario = {"initiative_id": item["id"], "option_id": opt["id"], "hypothesis": "Dependency might be unnecessary",
+                    "edge_changes": [{"task_id": "RELEASE", "dependency_id": "API", "reason": "Hypothetical local path"}],
+                    "risks": risks, "pilot": {"scope": "Local fixture", "success_criterion": "Same required result",
+                    "stop_condition": "Failure", "rollback": "Restore original plan", "data_class": "SYNTHETIC"}}
+        self.c["counterfactuals"] = [scenario]
+        return plan, scenario, item, opt
+
+    def counterfactual_check(self, plan, **kw):
+        return m.evaluate(self.base, self.c, self.root, REV, roadmap_sha256=m.contract_digest(plan), **kw)
+
+    def test_cfe_hypothetical_path_does_not_mutate_roadmap(self):
+        plan, _, _, _ = self.counterfactual_fixture()
+        old = copy.deepcopy(plan)
+        r = self.counterfactual_check(plan)
+        self.assertEqual(r["errors"], [])
+        p = r["counterfactual_projection"]
+        row = p["scenarios"][0]
+        self.assertEqual(row["baseline_blockers"], ["API"])
+        self.assertEqual(row["hypothetical_blockers"], [])
+        self.assertEqual(row["baseline_effort_units"], 6)
+        self.assertEqual(row["hypothetical_effort_units"], 4)
+        self.assertEqual(row["decision"], "REVIEW_HYPOTHESIS")
+        self.assertEqual(row["measurement"], "NOT_RUN")
+        self.assertEqual(p["authority"], "NOT_GRANTED")
+        self.assertEqual(plan, old)
+
+    def test_cfe_requires_valid_dependency_and_existing_options(self):
+        plan, scenario, _, _ = self.counterfactual_fixture()
+        scenario["edge_changes"][0]["dependency_id"] = "DOCS"
+        self.assertIn("CFE_REQUIRES_EXISTING_HARD_EDGE", self.counterfactual_check(plan)["errors"])
+        scenario["edge_changes"][0]["dependency_id"] = "API"
+        scenario["option_id"] = "KEEP"
+        self.assertIn("UNRELATED_OR_DUPLICATE_CFE_SCENARIO", self.counterfactual_check(plan)["errors"])
+
+    def test_rpe_critical_open_risk_overrides_value_and_critical_path(self):
+        plan, scenario, _, _ = self.counterfactual_fixture()
+        scenario["risks"][0].update(impact="CRITICAL", residual="OPEN")
+        row = self.counterfactual_check(plan)["counterfactual_projection"]["scenarios"][0]
+        self.assertEqual(row["decision"], "STOP_REVIEW")
+        self.assertEqual(row["critical_risk_ids"], ["R-0"])
+
+    def test_rpe_unknown_or_missing_category_defers(self):
+        plan, scenario, _, _ = self.counterfactual_fixture()
+        scenario["risks"].pop()
+        scenario["risks"][0]["likelihood"] = "UNKNOWN"
+        row = self.counterfactual_check(plan)["counterfactual_projection"]["scenarios"][0]
+        self.assertEqual(row["decision"], "DEFER_PENDING_RISK_REVIEW")
+        self.assertEqual(row["missing_risk_categories"], ["REGRESSION"])
+        self.assertEqual(row["unresolved_risk_ids"], ["R-0"])
+
+    def test_rpe_requires_owner_mitigation_and_rollback(self):
+        plan, scenario, _, _ = self.counterfactual_fixture()
+        for field in ("owner_ref", "mitigation", "detection"):
+            old = scenario["risks"][0][field]
+            scenario["risks"][0][field] = ""
+            self.assertIn("INCOMPLETE_CFE_RISK", self.counterfactual_check(plan)["errors"])
+            scenario["risks"][0][field] = old
+        scenario["pilot"]["rollback"] = ""
+        self.assertIn("INCOMPLETE_CFE_PILOT", self.counterfactual_check(plan)["errors"])
+        scenario["pilot"]["rollback"] = "Restore"
+        scenario["pilot"]["data_class"] = "REAL"
+        self.assertEqual(self.counterfactual_check(plan)["counterfactual_projection"]["scenarios"][0]["decision"], "STOP_REVIEW")
+
+    def test_cfe_rpe_narrows_are_selection(self):
+        plan, scenario, item, opt = self.counterfactual_fixture()
+        snapshot, _ = self.are_fixture()
+        snapshot["interventions"] = [{"initiative_id": item["id"], "option_id": opt["id"], "level": 1,
+                                      "adequacy": "PASS", "preserve_refs": ["old"], "reason": "fixture"}]
+        r = self.counterfactual_check(plan, are_snapshot_sha256=m.contract_digest(snapshot))
+        self.assertIsNotNone(r["are_projection"]["lowest_reported_adequate_review_option"])
+        scenario["risks"][0].update(impact="CRITICAL", residual="OPEN")
+        r = self.counterfactual_check(plan, are_snapshot_sha256=m.contract_digest(snapshot))
+        self.assertIsNone(r["are_projection"]["lowest_reported_adequate_review_option"])
+        self.assertEqual(r["initiative_projection"]["initiatives"][0]["options"][0]["decision"], "REVIEW")
+
+    def test_cfe_unknown_effort_and_gate_fail_never_promote(self):
+        plan, scenario, _, opt = self.counterfactual_fixture()
+        plan["tasks"][1]["effort"] = None
+        opt["gates"]["safety"] = "FAIL"
+        row = self.counterfactual_check(plan)["counterfactual_projection"]["scenarios"][0]
+        self.assertIsNone(row["baseline_effort_units"])
+        self.assertEqual(row["decision"], "STOP_REVIEW")
+
     def are_fixture(self):
         def receipt(ident):
             data = ident.encode()
