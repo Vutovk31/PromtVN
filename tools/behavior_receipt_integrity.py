@@ -109,12 +109,17 @@ def validate(cases: dict, receipt: dict, root: Path) -> dict:
                     for j in run['judgments']:
                         if j.get('outcome') not in ('PASS', 'FAIL', 'BLOCKED', 'NOT_RUN') or not j.get('criterion') or not j.get('evidence'):
                             problems.append('review judgment incomplete: '+str(cid))
+    reported = {r.get('case_id') for r in runs if isinstance(r, dict)
+                and isinstance(r.get('case_id'), str) and r.get('case_id') in ids}
+    missing = [cid for cid in ids if cid not in reported]
     return {'integrity': 'INVALID' if problems else 'VALID',
             'behavior': 'NOT_VERIFIED',
             'readiness': 'REQUIRES_INDEPENDENT_REVIEW' if status in ('CAPTURED','REVIEWED') and not problems else 'NOT_RUN_OR_INVALID',
             'problems': problems,
             'cases_defined': len(ids),
-            'runs_reported': len(runs)}
+            'runs_reported': len(runs),
+            'cases_unreported': missing,
+            'coverage': 'INVALID' if problems else ('COMPLETE_REPORTED' if not missing else 'PARTIAL_REPORTED' if reported else 'NOT_RUN')}
 
 
 def main():
