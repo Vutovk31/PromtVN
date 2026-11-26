@@ -20,6 +20,9 @@ REQUIRED = (
     SKILL + "references/progress-report.md",
     SKILL + "references/nextcycle.md",
     SKILL + "references/albr.md",
+    SKILL + "references/aci.md",
+    SKILL + "scripts/aci_alignment.py",
+    SKILL + "scripts/test_aci_alignment.py",
     SKILL + "scripts/validate_skill.py",
     SKILL + "scripts/test_validate_skill.py",
     SKILL + "scripts/build_portable_skill.py",
@@ -30,6 +33,12 @@ REQUIRED = (
     "KNOWLEDGE_SOURCES/SKILL_CATALOG.csv",
 )
 OPTIONAL = (
+    SKILL + "references/aci-source/MASTER_INTEGRATION_PROMPT.md",
+    SKILL + "references/aci-source/ARCHITECTURE.md",
+    SKILL + "references/aci-source/SKILL.md",
+    SKILL + "references/aci-source/BENCHMARK.md",
+    SKILL + "references/aci-source/CONTRACT_EXAMPLE.json",
+    SKILL + "references/aci-source/README.md",
     SKILL + "references/ui-prompt-library.md",
     SKILL + "references/google-ai-studio-ui-design.md",
     SKILL + "references/vercel-react-audit-skills.md",

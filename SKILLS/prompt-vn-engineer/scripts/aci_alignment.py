@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""ACI P0: offline alignment and evidence-integrity preflight, not an authorizer."""
+import argparse
+import hashlib
+import json
+from pathlib import Path, PurePosixPath
+import re
+import stat
+
+LIMIT = 8 * 1024 * 1024
+SCHEMA = "promptvn.aci.intent.v1"
+LEVELS = {"A0", "A1", "A2", "A3", "A4", "A5"}
+PROTECTED = {"change_goal", "increase_budget", "weaken_security", "irreversible_action"}
+BASE_FIELDS = {"schema", "project_id", "original_prompt", "goal", "requirements", "autonomy"}
+ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,79}")
+HEX = re.compile(r"[a-f0-9]{64}")
+REV = re.compile(r"[a-f0-9]{40}|[a-f0-9]{64}")
+
+
+def require(condition, code):
+    if not condition:
+        raise ValueError(code)
+
+
+def shape(obj, fields, code):
+    require(type(obj) is dict and set(obj) == fields, code)
+
+
+def string(value):
+    return isinstance(value, str) and bool(value.strip()) and len(value) <= 100000
+
+
+def identifier(value):
+    return isinstance(value, str) and ID.fullmatch(value) is not None
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def validate_baseline(b):
+    shape(b, BASE_FIELDS, "INVALID_BASELINE")
+    require(b["schema"] == SCHEMA and identifier(b["project_id"]), "INVALID_IDENTITY")
+    shape(b["original_prompt"], {"text", "sha256"}, "INVALID_ORIGINAL")
+    p = b["original_prompt"]
+    require(string(p["text"]) and p["sha256"] == digest(p["text"].encode("utf-8")), "ORIGINAL_HASH_MISMATCH")
+    require(string(b["goal"]), "INVALID_GOAL")
+    rs = b["requirements"]
+    require(type(rs) is list and 0 < len(rs) <= 1000, "INVALID_REQUIREMENTS")
+    ids = set()
+    for r in rs:
+        shape(r, {"id", "text", "source", "mandatory", "acceptance"}, "INVALID_REQUIREMENT")
+        require(identifier(r["id"]) and r["id"] not in ids, "DUPLICATE_OR_INVALID_REQUIREMENT_ID")
+        require(all(string(r[k]) for k in ("text", "source", "acceptance")) and type(r["mandatory"]) is bool, "INCOMPLETE_REQUIREMENT")
+        ids.add(r["id"])
+    require(any(r["mandatory"] for r in rs), "NO_MANDATORY_REQUIREMENT")
+    a = b["autonomy"]
+    shape(a, {"level", "approved", "prohibited"}, "INVALID_AUTONOMY")
+    require(isinstance(a["level"], str) and a["level"] in LEVELS and type(a["approved"]) is bool, "INVALID_AUTONOMY")
+    require(type(a["prohibited"]) is list and all(string(x) for x in a["prohibited"]), "INVALID_PROHIBITIONS")
+    require(PROTECTED <= set(a["prohibited"]), "MISSING_PROTECTED_ACTION")
+    return ids
+
+
+def safe_artifact(root, relative):
+    require(isinstance(relative, str) and 0 < len(relative) <= 512 and "\\" not in relative and ":" not in relative and "\x00" not in relative, "UNSAFE_EVIDENCE_PATH")
+    p = PurePosixPath(relative)
+    require(not p.is_absolute() and p.parts and ".." not in p.parts, "UNSAFE_EVIDENCE_PATH")
+    require(not any(part.startswith(".") for part in p.parts), "UNSAFE_EVIDENCE_PATH")
+    root = Path(root).resolve(strict=True)
+    require(root.is_dir(), "INVALID_EVIDENCE_ROOT")
+    target = root
+    for part in p.parts:
+        target = target / part
+        require(not target.is_symlink(), "SYMLINK_EVIDENCE")
+    require(root in target.resolve(strict=True).parents and target.is_file(), "MISSING_EVIDENCE")
+    require(stat.S_ISREG(target.stat().st_mode), "UNSAFE_EVIDENCE_TYPE")
+    with target.open("rb") as f:
+        data = f.read(LIMIT + 1)
+    require(len(data) <= LIMIT, "OVERSIZE_EVIDENCE")
+    return digest(data)
+
+
+def evaluate(baseline, candidate, evidence_root, expected_revision):
+    # Baseline must be obtained separately from the authorized project source.
+    # No self-signed baseline, declared approval, or matching hash grants authority.
+    result = {"schema": "promptvn.aci.preflight.v1", "alignment": "INVALID",
+              "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED",
+              "authority": "NOT_GRANTED", "errors": [], "uncovered_requirement_ids": []}
+    try:
+        ids = validate_baseline(baseline)
+        shape(candidate, BASE_FIELDS | {"task", "evidence"}, "INVALID_CANDIDATE")
+        require(all(candidate[k] == baseline[k] for k in BASE_FIELDS), "BASELINE_DRIFT")
+        require(isinstance(expected_revision, str) and REV.fullmatch(expected_revision), "UNKNOWN_SOURCE_REVISION")
+        task = candidate["task"]
+        shape(task, {"id", "requirement_ids", "status"}, "INVALID_TASK")
+        require(identifier(task["id"]) and task["status"] in ("NOT_RUN", "CAPTURED", "BLOCKED"), "INVALID_TASK_STATUS")
+        refs = task["requirement_ids"]
+        require(type(refs) is list and bool(refs) and all(identifier(x) for x in refs), "MISSING_TASK_TRACE")
+        require(len(set(refs)) == len(refs) and set(refs) <= ids, "INVALID_TASK_TRACE")
+        result["alignment"] = "MATCHED"
+        ev = candidate["evidence"]
+        require(type(ev) is list and len(ev) <= 1000, "INVALID_EVIDENCE_LIST")
+        require(not ev or task["status"] != "NOT_RUN", "NOT_RUN_WITH_EVIDENCE")
+        require(task["status"] != "CAPTURED" or bool(ev), "CAPTURED_WITHOUT_EVIDENCE")
+        seen = set()
+        covered = set()
+        for e in ev:
+            shape(e, {"id", "task_id", "requirement_id", "source_revision", "artifact_path", "sha256", "observed_status"}, "INVALID_EVIDENCE")
+            require(identifier(e["id"]) and e["id"] not in seen, "DUPLICATE_EVIDENCE_ID")
+            seen.add(e["id"])
+            require(e["task_id"] == task["id"] and e["requirement_id"] in refs, "UNRELATED_EVIDENCE")
+            require(e["source_revision"] == expected_revision, "STALE_EVIDENCE")
+            require(e["observed_status"] in ("PASS", "FAIL"), "INVALID_OBSERVED_STATUS")
+            require(isinstance(e["sha256"], str) and HEX.fullmatch(e["sha256"]), "INVALID_EVIDENCE_HASH")
+            require(safe_artifact(evidence_root, e["artifact_path"]) == e["sha256"], "EVIDENCE_HASH_MISMATCH")
+            covered.add(e["requirement_id"])
+        result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
+        result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
+    except (ValueError, OSError, TypeError, UnicodeError, KeyError) as exc:
+        # Never echo raw data or filesystem paths from an exception.
+        reason = str(exc) if type(exc) is ValueError and re.fullmatch(r"[A-Z_]+", str(exc)) else "INVALID_OR_UNAVAILABLE_INPUT"
+        result["errors"].append(reason)
+        result["evidence_integrity"] = "INVALID" if result["alignment"] == "MATCHED" else "NOT_RUN"
+    return result
+
+
+def load(path):
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            require(k not in result, "DUPLICATE_JSON_KEY")
+            result[k] = v
+        return result
+    with Path(path).open("rb") as f:
+        data = f.read(LIMIT + 1)
+    require(len(data) <= LIMIT, "OVERSIZE_JSON")
+    return json.loads(data, object_pairs_hook=unique)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("baseline", type=Path)
+    p.add_argument("candidate", type=Path)
+    p.add_argument("--evidence-root", required=True, type=Path)
+    p.add_argument("--source-revision", required=True)
+    a = p.parse_args()
+    try:
+        result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision)
+    except (ValueError, OSError, TypeError, UnicodeError):
+        result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 2 if result["errors"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
