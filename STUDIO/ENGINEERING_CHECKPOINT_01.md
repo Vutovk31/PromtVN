@@ -1249,3 +1249,10 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - ALBR: switch to independent SKILL packaging. Existing validator checked only two references. Candidate f314080bd5f6e1d09ae7ab51b78eca170c111a48 validates explicit backtick Markdown paths in entrypoint, resolves CORE from root and others from skill directory, rejects escapes and missing files. Not transitive closure.
 - ACCEPTANCE: intact package passes; missing explicit dependency and path escape must fail. Exact candidate workflow lookup returned no runs; negative tests not executed. Candidate not counted. Cumulative verified implementation count UNKNOWN.
 - NEXT: inspect candidate CI and add targeted negative tests; then portable ZIP builder. Backend/Vercel/Safari not revalidated. No main edits, merge or deployment. Rollback: revert validator and checkpoint commits.
+
+
+## 2026-11-26 — PV-11-007 / PV-09-006 skill dependency regression candidate
+- RESTORE: main a9e56d6140874fd2c98c79806aa10cc634865862; feature f95c2475c3507978d5f84adcce66de7ce215321d. CI #45821272269 SUCCESS; validator source f314080bd5f6e1d09ae7ab51b78eca170c111a48 CI #45821241520 job 139913729207 steps 24/25 SUCCESS.
+- CHANGE: test-only commit 5190057d998215f1c3711fa7192f1a908af4d128 adds targeted missing explicit CORE dependency and existing outside-repository Markdown escape negative tests using temporary directories. No production code change.
+- VERIFY: commit PASS; candidate workflow lookup empty at observation, execution NOT_VERIFIED. No new implementation cycle counted; cumulative UNKNOWN. https://github.com/Vutovk31/PromtVN/commit/5190057d998215f1c3711fa7192f1a908af4d128
+- NEXT: inspect exact candidate CI, fix demonstrated failures, then portable ZIP builder with transitive closure and isolated install. No main/CORE changes or deployment. Rollback: revert test and checkpoint commits.
