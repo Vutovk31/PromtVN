@@ -9,10 +9,13 @@ import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 const root=resolve('STUDIO'), profile=mkdtempSync(join(tmpdir(),'promptvn-browser-'));
 const types={'.html':'text/html; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.js':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8'};
-const server=createServer((req,res)=>{
+// Controlled test-only gate reproduces slow module loading without timing guesses.
+let graphModuleGate=null;
+const server=createServer(async (req,res)=>{
  const url=new URL(req.url,'http://localhost');
  const file=resolve(root,'.'+decodeURIComponent(url.pathname));
  if(!file.startsWith(root+'/')){res.writeHead(403).end();return}
+ if(graphModuleGate && url.pathname==='/graph-editor.mjs') await graphModuleGate.promise;
  try{res.setHeader('Content-Type',types[extname(file)]||'text/plain');res.end(readFileSync(file))}
  catch{res.writeHead(404).end()}
 });
@@ -304,20 +307,37 @@ try{
  // Negative browser acceptance: malformed JSON and a structurally invalid draft must fail closed.
  for(const badDraft of ['{invalid-json',JSON.stringify({schema:'promptvn.task-context.v1',description:'untrusted',scope:{},domains:['unknown-domain']})]){
   await evaluate("localStorage.setItem('promptvn.studio.task-context.v1',"+JSON.stringify(badDraft)+")");
-  await call('Page.reload',{ignoreCache:true});
-  let invalidReady=false;
-  for(let i=0;i<60;i++){
-   invalidReady=await evaluate("(()=>{const s=document.getElementById('taskDraftStatus');return !!s && /повреждён|недоступен/.test(s.textContent)})()");
-   if(invalidReady)break;
+  const oldOrigin=await evaluate('performance.timeOrigin');
+  let release;
+  graphModuleGate={promise:new Promise(resolve=>{release=resolve})};
+  try{
+   await call('Page.reload',{ignoreCache:true});
+   let invalidReady=false;
+   for(let i=0;i<100;i++){
+    invalidReady=await evaluate("(()=>{const s=document.getElementById('taskDraftStatus');return performance.timeOrigin!=="+oldOrigin+" && !!s && /повреждён|недоступен/.test(s.textContent)})()");
+    if(invalidReady)break;
+    await delay(100);
+   }
+   assert.ok(invalidReady,'New document must reject malformed draft while graph module is held');
+   const loading=await evaluate("(()=>({disabled:document.getElementById('route-assess').disabled,flags:document.querySelectorAll('#route-flags select').length,output:document.getElementById('route-assessment').textContent}))()");
+   assert.deepEqual(loading,{disabled:true,flags:0,output:''},'Route assessment must remain unavailable before module initialization');
+   await evaluate("document.getElementById('route-assess').click()");
+   assert.equal(await evaluate("document.getElementById('route-assessment').textContent"),'','Disabled route control cannot assess prematurely');
+  }finally{graphModuleGate=null;release()}
+  let routeReady=false;
+  for(let i=0;i<100;i++){
+   routeReady=await evaluate("performance.timeOrigin!=="+oldOrigin+" && document.readyState==='complete' && document.getElementById('route-assess')?.disabled===false && document.querySelectorAll('#route-flags select[data-route-flag]').length===10");
+   if(routeReady)break;
    await delay(100);
   }
-  assert.ok(invalidReady,'Malformed or untrusted local draft must be rejected after real browser reload');
+  assert.ok(routeReady,'Route module must finish initialization in the new document before assessment');
   const safe=await evaluate("(()=>({text:document.getElementById('taskContext').value,scope:document.querySelector('#task-scope select[data-scope=newProduct]').value,domain:document.querySelector('#task-domains input[data-domain=engineering]').checked,disclosure:document.getElementById('beta-disclosure').textContent.trim()}))()");
   assert.equal(safe.text,'','Invalid draft must not populate task description');
   assert.equal(safe.scope,'unknown','Invalid draft must not grant scope');
   assert.equal(safe.domain,false,'Invalid draft must not select domains');
   assert.equal(safe.disclosure,'LOCAL BETA / SIMULATION_ONLY','Invalid draft must not imply execution');
  }
+ console.log('PASS PV-04-009 browser: route stays disabled during controlled delayed module load and becomes ready after reload');
  await evaluate("localStorage.removeItem('promptvn.studio.task-context.v1')");
 
 
