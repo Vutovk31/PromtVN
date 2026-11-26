@@ -67,6 +67,8 @@ jobs:
         run: node STUDIO/studio-browser-acceptance.mjs
       - name: Studio UI JavaScript and progress contract
         run: node STUDIO/studio-ui-contract.test.mjs
+      - name: Behavior case coverage and receipt integrity (offline fixtures only)
+        run: python3 -m unittest discover -s tools -p 'test_behavior_receipt_integrity.py'
       - name: Validate Prompt VN Skill package
         run: python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
       - name: Skill package regression
