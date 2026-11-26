@@ -57,5 +57,27 @@ class SkillContractTests(unittest.TestCase):
             with patch.object(module, "SKILL", skill):
                 self.assertIn("Missing workflow stage: RECORD", module.validate())
 
+    def test_explicit_missing_dependency_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skill = root / "SKILLS/prompt-vn-engineer/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            skill.write_text(module.SKILL.read_text(encoding="utf-8-sig") +
+                             "\n`CORE/nonexistent-test-dependency.md`\n", encoding="utf-8")
+            with patch.object(module, "ROOT", root), patch.object(module, "SKILL", skill):
+                self.assertIn("Missing skill dependency: CORE/nonexistent-test-dependency.md", module.validate())
+
+    def test_explicit_dependency_escape_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "repo"
+            skill = root / "SKILLS/prompt-vn-engineer/SKILL.md"
+            skill.parent.mkdir(parents=True)
+            outside = root.parent / "outside.md"
+            outside.write_text("outside", encoding="utf-8")
+            skill.write_text(module.SKILL.read_text(encoding="utf-8-sig") +
+                             "\n`../../../outside.md`\n", encoding="utf-8")
+            with patch.object(module, "ROOT", root), patch.object(module, "SKILL", skill):
+                self.assertIn("Dependency escapes repository: ../../../outside.md", module.validate())
+
 if __name__ == "__main__":
     unittest.main()
