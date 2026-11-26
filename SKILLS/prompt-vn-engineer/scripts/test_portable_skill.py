@@ -1,0 +1,84 @@
+import importlib.util
+import io
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+SCRIPT = Path(__file__).with_name("build_portable_skill.py")
+spec = importlib.util.spec_from_file_location("portable_skill", SCRIPT)
+m = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(m)
+
+class PortableSkillTests(unittest.TestCase):
+    def test_clean_install_and_reproducibility(self):
+        first = m.build()
+        self.assertEqual(first, m.build())
+        self.assertEqual(set(m.verify(first)["files"]), set(m.FILES))
+        with tempfile.TemporaryDirectory() as d:
+            with zipfile.ZipFile(io.BytesIO(first)) as z:
+                z.extractall(d)
+            root = Path(d)
+            validator = root / (m.SKILL + "scripts/validate_skill.py")
+            result = subprocess.run([sys.executable, str(validator)], cwd=d,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def fixture(self, root):
+        for name in m.FILES:
+            dest = root / name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(m.ROOT / name, dest)
+
+    def test_missing_dependency(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            (root / "CORE/ROUTER.md").unlink()
+            with self.assertRaisesRegex(ValueError, "Missing dependency"):
+                m.build(root)
+
+    def test_unreviewed_dependency(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            with (root / (m.SKILL + "SKILL.md")).open("a", encoding="utf-8") as f:
+                f.write("\n\x60../../unreviewed.md\x60\n")
+            with self.assertRaisesRegex(ValueError, "Unreviewed entrypoint dependency"):
+                m.build(root)
+
+    def test_symlink(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            p = root / "CORE/ROUTER.md"
+            p.unlink()
+            p.symlink_to(m.ROOT / "CORE/ROUTER.md")
+            with self.assertRaisesRegex(ValueError, "Symlink forbidden"):
+                m.build(root)
+
+    def rewritten(self, extra=None, corrupt=False):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(io.BytesIO(m.build())) as source, zipfile.ZipFile(buf, "w") as target:
+            for name in source.namelist():
+                data = source.read(name)
+                if corrupt and name == "CORE/ROUTER.md":
+                    data += b"tamper"
+                m.entry(target, name, data)
+            if extra:
+                m.entry(target, extra, b"bad")
+        return buf.getvalue()
+
+    def test_corrupted_payload(self):
+        with self.assertRaisesRegex(ValueError, "Integrity mismatch"):
+            m.verify(self.rewritten(corrupt=True))
+
+    def test_traversal_member(self):
+        with self.assertRaisesRegex(ValueError, "Unexpected"):
+            m.verify(self.rewritten(extra="../escape"))
+
+if __name__ == "__main__":
+    unittest.main()
