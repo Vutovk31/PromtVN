@@ -739,6 +739,77 @@ def counterfactual_projection(baseline, task, revision, roadmap, strategy, initi
             "authority": "NOT_GRANTED", "acceptance": "NOT_VERIFIED"}
 
 
+def method_projection(context, rows, are, counterfactuals):
+    """IMR adds advisory methods to a supplied CORE route; never classifies or executes it."""
+    shape(context, {"route_level", "risk_level", "gate_status", "signals",
+                    "external_method_ids"}, "INVALID_METHOD_CONTEXT")
+    require(context["route_level"] in ("SHORT", "STANDARD", "DEEP", "UNKNOWN") and
+            context["risk_level"] in ("LOW", "ELEVATED", "HIGH", "UNKNOWN") and
+            context["gate_status"] in ("PASS", "FAIL", "UNKNOWN"), "INVALID_METHOD_CONTEXT_LEVEL")
+    mapping = {
+        "INTENT_DRIFT": ("IAE", "SAE"),
+        "STAGNATION": ("ARE", "RCA"),
+        "INITIATIVE": ("PIE", "VCE"),
+        "COMPLEX_CHOICE": ("CFE", "RPE"),
+        "DOUBTFUL_RESULT": ("EVE",),
+        "PROMPT_PROBLEM": ("MPE",),
+        "LEARNING": ("KLE",),
+    }
+    declared = context["signals"]
+    require(type(declared) is list and len(declared) <= len(mapping) and
+            all(isinstance(s, str) and s in mapping for s in declared) and
+            len(set(declared)) == len(declared), "INVALID_METHOD_SIGNALS")
+    external = context["external_method_ids"]
+    require(type(external) is list and len(external) <= 20 and all(identifier(x) for x in external)
+            and len(set(external)) == len(external), "INVALID_EXTERNAL_METHODS")
+    selected = {}
+
+    def add(method, reason):
+        reasons = selected.setdefault(method, [])
+        if reason not in reasons:
+            reasons.append(reason)
+
+    for signal in sorted(declared):
+        for method in mapping[signal]:
+            add(method, "DECLARED_" + signal)
+    # Prior validated projections may add a review; declarations cannot suppress them.
+    if any(r["observed_status"] == "FAIL" or r["review_status"] == "REPORTED_FAIL" for r in rows):
+        add("EVE", "REPORTED_REQUIREMENT_FAILURE")
+    if are and are["triggers_reported"]:
+        add("ARE", "REPORTED_ARE_TRIGGER")
+        add("RCA", "REPORTED_ARE_TRIGGER")
+        if "VALUE_DRIFT" in are["triggers_reported"] or "SCOPE_CREEP" in are["triggers_reported"]:
+            add("IAE", "REPORTED_DRIFT")
+            add("SAE", "REPORTED_DRIFT")
+    if counterfactuals:
+        add("CFE", "COUNTERFACTUAL_SUBMITTED")
+        add("RPE", "COUNTERFACTUAL_SUBMITTED")
+    if context["risk_level"] in ("HIGH", "UNKNOWN"):
+        add("RPE", "RISK_REVIEW_REQUIRED")
+        add("EVE", "RISK_REVIEW_REQUIRED")
+    if context["gate_status"] != "PASS":
+        add("EVE", "GATE_REVIEW_REQUIRED")
+    stopped = (context["gate_status"] == "FAIL" or
+               bool(are and are["recommendation"] == "STOP_AFFECTED_ACTION") or
+               bool(counterfactuals and any(s["decision"] == "STOP_REVIEW" for s in counterfactuals["scenarios"])))
+    route_review = (context["route_level"] == "UNKNOWN" or context["risk_level"] == "UNKNOWN" or
+                    (context["risk_level"] == "HIGH" and context["route_level"] != "DEEP"))
+    method_rows = []
+    for method, reasons in selected.items():
+        availability = ("NOT_IMPLEMENTED" if method == "KLE" else
+                        "REFERENCED_SKILL_RUNTIME_UNKNOWN" if method == "RCA" else
+                        "STRUCTURAL_PROJECTION_AVAILABLE")
+        method_rows.append({"method": method, "reasons": reasons, "availability": availability,
+                            "execution": "NOT_EXECUTED"})
+    return {"schema": "promptvn.aci.imr.projection.v1", "core_route_reported": context["route_level"],
+            "core_route_review_required": route_review, "methods": method_rows,
+            "external_methods": [{"method": x, "canon": "UNKNOWN", "execution": "NOT_EXECUTED"} for x in external],
+            "recommendation": "STOP_AFFECTED_ACTION" if stopped else (
+                "RESTORE_OR_REVIEW" if route_review or context["gate_status"] == "UNKNOWN" or external
+                or "KLE" in selected or "RCA" in selected else "ADVISORY_METHOD_SELECTION"),
+            "authority": "NOT_GRANTED", "acceptance": "NOT_VERIFIED", "execution": "NOT_EXECUTED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
              comparison_plan_sha256=None, roadmap_sha256=None, are_snapshot_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
@@ -754,7 +825,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot", "counterfactuals"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot", "counterfactuals", "method_context"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -805,6 +876,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
         require(("are_snapshot" in candidate) == (are_snapshot_sha256 is not None), "ARE_INPUT_PAIR_REQUIRED")
         are = reengineering_projection(baseline, task, expected_revision, candidate["are_snapshot"],
                                        are_snapshot_sha256, evidence_root, strategy, are_initiatives) if "are_snapshot" in candidate else None
+        methods = method_projection(candidate["method_context"], rows, are, counterfactuals) if "method_context" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -824,6 +896,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["are_projection"] = are
         if counterfactuals is not None:
             result["counterfactual_projection"] = counterfactuals
+        if methods is not None:
+            result["method_projection"] = methods
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"

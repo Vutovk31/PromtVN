@@ -218,6 +218,95 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def imr_fixture(self, signals=None):
+        context = {"route_level": "SHORT", "risk_level": "LOW", "gate_status": "PASS",
+                   "signals": signals or [], "external_method_ids": []}
+        self.c["method_context"] = context
+        return context
+
+    def test_imr_simple_task_does_not_load_all_methods(self):
+        self.assertNotIn("method_projection", self.check())
+        self.imr_fixture()
+        p = self.check()["method_projection"]
+        self.assertEqual(p["methods"], [])
+        self.assertEqual(p["core_route_reported"], "SHORT")
+        self.assertEqual(p["authority"], "NOT_GRANTED")
+        self.assertEqual(p["execution"], "NOT_EXECUTED")
+
+    def test_imr_mapping_and_reason_dedup(self):
+        context = self.imr_fixture()
+        mapping = {"INTENT_DRIFT": ["IAE", "SAE"], "STAGNATION": ["ARE", "RCA"],
+                   "INITIATIVE": ["PIE", "VCE"], "COMPLEX_CHOICE": ["CFE", "RPE"],
+                   "DOUBTFUL_RESULT": ["EVE"], "PROMPT_PROBLEM": ["MPE"], "LEARNING": ["KLE"]}
+        for signal, methods in mapping.items():
+            with self.subTest(signal=signal):
+                context["signals"] = [signal]
+                p = self.check()["method_projection"]
+                self.assertEqual([r["method"] for r in p["methods"]], methods)
+                self.assertTrue(all(r["reasons"] == ["DECLARED_" + signal] for r in p["methods"]))
+        context["signals"] = ["DOUBTFUL_RESULT"]
+        self.capture()
+        self.c["evidence"][0]["observed_status"] = "FAIL"
+        rows = self.check()["method_projection"]["methods"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["reasons"], ["DECLARED_DOUBTFUL_RESULT", "REPORTED_REQUIREMENT_FAILURE"])
+
+    def test_imr_unknown_canon_and_unimplemented_learning(self):
+        context = self.imr_fixture(["STAGNATION", "LEARNING"])
+        context["external_method_ids"] = ["MAESTRO", "AES"]
+        p = self.check()["method_projection"]
+        by_id = {r["method"]: r for r in p["methods"]}
+        self.assertEqual(by_id["KLE"]["availability"], "NOT_IMPLEMENTED")
+        self.assertEqual(by_id["RCA"]["availability"], "REFERENCED_SKILL_RUNTIME_UNKNOWN")
+        self.assertTrue(all(r["canon"] == "UNKNOWN" for r in p["external_methods"]))
+        self.assertEqual(p["recommendation"], "RESTORE_OR_REVIEW")
+
+    def test_imr_risk_and_gates_do_not_reclassify_route(self):
+        context = self.imr_fixture()
+        context["risk_level"] = "HIGH"
+        p = self.check()["method_projection"]
+        self.assertEqual(p["core_route_reported"], "SHORT")
+        self.assertTrue(p["core_route_review_required"])
+        self.assertEqual([r["method"] for r in p["methods"]], ["RPE", "EVE"])
+        context["gate_status"] = "FAIL"
+        self.assertEqual(self.check()["method_projection"]["recommendation"], "STOP_AFFECTED_ACTION")
+        context.update(route_level="UNKNOWN", risk_level="UNKNOWN", gate_status="UNKNOWN")
+        self.assertEqual(self.check()["method_projection"]["recommendation"], "RESTORE_OR_REVIEW")
+
+    def test_imr_derived_are_and_risk_stop_override_context(self):
+        self.imr_fixture()
+        plan, scenario, _, _ = self.counterfactual_fixture()
+        snapshot, receipt = self.are_fixture()
+        snapshot["signals"] = [dict(receipt("DRIFT"), kind="VALUE_DRIFT", reason="fixture")]
+        scenario["risks"][0].update(impact="CRITICAL", residual="OPEN")
+        r = self.counterfactual_check(plan, are_snapshot_sha256=m.contract_digest(snapshot))
+        p = r["method_projection"]
+        self.assertEqual(p["recommendation"], "STOP_AFFECTED_ACTION")
+        self.assertEqual({x["method"] for x in p["methods"]}, {"ARE", "RCA", "IAE", "SAE", "CFE", "RPE"})
+
+    def test_imr_rejects_injected_method_and_bad_scope(self):
+        context = self.imr_fixture(["UNAUTHORIZED_EXECUTOR"])
+        self.assertIn("INVALID_METHOD_SIGNALS", self.check()["errors"])
+        context["signals"] = ["INITIATIVE", "INITIATIVE"]
+        self.assertIn("INVALID_METHOD_SIGNALS", self.check()["errors"])
+        context["signals"] = []
+        context["route_level"] = "SUPER"
+        self.assertIn("INVALID_METHOD_CONTEXT_LEVEL", self.check()["errors"])
+        context["route_level"] = "SHORT"
+        context["external_method_ids"] = ["../secret"]
+        self.assertIn("INVALID_EXTERNAL_METHODS", self.check()["errors"])
+
+    def test_imr_cli_is_advisory(self):
+        self.imr_fixture(["PROMPT_PROBLEM"])
+        a, b = self.root / "base.json", self.root / "candidate.json"
+        a.write_text(json.dumps(self.base), encoding="utf-8")
+        b.write_text(json.dumps(self.c), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b), "--evidence-root",
+                str(self.root), "--source-revision", REV]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["method_projection"]["authority"], "NOT_GRANTED")
+
     def counterfactual_fixture(self):
         plan = self.roadmap_fixture()
         item, _, opt = self.initiative_fixture()
