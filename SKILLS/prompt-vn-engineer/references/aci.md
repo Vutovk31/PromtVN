@@ -1,6 +1,6 @@
 # ACI — P0 integration candidate (IAE + EVE)
  
-Owner request 2026-11-26: integrate ACI into existing Prompt VN. Original six-file package preserved under aci-source/ as source material (not active authority). SHA256 of uploaded ZIP: d675eb487bbb15c2e697afc603dbad602fc06497eacd88a6db81c7573c12d33d. Full 150 requirements in [owner master specification](aci-source/MASTER_INTEGRATION_PROMPT.md). Do not load all material every cycle.
+Owner request 2026-11-26: integrate ACI into existing Prompt VN. Original six-file package preserved under aci-source/ as source material (not active authority). SHA256 of uploaded ZIP: d675eb487bbb15c2e697afc603dbad602fc06497eacd88a6db81c7573c12d33d. Full 150 requirements in [owner master specification](aci-source/MASTER_INTEGRATION_PROMPT.md). Two additional long owner concept exports were reviewed; their SHA256 values are 20f403d5ccdd8b55d170725963909d75b6e930180da6d00a855f0e0fd6daee50 and c607c640beb599fd45d01fd6924862a9c8f2350bb3022bb22933629f97fb6532. They remain original user attachments; the compact six-file package is the implementation source for this slice, not a replacement for the longer contextual documents. Do not load all material every cycle.
 
 ## Authority and scope
 

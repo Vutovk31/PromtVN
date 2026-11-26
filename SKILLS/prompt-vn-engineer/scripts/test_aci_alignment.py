@@ -57,6 +57,14 @@ class AlignmentTests(unittest.TestCase):
                 self.assertIn("BASELINE_DRIFT", self.check()["errors"])
                 self.c[k] = old
 
+    def test_boolean_numeric_alias_is_not_same_contract(self):
+        self.c["requirements"][0]["mandatory"] = 1
+        self.assertIn("BASELINE_DRIFT", self.check()["errors"])
+        self.c = copy.deepcopy(self.base)
+        self.c.update(task={"id": "TASK-001", "requirement_ids": ["REQ-001"], "status": "NOT_RUN"}, evidence=[])
+        self.c["autonomy"]["approved"] = 0
+        self.assertIn("BASELINE_DRIFT", self.check()["errors"])
+
     def test_unknown_or_missing_task_link(self):
         for refs in [[], ["REQ-999"], ["REQ-001", "REQ-001"]]:
             with self.subTest(refs=refs):

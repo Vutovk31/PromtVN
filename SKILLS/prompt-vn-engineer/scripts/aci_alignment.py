@@ -90,7 +90,10 @@ def evaluate(baseline, candidate, evidence_root, expected_revision):
     try:
         ids = validate_baseline(baseline)
         shape(candidate, BASE_FIELDS | {"task", "evidence"}, "INVALID_CANDIDATE")
-        require(all(candidate[k] == baseline[k] for k in BASE_FIELDS), "BASELINE_DRIFT")
+        # Compare JSON types as well as values (Python True == 1).
+        immutable = {k: candidate[k] for k in BASE_FIELDS}
+        require(json.dumps(immutable, sort_keys=True, ensure_ascii=True) ==
+                json.dumps(baseline, sort_keys=True, ensure_ascii=True), "BASELINE_DRIFT")
         require(isinstance(expected_revision, str) and REV.fullmatch(expected_revision), "UNKNOWN_SOURCE_REVISION")
         task = candidate["task"]
         shape(task, {"id", "requirement_ids", "status"}, "INVALID_TASK")
@@ -117,7 +120,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision):
             covered.add(e["requirement_id"])
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
-    except (ValueError, OSError, TypeError, UnicodeError, KeyError) as exc:
+    except (ValueError, OSError, TypeError, UnicodeError, KeyError, RecursionError) as exc:
         # Never echo raw data or filesystem paths from an exception.
         reason = str(exc) if type(exc) is ValueError and re.fullmatch(r"[A-Z_]+", str(exc)) else "INVALID_OR_UNAVAILABLE_INPUT"
         result["errors"].append(reason)
@@ -147,7 +150,7 @@ def main():
     a = p.parse_args()
     try:
         result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision)
-    except (ValueError, OSError, TypeError, UnicodeError):
+    except (ValueError, OSError, TypeError, UnicodeError, RecursionError):
         result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     return 2 if result["errors"] else 0
