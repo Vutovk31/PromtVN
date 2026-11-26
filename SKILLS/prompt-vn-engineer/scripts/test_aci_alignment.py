@@ -218,6 +218,92 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def initiative_fixture(self):
+        gates = {"scope": "PASS", "safety": "PASS", "authority": "PASS"}
+        base = {"id": "KEEP", "kind": "NO_CHANGE", "description": "Keep current flow",
+                "reuse_ref": None, "assumptions": [],
+                "estimates": dict(benefit=0, effort=0, risk=1, maintenance=1, migration=0, delay=0),
+                "gates": copy.deepcopy(gates)}
+        simple = dict(copy.deepcopy(base), id="SIMPLE", kind="SIMPLE", description="Improve card search")
+        simple["estimates"].update(benefit=2, effort=1)
+        item = {"id": "IDEA-001", "kind": "OPTIONAL", "requirement_ids": ["REQ-001"],
+                "user_journey": "Open client card", "problem": "Slow discovery",
+                "reuse_check": "NOT_FOUND", "options": [base, simple], "evidence_ids": []}
+        self.c["initiatives"] = [item]
+        return item, base, simple
+
+    def initiative_result(self):
+        return self.check()["initiative_projection"]["initiatives"][0]["options"][0]
+
+    def test_pie_vce_review_never_grants_authority(self):
+        self.assertNotIn("initiative_projection", self.check())
+        self.initiative_fixture()
+        r = self.check()["initiative_projection"]
+        self.assertEqual(r["initiatives"][0]["options"][0]["decision"], "REVIEW")
+        self.assertEqual(r["authority"], "NOT_GRANTED")
+        self.assertEqual(r["execution"], "NOT_EXECUTED")
+        self.assertEqual(r["estimate_status"], "DECLARED_UNCALIBRATED")
+
+    def test_pie_vce_gate_failure_and_delay_dominate_benefit(self):
+        _, _, opt = self.initiative_fixture()
+        opt["estimates"]["benefit"] = 3
+        opt["gates"]["safety"] = "FAIL"
+        self.assertEqual(self.initiative_result()["decision"], "REJECT")
+        opt["gates"]["safety"] = "PASS"
+        opt["estimates"]["delay"] = 1
+        self.assertEqual(self.initiative_result()["reason"], "FIRST_RESULT_DELAY")
+
+    def test_pie_vce_no_change_dominance_and_unknown(self):
+        _, _, opt = self.initiative_fixture()
+        opt["estimates"]["benefit"] = -1
+        self.assertEqual(self.initiative_result()["reason"], "DOMINATED_BY_NO_CHANGE")
+        opt["estimates"]["risk"] = None
+        self.assertIn("UNKNOWN_ESTIMATE_REQUIRES_ASSUMPTION", self.check()["errors"])
+        opt["assumptions"] = ["Risk not measured"]
+        self.assertEqual(self.initiative_result()["decision"], "REVIEW")
+
+    def test_pie_vce_requires_no_change_simple_and_reuse(self):
+        item, base, opt = self.initiative_fixture()
+        item["reuse_check"] = "AVAILABLE"
+        self.assertIn("MISSING_REUSE_OPTION", self.check()["errors"])
+        opt.update(kind="REUSE", reuse_ref="existing-card-search")
+        self.assertEqual(self.check()["errors"], [])
+        base["kind"] = "NEW"
+        self.assertIn("MISSING_SIMPLE_OR_NO_CHANGE", self.check()["errors"])
+
+    def test_pie_vce_rejects_invalid_scope_and_typed_estimates(self):
+        item, _, opt = self.initiative_fixture()
+        opt["estimates"]["effort"] = True
+        self.assertIn("INVALID_ORDINAL_ESTIMATE", self.check()["errors"])
+        opt["estimates"]["effort"] = 1
+        item["requirement_ids"] = ["REQ-999"]
+        self.assertIn("INVALID_INITIATIVE_TRACE", self.check()["errors"])
+        extra = dict(self.base["requirements"][0], id="REQ-002")
+        self.base["requirements"].append(extra)
+        self.c["requirements"].append(copy.deepcopy(extra))
+        item["requirement_ids"] = ["REQ-002"]
+        self.assertEqual(self.initiative_result()["decision"], "DEFER")
+
+    def test_pie_vce_required_fix_needs_failed_mandatory_receipt(self):
+        item, _, opt = self.initiative_fixture()
+        item["kind"] = "REQUIRED_FIX"
+        self.assertEqual(self.initiative_result()["reason"], "REQUIRED_FIX_NOT_SUBSTANTIATED")
+        self.capture()
+        item["evidence_ids"] = ["EV-001"]
+        self.c["evidence"][0]["observed_status"] = "FAIL"
+        opt["estimates"]["delay"] = 1
+        self.assertEqual(self.initiative_result()["reason"], "REPORTED_MANDATORY_FAILURE")
+        item["evidence_ids"] = ["FAKE"]
+        self.assertIn("INVALID_INITIATIVE_EVIDENCE", self.check()["errors"])
+
+    def test_pie_vce_invalid_baseline_and_duplicate_ids(self):
+        item, base, opt = self.initiative_fixture()
+        base["estimates"]["effort"] = 1
+        self.assertIn("INVALID_NO_CHANGE_BASELINE", self.check()["errors"])
+        base["estimates"]["effort"] = 0
+        opt["id"] = base["id"]
+        self.assertIn("DUPLICATE_INITIATIVE_OPTION", self.check()["errors"])
+
     def comparison_fixture(self):
         history, v = self.prompt_fixture()
         latest = dict(v, id="P2-V2", sequence=2, previous_sha256=m.contract_digest(v), text="Plan and test")

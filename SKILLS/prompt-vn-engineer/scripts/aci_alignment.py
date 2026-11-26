@@ -327,6 +327,112 @@ def compare_prompts(history, task, comparison, expected_plan, root):
             "rollback": "NOT_EXECUTED", "behavior": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
 
 
+def initiative_projection(baseline, task, evidence, initiatives):
+    """PIE/VCE triage of declared estimates; no automatic acceptance or execution."""
+    require(type(initiatives) is list and len(initiatives) <= 20, "INVALID_INITIATIVE_LIST")
+    reqs = {r["id"]: r for r in baseline["requirements"]}
+    scope = set(task["requirement_ids"])
+    receipts = {e["id"]: e for e in evidence}
+    metrics = ("benefit", "effort", "risk", "maintenance", "migration", "delay")
+    seen = set()
+    rows = []
+
+    def dominates(a, b):
+        if any(a[k] is None or b[k] is None for k in metrics):
+            return False
+        return (a["benefit"] >= b["benefit"] and
+                all(a[k] <= b[k] for k in metrics[1:]) and a != b)
+
+    for item in initiatives:
+        shape(item, {"id", "kind", "requirement_ids", "user_journey", "problem",
+                     "reuse_check", "options", "evidence_ids"}, "INVALID_INITIATIVE")
+        ident = item["id"]
+        require(identifier(ident) and ident not in seen, "DUPLICATE_INITIATIVE")
+        seen.add(ident)
+        require(item["kind"] in ("OPTIONAL", "REQUIRED_FIX") and
+                all(string(item[k]) for k in ("user_journey", "problem")), "INVALID_INITIATIVE_CONTEXT")
+        refs = item["requirement_ids"]
+        require(type(refs) is list and bool(refs) and all(identifier(r) for r in refs) and
+                len(set(refs)) == len(refs) and set(refs) <= set(reqs), "INVALID_INITIATIVE_TRACE")
+        evidence_ids = item["evidence_ids"]
+        require(type(evidence_ids) is list and all(identifier(e) for e in evidence_ids) and
+                len(set(evidence_ids)) == len(evidence_ids) and
+                all(e in receipts and receipts[e]["requirement_id"] in refs for e in evidence_ids),
+                "INVALID_INITIATIVE_EVIDENCE")
+        required_fix_reported = item["kind"] == "REQUIRED_FIX" and any(
+            receipts[e]["observed_status"] == "FAIL" and reqs[receipts[e]["requirement_id"]]["mandatory"]
+            for e in evidence_ids)
+        require(item["reuse_check"] in ("AVAILABLE", "NOT_FOUND", "UNKNOWN"), "INVALID_REUSE_CHECK")
+        options = item["options"]
+        require(type(options) is list and 2 <= len(options) <= 8, "INVALID_INITIATIVE_OPTIONS")
+        by_id = {}
+        no_change = []
+        kinds = set()
+        for opt in options:
+            shape(opt, {"id", "kind", "description", "reuse_ref", "assumptions",
+                        "estimates", "gates"}, "INVALID_INITIATIVE_OPTION")
+            oid = opt["id"]
+            require(identifier(oid) and oid not in by_id, "DUPLICATE_INITIATIVE_OPTION")
+            require(opt["kind"] in ("NO_CHANGE", "SIMPLE", "REUSE", "NEW") and
+                    string(opt["description"]), "INVALID_OPTION_KIND")
+            kinds.add(opt["kind"])
+            require(string(opt["reuse_ref"]) if opt["kind"] == "REUSE" else opt["reuse_ref"] is None,
+                    "INVALID_REUSE_REFERENCE")
+            require(type(opt["assumptions"]) is list and len(opt["assumptions"]) <= 30 and
+                    all(string(x) and len(x) <= 1000 for x in opt["assumptions"]), "INVALID_OPTION_ASSUMPTIONS")
+            est = opt["estimates"]
+            shape(est, set(metrics), "INVALID_OPTION_ESTIMATES")
+            for k in metrics:
+                v = est[k]
+                require(v is None or (type(v) is int and (-3 if k == "benefit" else 0) <= v <= 3),
+                        "INVALID_ORDINAL_ESTIMATE")
+            require(not any(v is None for v in est.values()) or bool(opt["assumptions"]),
+                    "UNKNOWN_ESTIMATE_REQUIRES_ASSUMPTION")
+            gates = opt["gates"]
+            shape(gates, {"scope", "safety", "authority"}, "INVALID_OPTION_GATES")
+            require(all(v in ("PASS", "FAIL", "UNKNOWN") for v in gates.values()), "INVALID_OPTION_GATE")
+            if opt["kind"] == "NO_CHANGE":
+                require(all(type(est[k]) is int and est[k] == 0 for k in
+                            ("benefit", "effort", "migration", "delay")), "INVALID_NO_CHANGE_BASELINE")
+                no_change.append(opt)
+            by_id[oid] = opt
+        require(len(no_change) == 1 and bool(kinds & {"SIMPLE", "REUSE"}), "MISSING_SIMPLE_OR_NO_CHANGE")
+        require(item["reuse_check"] != "AVAILABLE" or "REUSE" in kinds, "MISSING_REUSE_OPTION")
+        base = no_change[0]
+        assessed = []
+        for opt in options:
+            if opt["kind"] == "NO_CHANGE":
+                continue
+            est, gates = opt["estimates"], opt["gates"]
+            if "FAIL" in gates.values():
+                decision, reason = "REJECT", "REPORTED_GATE_FAIL"
+            elif not set(refs) <= scope:
+                decision, reason = "DEFER", "OUTSIDE_CURRENT_TASK"
+            elif item["kind"] == "OPTIONAL" and est["delay"] is not None and est["delay"] > 0:
+                decision, reason = "DEFER", "FIRST_RESULT_DELAY"
+            elif "UNKNOWN" in gates.values() or item["reuse_check"] == "UNKNOWN" or any(
+                    v is None for v in est.values()) or any(v is None for v in base["estimates"].values()):
+                decision, reason = "REVIEW", "UNRESOLVED_ESTIMATE_OR_GATE"
+            elif required_fix_reported:
+                decision, reason = "REVIEW", "REPORTED_MANDATORY_FAILURE"
+            elif item["kind"] == "REQUIRED_FIX":
+                decision, reason = "REVIEW", "REQUIRED_FIX_NOT_SUBSTANTIATED"
+            elif all(v == "PASS" for v in base["gates"].values()) and dominates(base["estimates"], est):
+                decision, reason = "REJECT", "DOMINATED_BY_NO_CHANGE"
+            elif est["benefit"] <= 0 and not dominates(est, base["estimates"]):
+                decision, reason = "DEFER", "NO_DECLARED_POSITIVE_VALUE"
+            else:
+                decision, reason = "REVIEW", "VALUE_TRADEOFF_REQUIRES_REVIEW"
+            assessed.append({"option_id": opt["id"], "decision": decision, "reason": reason,
+                             "estimates": copy.deepcopy(est)})
+        rows.append({"initiative_id": ident, "kind": item["kind"], "requirement_ids": list(refs),
+                     "required_fix_reported": required_fix_reported, "no_change_option_id": base["id"],
+                     "options": assessed, "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"})
+    return {"schema": "promptvn.aci.initiative.projection.v1", "estimate_status": "DECLARED_UNCALIBRATED",
+            "initiatives": rows, "execution": "NOT_EXECUTED", "authority": "NOT_GRANTED",
+            "acceptance": "NOT_VERIFIED"}
+
+
 def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
              comparison_plan_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
@@ -342,7 +448,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -373,6 +479,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             require(safe_artifact(evidence_root, e["artifact_path"]) == e["sha256"], "EVIDENCE_HASH_MISMATCH")
             covered.add(e["requirement_id"])
         rows = requirement_projection(baseline, task, ev, candidate.get("reviews", []), expected_revision)
+        initiatives = initiative_projection(baseline, task, ev, candidate["initiatives"]) if "initiatives" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -384,6 +491,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
                 projection["comparison"] = comparison["comparison"]
                 projection["comparison_result"] = comparison
             result["prompt_projection"] = projection
+        if initiatives is not None:
+            result["initiative_projection"] = initiatives
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
