@@ -121,6 +121,95 @@ class AlignmentTests(unittest.TestCase):
         self.c["evidence"][0]["artifact_path"] = "alias.txt"
         self.assertIn("SYMLINK_EVIDENCE", self.check()["errors"])
 
+    def amendment_fixture(self):
+        req = {"id": "REQ-002", "text": "Search", "source": "owner clarification",
+               "mandatory": True, "acceptance": "Find card"}
+        root_hash = m.contract_digest(self.base)
+        item = {"id": "AMD-001", "sequence": 1, "previous_sha256": root_hash,
+                "owner_decision_ref": "synthetic-owner-decision", "reason": "Clarify search",
+                "requirements_added": [req]}
+        chain = {"schema": "promptvn.aci.amendments.v1", "project_id": "EXAMPLE",
+                 "baseline_sha256": root_hash, "amendments": [item]}
+        self.c["requirements"].append(copy.deepcopy(req))
+        self.c["task"]["requirement_ids"] = ["REQ-002"]
+        return chain, m.contract_digest(item)
+
+    def test_additive_amendment_preserves_original_and_authority(self):
+        chain, head = self.amendment_fixture()
+        snapshot = copy.deepcopy(self.base)
+        r = m.evaluate(self.base, self.c, self.root, REV, chain, head)
+        self.assertEqual(r["errors"], [])
+        self.assertEqual(r["amendment_integrity"], "MATCHED_TRUSTED_HEAD")
+        self.assertEqual(r["alignment"], "MATCHED")
+        self.assertEqual(r["uncovered_requirement_ids"], ["REQ-002"])
+        self.assertEqual(r["acceptance"], "NOT_VERIFIED")
+        self.assertEqual(r["authority"], "NOT_GRANTED")
+        self.assertEqual(self.base, snapshot)
+
+    def test_amendments_require_independent_head_and_candidate_match(self):
+        chain, head = self.amendment_fixture()
+        self.assertIn("AMENDMENT_INPUT_PAIR_REQUIRED",
+                      m.evaluate(self.base, self.c, self.root, REV, chain)["errors"])
+        self.assertIn("AMENDMENT_HEAD_MISMATCH",
+                      m.evaluate(self.base, self.c, self.root, REV, chain, "f" * 64)["errors"])
+        self.assertIn("BASELINE_DRIFT", self.check()["errors"])
+        self.c["goal"] = "Build ERP"
+        self.assertIn("BASELINE_DRIFT", m.evaluate(self.base, self.c, self.root, REV, chain, head)["errors"])
+
+    def test_tampered_chain_and_wrong_project(self):
+        chain, head = self.amendment_fixture()
+        chain["amendments"][0]["reason"] = "Edited"
+        self.assertIn("AMENDMENT_HEAD_MISMATCH", m.evaluate(self.base, self.c, self.root, REV, chain, head)["errors"])
+        chain["project_id"] = "OTHER"
+        self.assertIn("AMENDMENT_PROJECT_MISMATCH", m.evaluate(self.base, self.c, self.root, REV, chain, head)["errors"])
+
+    def test_no_overwrite_existing_requirement_or_permission(self):
+        chain, _ = self.amendment_fixture()
+        item = chain["amendments"][0]
+        item["requirements_added"][0]["id"] = "REQ-001"
+        self.assertIn("AMENDMENT_REQUIREMENT_ID_COLLISION",
+                      m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(item))["errors"])
+        item["autonomy"] = {"level": "A5"}
+        self.assertIn("INVALID_AMENDMENT",
+                      m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(item))["errors"])
+
+    def test_chain_order_link_and_replay(self):
+        chain, first_head = self.amendment_fixture()
+        second = copy.deepcopy(chain["amendments"][0])
+        second.update(id="AMD-002", sequence=2, previous_sha256=first_head)
+        second["requirements_added"][0]["id"] = "REQ-003"
+        chain["amendments"].append(second)
+        self.c["requirements"].append(copy.deepcopy(second["requirements_added"][0]))
+        head = m.contract_digest(second)
+        self.assertEqual(m.evaluate(self.base, self.c, self.root, REV, chain, head)["errors"], [])
+        second["previous_sha256"] = "0" * 64
+        self.assertIn("BROKEN_AMENDMENT_CHAIN", m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(second))["errors"])
+        second["previous_sha256"] = first_head
+        second["id"] = "AMD-001"
+        self.assertIn("DUPLICATE_AMENDMENT_ID", m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(second))["errors"])
+
+    def test_amendment_requires_decision_and_typed_sequence(self):
+        chain, _ = self.amendment_fixture()
+        item = chain["amendments"][0]
+        item["sequence"] = True
+        self.assertIn("BROKEN_AMENDMENT_CHAIN", m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(item))["errors"])
+        item["sequence"] = 1
+        item["owner_decision_ref"] = ""
+        self.assertIn("MISSING_OWNER_DECISION_REFERENCE", m.evaluate(self.base, self.c, self.root, REV, chain, m.contract_digest(item))["errors"])
+
+    def test_amendment_cli(self):
+        chain, head = self.amendment_fixture()
+        a, b, c = [self.root / n for n in ("base.json", "candidate.json", "amendments.json")]
+        for path, value in [(a, self.base), (b, self.c), (c, chain)]:
+            path.write_text(json.dumps(value), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b), "--evidence-root", str(self.root),
+                "--source-revision", REV, "--amendments", str(c), "--amendment-head", head]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["authority"], "NOT_GRANTED")
+        p = subprocess.run(args[:-2], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 2)
+
     def test_cli_and_duplicate_json_key(self):
         a, b = self.root / "baseline.json", self.root / "candidate.json"
         a.write_text(json.dumps(self.base), encoding="utf-8")

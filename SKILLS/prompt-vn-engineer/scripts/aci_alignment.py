@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """ACI P0: offline alignment and evidence-integrity preflight, not an authorizer."""
 import argparse
+import copy
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -62,6 +63,44 @@ def validate_baseline(b):
     return ids
 
 
+def contract_digest(value):
+    """Digest of canonical typed JSON, not a signature or owner identity."""
+    return digest(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                             separators=(",", ":"), allow_nan=False).encode("ascii"))
+
+
+def apply_amendments(baseline, chain, expected_head):
+    """Project additive amendments anchored to an independently trusted head."""
+    ids = validate_baseline(baseline)
+    require(isinstance(expected_head, str) and HEX.fullmatch(expected_head), "MISSING_TRUSTED_AMENDMENT_HEAD")
+    shape(chain, {"schema", "project_id", "baseline_sha256", "amendments"}, "INVALID_AMENDMENT_CHAIN")
+    require(chain["schema"] == "promptvn.aci.amendments.v1" and
+            chain["project_id"] == baseline["project_id"], "AMENDMENT_PROJECT_MISMATCH")
+    head = contract_digest(baseline)
+    require(chain["baseline_sha256"] == head, "AMENDMENT_BASELINE_MISMATCH")
+    items = chain["amendments"]
+    require(type(items) is list and 0 < len(items) <= 1000, "INVALID_AMENDMENT_COUNT")
+    effective = copy.deepcopy(baseline)
+    seen = set()
+    for seq, item in enumerate(items, 1):
+        shape(item, {"id", "sequence", "previous_sha256", "owner_decision_ref", "reason", "requirements_added"}, "INVALID_AMENDMENT")
+        require(identifier(item["id"]) and item["id"] not in seen, "DUPLICATE_AMENDMENT_ID")
+        seen.add(item["id"])
+        require(type(item["sequence"]) is int and item["sequence"] == seq and
+                item["previous_sha256"] == head, "BROKEN_AMENDMENT_CHAIN")
+        require(string(item["owner_decision_ref"]) and string(item["reason"]), "MISSING_OWNER_DECISION_REFERENCE")
+        additions = item["requirements_added"]
+        require(type(additions) is list and bool(additions), "EMPTY_AMENDMENT")
+        for r in additions:
+            require(type(r) is dict and identifier(r.get("id")) and r["id"] not in ids, "AMENDMENT_REQUIREMENT_ID_COLLISION")
+            ids.add(r["id"])
+        effective["requirements"].extend(copy.deepcopy(additions))
+        validate_baseline(effective)
+        head = contract_digest(item)
+    require(head == expected_head, "AMENDMENT_HEAD_MISMATCH")
+    return effective, head
+
+
 def safe_artifact(root, relative):
     require(isinstance(relative, str) and 0 < len(relative) <= 512 and "\\" not in relative and ":" not in relative and "\x00" not in relative, "UNSAFE_EVIDENCE_PATH")
     p = PurePosixPath(relative)
@@ -81,13 +120,18 @@ def safe_artifact(root, relative):
     return digest(data)
 
 
-def evaluate(baseline, candidate, evidence_root, expected_revision):
+def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
     result = {"schema": "promptvn.aci.preflight.v1", "alignment": "INVALID",
               "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED",
               "authority": "NOT_GRANTED", "errors": [], "uncovered_requirement_ids": []}
     try:
+        require((amendments is None) == (amendment_head is None), "AMENDMENT_INPUT_PAIR_REQUIRED")
+        if amendments is not None:
+            baseline, head = apply_amendments(baseline, amendments, amendment_head)
+            result["amendment_head"] = head
+            result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         shape(candidate, BASE_FIELDS | {"task", "evidence"}, "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
@@ -147,9 +191,12 @@ def main():
     p.add_argument("candidate", type=Path)
     p.add_argument("--evidence-root", required=True, type=Path)
     p.add_argument("--source-revision", required=True)
+    p.add_argument("--amendments", type=Path)
+    p.add_argument("--amendment-head")
     a = p.parse_args()
     try:
-        result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision)
+        result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision,
+                          load(a.amendments) if a.amendments is not None else None, a.amendment_head)
     except (ValueError, OSError, TypeError, UnicodeError, RecursionError):
         result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
