@@ -1,4 +1,5 @@
 import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
 import {buildProjectPlan} from './project-plan.mjs';
 import {previewOperation} from './execution-preview.mjs';
 
@@ -9,7 +10,7 @@ export function firstWin(input) {
   return {ok:true,schema:'promptvn.first-win.v1',mode:'SIMULATION_ONLY',status:'PLAN_ONLY_NOT_EXECUTED',firstWin:'A validated, ordered project plan with provenance-safe execution disclosure',preview:previewOperation({operation:'local.plan.simulate'}),plan};
 }
 
-if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   try {
     const raw=readFileSync(0,'utf8');
     if(Buffer.byteLength(raw,'utf8')>65536)throw new Error('INPUT_TOO_LARGE');
