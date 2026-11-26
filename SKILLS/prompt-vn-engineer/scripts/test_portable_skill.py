@@ -44,6 +44,22 @@ class PortableSkillTests(unittest.TestCase):
             for n in range(1, 17):
                 self.assertIn("| NC%02d |" % n, text)
 
+    def test_nextcycle_hybrid_contract_is_packaged(self):
+        with zipfile.ZipFile(io.BytesIO(m.build())) as z:
+            text = z.read(m.SKILL + "references/nextcycle.md").decode("utf-8")
+            entry = z.read(m.SKILL + "SKILL.md").decode("utf-8")
+            for marker in ("version: '1.1'", "AUTO CYCLE", "MANUAL CYCLE",
+                           "60 минут", "ACTIVATE NEXT CYCLE", "NOT_CONFIGURED",
+                           "PAUSE NEXT CYCLE", "RESUME NEXT CYCLE", "expected-SHA",
+                           "не глобальный mutex", "расписание без изменений"):
+                self.assertIn(marker, text)
+            for n in range(1, 7):
+                self.assertIn("| NCH%02d |" % n, text)
+            for marker in ("ACTIVATE NEXT CYCLE", "60 minutes",
+                           "Ordinary NEXT CYCLE never reschedules", "expected-SHA",
+                           "NOT_CONFIGURED"):
+                self.assertIn(marker, entry)
+
     def test_missing_nextcycle_reference_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
