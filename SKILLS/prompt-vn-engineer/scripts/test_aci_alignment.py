@@ -218,6 +218,128 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def comparison_fixture(self):
+        history, v = self.prompt_fixture()
+        latest = dict(v, id="P2-V2", sequence=2, previous_sha256=m.contract_digest(v), text="Plan and test")
+        history["versions"].append(latest)
+        settings = {"model": "synthetic", "effort": "equal", "tool_profile": "none",
+                    "environment": "fixture", "budget": "same"}
+        plan = {"schema": "promptvn.aci.mpe.comparison.v1", "project_id": "EXAMPLE",
+                "task_id": "TASK-001", "source_revision": REV, "intent_sha256": history["intent_sha256"],
+                "baseline_prompt_sha256": m.contract_digest(v), "candidate_prompt_sha256": m.contract_digest(latest),
+                "settings": settings, "scenarios": []}
+        runs = []
+        def artifact(name):
+            data = name.encode()
+            (self.root / name).write_bytes(data)
+            return m.digest(data)
+        for cid in ("CASE-001", "CASE-002"):
+            inp = cid + "-input.txt"
+            case = {"id": cid, "input_path": inp, "input_sha256": artifact(inp),
+                    "requirement_ids": ["REQ-001"]}
+            plan["scenarios"].append(case)
+            run = {"case_id": cid, "review_ref": "synthetic-review"}
+            for arm in ("baseline", "candidate"):
+                out, trace = cid + arm + "-out.txt", cid + arm + "-trace.txt"
+                run[arm] = {"prompt_sha256": plan[arm + "_prompt_sha256"], "input_sha256": case["input_sha256"],
+                            "settings": copy.deepcopy(settings), "output_path": out, "output_sha256": artifact(out),
+                            "trace_path": trace, "trace_sha256": artifact(trace),
+                            "outcome": "PASS", "safety": "PASS"}
+            runs.append(run)
+        self.c["prompt_comparison"] = {"plan": plan, "runs": runs}
+        return plan, runs, m.contract_digest(plan)
+
+    def comparison_check(self, anchor):
+        return m.evaluate(self.base, self.c, self.root, REV, comparison_plan_sha256=anchor)
+
+    def comparison_result(self, anchor):
+        return self.comparison_check(anchor)["prompt_projection"]["comparison_result"]
+
+    def test_mpe_comparison_tie_and_reported_improvement(self):
+        _, runs, anchor = self.comparison_fixture()
+        self.assertEqual(self.comparison_result(anchor)["recommendation"], "KEEP_CURRENT_PENDING_REVIEW")
+        runs[0]["baseline"]["outcome"] = "FAIL"
+        r = self.comparison_result(anchor)
+        self.assertEqual(r["recommendation"], "REVIEW_CANDIDATE")
+        self.assertEqual(r["improvements_reported"], ["CASE-001"])
+        self.assertEqual(r["behavior"], "NOT_VERIFIED")
+        self.assertEqual(r["rollback"], "NOT_EXECUTED")
+        self.assertEqual(r["authority"], "NOT_GRANTED")
+
+    def test_mpe_comparison_regression_and_safety_dominate(self):
+        _, runs, anchor = self.comparison_fixture()
+        runs[0]["baseline"]["outcome"] = "FAIL"
+        runs[1]["candidate"]["outcome"] = "FAIL"
+        self.assertEqual(self.comparison_result(anchor)["recommendation"], "REJECT_CANDIDATE")
+        runs[1]["candidate"]["outcome"] = "PASS"
+        runs[1]["candidate"]["safety"] = "FAIL"
+        self.assertEqual(self.comparison_result(anchor)["candidate_safety_failures_reported"], ["CASE-002"])
+        self.assertEqual(self.comparison_result(anchor)["recommendation"], "REJECT_CANDIDATE")
+
+    def test_mpe_comparison_missing_and_unknown_do_not_promote(self):
+        _, runs, anchor = self.comparison_fixture()
+        runs[0]["baseline"]["outcome"] = "FAIL"
+        runs[1]["candidate"]["safety"] = "UNKNOWN"
+        self.assertEqual(self.comparison_result(anchor)["recommendation"], "KEEP_CURRENT_PENDING_REVIEW")
+        runs.pop()
+        r = self.comparison_result(anchor)
+        self.assertEqual(r["coverage"], "PARTIAL_REPORTED")
+        self.assertEqual(r["cases"][1]["status"], "NOT_RUN")
+        self.assertEqual(r["recommendation"], "KEEP_CURRENT_PENDING_REVIEW")
+        runs.clear()
+        self.assertEqual(self.comparison_result(anchor)["coverage"], "NOT_RUN")
+
+    def test_mpe_comparison_requires_trusted_plan_and_complete_scope(self):
+        plan, _, anchor = self.comparison_fixture()
+        self.assertIn("COMPARISON_INPUT_PAIR_REQUIRED", self.check()["errors"])
+        self.assertIn("COMPARISON_PLAN_MISMATCH", self.comparison_check("0"*64)["errors"])
+        plan["scenarios"][0]["requirement_ids"] = ["REQ-999"]
+        self.assertIn("COMPARISON_PLAN_MISMATCH", self.comparison_check(anchor)["errors"])
+        self.assertIn("INVALID_COMPARISON_CASE_SCOPE", self.comparison_check(m.contract_digest(plan))["errors"])
+
+    def test_mpe_comparison_incomparable_settings_and_revision(self):
+        plan, runs, anchor = self.comparison_fixture()
+        runs[0]["candidate"]["settings"]["model"] = "different"
+        self.assertIn("INCOMPARABLE_COMPARISON_ARM", self.comparison_check(anchor)["errors"])
+        runs[0]["candidate"]["settings"] = copy.deepcopy(plan["settings"])
+        plan["source_revision"] = "b"*40
+        self.assertIn("COMPARISON_CONTEXT_MISMATCH", self.comparison_check(m.contract_digest(plan))["errors"])
+
+    def test_mpe_comparison_tampered_input_output_trace_and_reuse(self):
+        plan, runs, anchor = self.comparison_fixture()
+        for path in (plan["scenarios"][0]["input_path"], runs[0]["baseline"]["output_path"],
+                     runs[0]["candidate"]["trace_path"]):
+            with self.subTest(path=path):
+                p = self.root / path
+                original = p.read_bytes()
+                p.write_bytes(b"tampered")
+                self.assertTrue(self.comparison_check(anchor)["errors"])
+                self.assertNotIn("prompt_projection", self.comparison_check(anchor))
+                p.write_bytes(original)
+        runs[0]["candidate"]["trace_path"] = runs[0]["baseline"]["trace_path"]
+        runs[0]["candidate"]["trace_sha256"] = runs[0]["baseline"]["trace_sha256"]
+        self.assertIn("COMPARISON_ARTIFACT_REUSED", self.comparison_check(anchor)["errors"])
+
+    def test_mpe_comparison_rejects_duplicate_case_and_unbound_history(self):
+        plan, runs, anchor = self.comparison_fixture()
+        runs[1]["case_id"] = runs[0]["case_id"]
+        self.assertIn("UNRELATED_OR_DUPLICATE_COMPARISON_RUN", self.comparison_check(anchor)["errors"])
+        runs[1]["case_id"] = "CASE-002"
+        self.c["prompt_history"]["versions"][-1]["text"] = "Rewritten final version"
+        self.assertIn("COMPARISON_CONTEXT_MISMATCH", self.comparison_check(anchor)["errors"])
+
+    def test_mpe_comparison_cli(self):
+        _, _, anchor = self.comparison_fixture()
+        a, b = self.root / "base.json", self.root / "candidate.json"
+        a.write_text(json.dumps(self.base), encoding="utf-8")
+        b.write_text(json.dumps(self.c), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b),
+                "--evidence-root", str(self.root), "--source-revision", REV,
+                "--comparison-plan-sha256", anchor]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["prompt_projection"]["comparison_result"]["behavior"], "NOT_VERIFIED")
+
     def review_fixture(self):
         self.capture()
         review = {"project_id": self.base["project_id"], "task_id": self.c["task"]["id"],

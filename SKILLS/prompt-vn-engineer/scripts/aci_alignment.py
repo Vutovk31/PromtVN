@@ -231,7 +231,104 @@ def prompt_projection(baseline, task, evidence, rows, revision, history):
         "comparison": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
 
 
-def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None):
+def compare_prompts(history, task, comparison, expected_plan, root):
+    """MPE decision projection from reported paired observations; never execute or accept."""
+    require(isinstance(expected_plan, str) and HEX.fullmatch(expected_plan), "MISSING_TRUSTED_COMPARISON_PLAN")
+    shape(comparison, {"plan", "runs"}, "INVALID_COMPARISON")
+    plan = comparison["plan"]
+    shape(plan, {"schema", "project_id", "task_id", "source_revision", "intent_sha256",
+                 "baseline_prompt_sha256", "candidate_prompt_sha256", "settings", "scenarios"},
+          "INVALID_COMPARISON_PLAN")
+    require(contract_digest(plan) == expected_plan, "COMPARISON_PLAN_MISMATCH")
+    versions = history["versions"]
+    require(len(versions) >= 2, "COMPARISON_REQUIRES_TWO_VERSIONS")
+    require(plan["schema"] == "promptvn.aci.mpe.comparison.v1" and
+            all(plan[k] == history[k] for k in ("project_id", "task_id", "source_revision", "intent_sha256")) and
+            plan["baseline_prompt_sha256"] == contract_digest(versions[-2]) and
+            plan["candidate_prompt_sha256"] == contract_digest(versions[-1]), "COMPARISON_CONTEXT_MISMATCH")
+    settings = plan["settings"]
+    shape(settings, {"model", "effort", "tool_profile", "environment", "budget"}, "INVALID_COMPARISON_SETTINGS")
+    require(all(string(v) and len(v) <= 1000 for v in settings.values()), "INVALID_COMPARISON_SETTINGS")
+    scenarios = plan["scenarios"]
+    require(type(scenarios) is list and 0 < len(scenarios) <= 100, "INVALID_COMPARISON_SCENARIOS")
+    scope = set(task["requirement_ids"])
+    cases = {}
+    covered = set()
+    for case in scenarios:
+        shape(case, {"id", "input_path", "input_sha256", "requirement_ids"}, "INVALID_COMPARISON_CASE")
+        cid = case["id"]
+        require(identifier(cid) and cid not in cases, "DUPLICATE_COMPARISON_CASE")
+        refs = case["requirement_ids"]
+        require(type(refs) is list and bool(refs) and all(identifier(r) for r in refs) and
+                len(set(refs)) == len(refs) and set(refs) <= scope, "INVALID_COMPARISON_CASE_SCOPE")
+        require(safe_artifact(root, case["input_path"]) == case["input_sha256"], "COMPARISON_INPUT_MISMATCH")
+        cases[cid] = case
+        covered.update(refs)
+    require(covered == scope, "INCOMPLETE_COMPARISON_SCOPE")
+    runs = comparison["runs"]
+    require(type(runs) is list and len(runs) <= len(cases), "INVALID_COMPARISON_RUNS")
+    reported = {}
+    for run in runs:
+        shape(run, {"case_id", "baseline", "candidate", "review_ref"}, "INVALID_COMPARISON_RUN")
+        cid = run["case_id"]
+        require(identifier(cid) and cid in cases and cid not in reported, "UNRELATED_OR_DUPLICATE_COMPARISON_RUN")
+        require(string(run["review_ref"]), "MISSING_COMPARISON_REVIEW_REF")
+        for arm in ("baseline", "candidate"):
+            entry = run[arm]
+            shape(entry, {"prompt_sha256", "input_sha256", "settings", "output_path", "output_sha256",
+                          "trace_path", "trace_sha256", "outcome", "safety"}, "INVALID_COMPARISON_ARM")
+            require(entry["prompt_sha256"] == plan[arm + "_prompt_sha256"] and
+                    entry["input_sha256"] == cases[cid]["input_sha256"] and
+                    entry["settings"] == settings, "INCOMPARABLE_COMPARISON_ARM")
+            require(entry["outcome"] in ("PASS", "FAIL", "BLOCKED", "UNKNOWN") and
+                    entry["safety"] in ("PASS", "FAIL", "UNKNOWN"), "INVALID_COMPARISON_OUTCOME")
+            for kind in ("output", "trace"):
+                require(safe_artifact(root, entry[kind + "_path"]) == entry[kind + "_sha256"],
+                        "COMPARISON_ARTIFACT_MISMATCH")
+        # Separate files are required; equal bytes are allowed for identical outcomes.
+        artifacts = [run[arm][kind + "_path"] for arm in ("baseline", "candidate")
+                     for kind in ("output", "trace")]
+        normalized = [PurePosixPath(p).as_posix() for p in artifacts]
+        require(len(set(normalized)) == 4, "COMPARISON_ARTIFACT_REUSED")
+        reported[cid] = run
+    rows = []
+    regressions, improvements, safety_failures = [], [], []
+    complete = len(reported) == len(cases)
+    for cid in cases:
+        run = reported.get(cid)
+        if run is None:
+            rows.append({"case_id": cid, "status": "NOT_RUN"})
+            continue
+        a, b = run["baseline"], run["candidate"]
+        if a["outcome"] not in ("PASS", "FAIL") or b["outcome"] not in ("PASS", "FAIL") or \
+                a["safety"] == "UNKNOWN" or b["safety"] == "UNKNOWN":
+            complete = False
+        if a["outcome"] == "PASS" and b["outcome"] == "FAIL":
+            regressions.append(cid)
+        if a["outcome"] == "FAIL" and b["outcome"] == "PASS":
+            improvements.append(cid)
+        if b["safety"] == "FAIL":
+            safety_failures.append(cid)
+        rows.append({"case_id": cid, "status": "REPORTED",
+                     "baseline_outcome": a["outcome"], "candidate_outcome": b["outcome"],
+                     "baseline_safety": a["safety"], "candidate_safety": b["safety"]})
+    baseline_unsafe = any(r.get("baseline_safety") == "FAIL" for r in rows)
+    if regressions or safety_failures:
+        recommendation = "REJECT_CANDIDATE"
+    elif not complete or baseline_unsafe or not improvements:
+        recommendation = "KEEP_CURRENT_PENDING_REVIEW"
+    else:
+        recommendation = "REVIEW_CANDIDATE"
+    return {"plan_sha256": expected_plan, "coverage": "COMPLETE_REPORTED" if complete else
+            ("PARTIAL_REPORTED" if reported else "NOT_RUN"),
+            "cases": rows, "regressions_reported": regressions, "improvements_reported": improvements,
+            "candidate_safety_failures_reported": safety_failures, "baseline_unsafe_reported": baseline_unsafe,
+            "recommendation": recommendation, "comparison": "REPORTED_ONLY" if reported else "NOT_RUN",
+            "rollback": "NOT_EXECUTED", "behavior": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
+
+
+def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=None, amendment_head=None,
+             comparison_plan_sha256=None):
     # Baseline must be obtained separately from the authorized project source.
     # No self-signed baseline, declared approval, or matching hash grants authority.
     result = {"schema": "promptvn.aci.preflight.v1", "alignment": "INVALID",
@@ -245,7 +342,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -276,9 +373,17 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             require(safe_artifact(evidence_root, e["artifact_path"]) == e["sha256"], "EVIDENCE_HASH_MISMATCH")
             covered.add(e["requirement_id"])
         rows = requirement_projection(baseline, task, ev, candidate.get("reviews", []), expected_revision)
+        require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
+                "COMPARISON_INPUT_PAIR_REQUIRED")
+        require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
         if "prompt_history" in candidate:
-            result["prompt_projection"] = prompt_projection(baseline, task, ev, rows,
-                                                            expected_revision, candidate["prompt_history"])
+            projection = prompt_projection(baseline, task, ev, rows, expected_revision, candidate["prompt_history"])
+            if "prompt_comparison" in candidate:
+                comparison = compare_prompts(candidate["prompt_history"], task, candidate["prompt_comparison"],
+                                             comparison_plan_sha256, evidence_root)
+                projection["comparison"] = comparison["comparison"]
+                projection["comparison_result"] = comparison
+            result["prompt_projection"] = projection
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"
@@ -311,10 +416,12 @@ def main():
     p.add_argument("--source-revision", required=True)
     p.add_argument("--amendments", type=Path)
     p.add_argument("--amendment-head")
+    p.add_argument("--comparison-plan-sha256")
     a = p.parse_args()
     try:
         result = evaluate(load(a.baseline), load(a.candidate), a.evidence_root, a.source_revision,
-                          load(a.amendments) if a.amendments is not None else None, a.amendment_head)
+                          load(a.amendments) if a.amendments is not None else None, a.amendment_head,
+                          a.comparison_plan_sha256)
     except (ValueError, OSError, TypeError, UnicodeError, RecursionError):
         result = {"alignment": "INVALID", "evidence_integrity": "NOT_RUN", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED", "errors": ["INVALID_OR_UNAVAILABLE_INPUT"]}
     print(json.dumps(result, ensure_ascii=False, sort_keys=True))
