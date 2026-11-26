@@ -218,6 +218,105 @@ class AlignmentTests(unittest.TestCase):
         history["versions"].append(dict(v, sequence=2, previous_sha256=m.contract_digest(v)))
         self.assertIn("DUPLICATE_PROMPT_VERSION", self.check()["errors"])
 
+    def lesson_fixture(self):
+        self.capture()
+        lesson = {"id": "LESSON-001", "topic_id": "CARD", "source_revision": REV,
+                  "source_date": "2026-11-26", "source_ref": "fixture-decision",
+                  "requirement_ids": ["REQ-001"], "evidence_ids": ["EV-001"],
+                  "applicability": "Local card flow", "claim": "Check reopen",
+                  "kind": "POSITIVE_OBSERVATION", "review_ref": "fixture-review",
+                  "rollback_ref": "fixture-revert"}
+        self.c["lessons"] = [lesson]
+        return lesson
+
+    def test_kle_scope_provenance_and_no_write(self):
+        self.assertNotIn("learning_projection", self.check())
+        lesson = self.lesson_fixture()
+        old = copy.deepcopy(self.c)
+        r = self.check()
+        self.assertEqual(r["errors"], [])
+        p = r["learning_projection"]
+        self.assertEqual(p["lessons"][0]["provenance"][0]["record_sha256"], m.contract_digest(lesson))
+        self.assertEqual(p["lessons"][0]["reuse_status"], "REVIEW_REQUIRED")
+        self.assertEqual(p["memory_write"], "NOT_EXECUTED")
+        self.assertEqual(p["policy_update"], "NOT_EXECUTED")
+        self.assertEqual(p["authority"], "NOT_GRANTED")
+        self.assertEqual(self.c, old)
+
+    def test_kle_dedup_preserves_all_provenance(self):
+        lesson = self.lesson_fixture()
+        second = dict(copy.deepcopy(lesson), id="LESSON-002", claim=" Check   reopen ",
+                      source_ref="other-reference")
+        self.c["lessons"].append(second)
+        p = self.check()["learning_projection"]
+        self.assertEqual((p["input_count"], p["group_count"]), (2, 1))
+        self.assertEqual([r["lesson_id"] for r in p["lessons"][0]["provenance"]],
+                         ["LESSON-001", "LESSON-002"])
+        self.assertEqual(p["lessons"][0]["evidence_ids"], ["EV-001"])
+        second["id"] = lesson["id"]
+        self.assertIn("DUPLICATE_OR_INVALID_LESSON_ID", self.check()["errors"])
+
+    def test_kle_negative_evidence_preserved_and_mixed_signals_flagged(self):
+        lesson = self.lesson_fixture()
+        self.c["evidence"].append(dict(self.c["evidence"][0], id="EV-002", observed_status="FAIL"))
+        self.c["lessons"].append(dict(copy.deepcopy(lesson), id="LESSON-002",
+                                      evidence_ids=["EV-002"], kind="NEGATIVE_OBSERVATION"))
+        rows = self.check()["learning_projection"]["lessons"]
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(all(r["mixed_observations_reported"] for r in rows))
+        self.assertTrue(all(r["reuse_status"] == "CONFLICT_REVIEW_REQUIRED" for r in rows))
+
+    def test_kle_no_false_positive_or_negative(self):
+        lesson = self.lesson_fixture()
+        self.c["evidence"][0]["observed_status"] = "FAIL"
+        self.assertIn("POSITIVE_LESSON_CONTRADICTS_EVIDENCE", self.check()["errors"])
+        lesson["kind"] = "NEGATIVE_OBSERVATION"
+        self.assertEqual(self.check()["errors"], [])
+        self.c["evidence"][0]["observed_status"] = "PASS"
+        self.assertIn("NEGATIVE_LESSON_REQUIRES_FAILURE", self.check()["errors"])
+        lesson["evidence_ids"] = []
+        self.assertIn("LESSON_EVIDENCE_INCOMPLETE", self.check()["errors"])
+        lesson["kind"] = "HYPOTHESIS"
+        self.assertEqual(self.check()["learning_projection"]["lessons"][0]["kind"], "HYPOTHESIS")
+
+    def test_kle_stale_scope_date_and_missing_review_rejected(self):
+        lesson = self.lesson_fixture()
+        for key, value, error in (
+                ("source_revision", "b"*40, "STALE_LESSON_SOURCE"),
+                ("requirement_ids", ["REQ-999"], "INVALID_LESSON_SCOPE"),
+                ("source_date", "2026-02-30", "INVALID_LESSON_DATE"),
+                ("review_ref", "", "INCOMPLETE_LESSON_PROVENANCE"),
+                ("rollback_ref", "", "INCOMPLETE_LESSON_PROVENANCE"),
+                ("evidence_ids", ["FAKE"], "INVALID_LESSON_EVIDENCE")):
+            with self.subTest(key=key):
+                old = lesson[key]
+                lesson[key] = value
+                r = self.check()
+                self.assertIn(error, r["errors"])
+                self.assertNotIn("learning_projection", r)
+                lesson[key] = old
+
+    def test_kle_imr_derived_selection_and_no_payload_echo(self):
+        lesson = self.lesson_fixture()
+        self.imr_fixture()
+        r = self.check()
+        self.assertEqual(r["method_projection"]["methods"][0]["method"], "KLE")
+        self.assertEqual(r["method_projection"]["methods"][0]["availability"], "STRUCTURAL_PROJECTION_AVAILABLE")
+        self.assertEqual(r["method_projection"]["recommendation"], "RESTORE_OR_REVIEW")
+        self.assertNotIn(lesson["claim"], json.dumps(r["learning_projection"]))
+        self.assertNotIn(lesson["source_ref"], json.dumps(r["learning_projection"]))
+
+    def test_kle_cli(self):
+        self.lesson_fixture()
+        a, b = self.root / "base.json", self.root / "candidate.json"
+        a.write_text(json.dumps(self.base), encoding="utf-8")
+        b.write_text(json.dumps(self.c), encoding="utf-8")
+        args = [sys.executable, str(Path(m.__file__)), str(a), str(b), "--evidence-root",
+                str(self.root), "--source-revision", REV]
+        p = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["learning_projection"]["policy_update"], "NOT_EXECUTED")
+
     def imr_fixture(self, signals=None):
         context = {"route_level": "SHORT", "risk_level": "LOW", "gate_status": "PASS",
                    "signals": signals or [], "external_method_ids": []}
@@ -256,7 +355,7 @@ class AlignmentTests(unittest.TestCase):
         context["external_method_ids"] = ["MAESTRO", "AES"]
         p = self.check()["method_projection"]
         by_id = {r["method"]: r for r in p["methods"]}
-        self.assertEqual(by_id["KLE"]["availability"], "NOT_IMPLEMENTED")
+        self.assertEqual(by_id["KLE"]["availability"], "STRUCTURAL_PROJECTION_AVAILABLE")
         self.assertEqual(by_id["RCA"]["availability"], "REFERENCED_SKILL_RUNTIME_UNKNOWN")
         self.assertTrue(all(r["canon"] == "UNKNOWN" for r in p["external_methods"]))
         self.assertEqual(p["recommendation"], "RESTORE_OR_REVIEW")

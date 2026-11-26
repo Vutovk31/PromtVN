@@ -3,6 +3,7 @@
 import argparse
 import copy
 import difflib
+from datetime import date
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
@@ -739,7 +740,74 @@ def counterfactual_projection(baseline, task, revision, roadmap, strategy, initi
             "authority": "NOT_GRANTED", "acceptance": "NOT_VERIFIED"}
 
 
-def method_projection(context, rows, are, counterfactuals):
+def learning_projection(baseline, task, revision, evidence, lessons):
+    """KLE proposes scoped lessons; evidence integrity is not semantic proof."""
+    require(type(lessons) is list and len(lessons) <= 50, "INVALID_LESSON_LIST")
+    receipts = {e["id"]: e for e in evidence}
+    scope = set(task["requirement_ids"])
+    seen, grouped, by_topic = set(), {}, {}
+    for lesson in lessons:
+        shape(lesson, {"id", "topic_id", "source_revision", "source_date", "source_ref",
+                       "requirement_ids", "evidence_ids", "applicability", "claim",
+                       "kind", "review_ref", "rollback_ref"}, "INVALID_LESSON")
+        lid, topic = lesson["id"], lesson["topic_id"]
+        require(identifier(lid) and identifier(topic) and lid not in seen, "DUPLICATE_OR_INVALID_LESSON_ID")
+        seen.add(lid)
+        require(lesson["source_revision"] == revision, "STALE_LESSON_SOURCE")
+        stamp = lesson["source_date"]
+        require(isinstance(stamp, str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", stamp),
+                "INVALID_LESSON_DATE")
+        try:
+            date.fromisoformat(stamp)
+        except ValueError:
+            raise ValueError("INVALID_LESSON_DATE")
+        require(all(string(lesson[k]) and len(lesson[k]) <= 2000 for k in
+                    ("source_ref", "applicability", "claim", "review_ref", "rollback_ref")),
+                "INCOMPLETE_LESSON_PROVENANCE")
+        refs = lesson["requirement_ids"]
+        require(type(refs) is list and bool(refs) and all(identifier(x) for x in refs)
+                and len(set(refs)) == len(refs) and set(refs) <= scope, "INVALID_LESSON_SCOPE")
+        links = lesson["evidence_ids"]
+        require(type(links) is list and all(identifier(x) for x in links)
+                and len(set(links)) == len(links) and all(x in receipts for x in links),
+                "INVALID_LESSON_EVIDENCE")
+        require(all(receipts[x]["requirement_id"] in refs for x in links), "UNRELATED_LESSON_EVIDENCE")
+        kind = lesson["kind"]
+        require(kind in ("HYPOTHESIS", "POSITIVE_OBSERVATION", "NEGATIVE_OBSERVATION"), "INVALID_LESSON_KIND")
+        covered = {receipts[x]["requirement_id"] for x in links}
+        if kind != "HYPOTHESIS":
+            require(covered == set(refs), "LESSON_EVIDENCE_INCOMPLETE")
+        if kind == "POSITIVE_OBSERVATION":
+            require(all(receipts[x]["observed_status"] == "PASS" for x in links), "POSITIVE_LESSON_CONTRADICTS_EVIDENCE")
+        elif kind == "NEGATIVE_OBSERVATION":
+            require(any(receipts[x]["observed_status"] == "FAIL" for x in links), "NEGATIVE_LESSON_REQUIRES_FAILURE")
+        # Exact whitespace-normalized grouping only; not semantic similarity or policy adoption.
+        norm = lambda s: " ".join(s.split())
+        topic_key = (topic, tuple(sorted(refs)), norm(lesson["applicability"]))
+        key = topic_key + (norm(lesson["claim"]), kind)
+        row = grouped.setdefault(key, {"topic_id": topic, "requirement_ids": sorted(refs),
+                                       "claim_sha256": contract_digest(norm(lesson["claim"])),
+                                       "applicability_sha256": contract_digest(norm(lesson["applicability"])),
+                                       "kind": kind, "provenance": [], "evidence_ids": [],
+                                       "reuse_status": "REVIEW_REQUIRED", "verification": "NOT_VERIFIED"})
+        row["provenance"].append({"lesson_id": lid, "source_revision": revision, "source_date": stamp,
+                                  "record_sha256": contract_digest(lesson)})
+        row["evidence_ids"] = sorted(set(row["evidence_ids"]) | set(links))
+        by_topic.setdefault(topic_key, set()).add(kind)
+    for key, row in grouped.items():
+        kinds = by_topic[key[:3]]
+        row["mixed_observations_reported"] = ("POSITIVE_OBSERVATION" in kinds and
+                                              "NEGATIVE_OBSERVATION" in kinds)
+        if row["mixed_observations_reported"]:
+            row["reuse_status"] = "CONFLICT_REVIEW_REQUIRED"
+    return {"schema": "promptvn.aci.kle.projection.v1", "lessons": list(grouped.values()),
+            "input_count": len(lessons), "group_count": len(grouped),
+            "source_freshness": "CURRENT_REVISION_BOUND_NOT_AUTHENTICATED",
+            "deduplication": "EXACT_NORMALIZED_TEXT_ONLY", "policy_update": "NOT_EXECUTED",
+            "memory_write": "NOT_EXECUTED", "acceptance": "NOT_VERIFIED", "authority": "NOT_GRANTED"}
+
+
+def method_projection(context, rows, are, counterfactuals, learning=None):
     """IMR adds advisory methods to a supplied CORE route; never classifies or executes it."""
     shape(context, {"route_level", "risk_level", "gate_status", "signals",
                     "external_method_ids"}, "INVALID_METHOD_CONTEXT")
@@ -781,6 +849,8 @@ def method_projection(context, rows, are, counterfactuals):
         if "VALUE_DRIFT" in are["triggers_reported"] or "SCOPE_CREEP" in are["triggers_reported"]:
             add("IAE", "REPORTED_DRIFT")
             add("SAE", "REPORTED_DRIFT")
+    if learning and learning["input_count"]:
+        add("KLE", "LESSONS_SUBMITTED")
     if counterfactuals:
         add("CFE", "COUNTERFACTUAL_SUBMITTED")
         add("RPE", "COUNTERFACTUAL_SUBMITTED")
@@ -796,8 +866,7 @@ def method_projection(context, rows, are, counterfactuals):
                     (context["risk_level"] == "HIGH" and context["route_level"] != "DEEP"))
     method_rows = []
     for method, reasons in selected.items():
-        availability = ("NOT_IMPLEMENTED" if method == "KLE" else
-                        "REFERENCED_SKILL_RUNTIME_UNKNOWN" if method == "RCA" else
+        availability = ("REFERENCED_SKILL_RUNTIME_UNKNOWN" if method == "RCA" else
                         "STRUCTURAL_PROJECTION_AVAILABLE")
         method_rows.append({"method": method, "reasons": reasons, "availability": availability,
                             "execution": "NOT_EXECUTED"})
@@ -825,7 +894,7 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["amendment_integrity"] = "MATCHED_TRUSTED_HEAD"
         ids = validate_baseline(baseline)
         fields = BASE_FIELDS | {"task", "evidence"}
-        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot", "counterfactuals", "method_context"},
+        require(type(candidate) is dict and fields <= set(candidate) <= fields | {"reviews", "prompt_history", "prompt_comparison", "initiatives", "roadmap", "are_snapshot", "counterfactuals", "method_context", "lessons"},
                 "INVALID_CANDIDATE")
         # Compare JSON types as well as values (Python True == 1).
         immutable = {k: candidate[k] for k in BASE_FIELDS}
@@ -876,7 +945,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
         require(("are_snapshot" in candidate) == (are_snapshot_sha256 is not None), "ARE_INPUT_PAIR_REQUIRED")
         are = reengineering_projection(baseline, task, expected_revision, candidate["are_snapshot"],
                                        are_snapshot_sha256, evidence_root, strategy, are_initiatives) if "are_snapshot" in candidate else None
-        methods = method_projection(candidate["method_context"], rows, are, counterfactuals) if "method_context" in candidate else None
+        learning = learning_projection(baseline, task, expected_revision, ev, candidate["lessons"]) if "lessons" in candidate else None
+        methods = method_projection(candidate["method_context"], rows, are, counterfactuals, learning) if "method_context" in candidate else None
         require(("prompt_comparison" in candidate) == (comparison_plan_sha256 is not None),
                 "COMPARISON_INPUT_PAIR_REQUIRED")
         require("prompt_comparison" not in candidate or "prompt_history" in candidate, "COMPARISON_REQUIRES_HISTORY")
@@ -898,6 +968,8 @@ def evaluate(baseline, candidate, evidence_root, expected_revision, amendments=N
             result["counterfactual_projection"] = counterfactuals
         if methods is not None:
             result["method_projection"] = methods
+        if learning is not None:
+            result["learning_projection"] = learning
         result["uncovered_requirement_ids"] = sorted(set(refs) - covered)
         result["requirement_results"] = rows
         result["evidence_integrity"] = "VALID" if ev else "NOT_RUN"

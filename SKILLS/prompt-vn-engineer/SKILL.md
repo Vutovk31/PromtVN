@@ -17,9 +17,9 @@ For explicit ACTIVATE NEXT CYCLE, follow the v1.1 Hybrid setup in the same refer
 
 For a blocked task or failed operation, read `references/albr.md` and apply its bounded recovery, blocker classification, deduplication, resume condition and independent-task selection. CORE and G1–G5 retain authority; an ACCESS or SECURITY denial stops the affected operation immediately. Missing authority or required dependency is not permission to proceed. Use only the existing project checkpoint or GAP Register; no secondary SSOT. The historical hourly-loop reference in ALBR section 9 does not authorize enabling or creating a scheduler: use only the current owner-authorized trigger (including NextCycle where selected). The 12 scenarios in the reference are acceptance specifications, not evidence of actual execution.
 
-## ACI cognitive preflight (P0 candidate)
+## ACI cognitive preflight (P0–P3 structural candidate)
 
-When explicitly requested by the owner or authorized by the current project contract, read `references/aci.md`. Use the IAE + EVE structural preflight before and after the bounded engineering slice. ACI is subordinate to CORE, owner authority, G1–G5, and existing release gates. Never treat matching hashes or declared autonomy as acceptance or authorization. Load the full owner specification on demand, not in every cycle. Preserve NextCycle and ALBR; do not create a second orchestrator. Further mechanisms and real three-arm benchmark remain pending.
+When explicitly requested by the owner or authorized by the current project contract, read `references/aci.md`. Use the IAE + EVE structural preflight before and after the bounded engineering slice. ACI is subordinate to CORE, owner authority, G1–G5, and existing release gates. Never treat matching hashes or declared autonomy as acceptance or authorization. Load the full owner specification on demand, not in every cycle. Preserve NextCycle and ALBR; do not create a second orchestrator. The optional structural projections cover IAE/EVE, MPE, PIE/VCE, SAE/ARE, CFE/RPE, IMR and KLE; use only relevant inputs from independently restored sources. Do not interpret this as autonomous execution, verified semantic acceptance, or model learning. Real integration/three-arm benchmark, user delivery and acceptance remain pending.
 
 ## Workflow
 
