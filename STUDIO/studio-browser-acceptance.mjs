@@ -343,6 +343,36 @@ try{
  assert.equal(forgedApproval.execution,'NOT_EXECUTED','Client supplied approval never triggers execution');
  assert.equal(forgedApproval.evidenceVerified,false,'Client supplied URLs are not independently verified');
  assert.notEqual(forgedApproval.decision,'EXECUTED','No client evidence can claim actual execution');
+ // ALBR timeline: local imported evidence, never execution authority or storage mutation.
+ const albr=await evaluate(`(async()=>{
+  const id=x=>document.getElementById(x);
+  const storage=()=>JSON.stringify(Object.keys(localStorage).sort().map(k=>[k,localStorage.getItem(k)]));
+  const before=storage(),input=id('timeline-import'),status=id('timeline-status'),list=id('timeline-items');
+  const recovery={blocker_id:'B1',severity:'P0',category:'ACCESS',status:'WAITING_USER',recovery_attempts:0,resume_condition:'Confirm access',owner_action:'<img src=x onerror=alert(1)>',next_independent_task:'Local QA'};
+  const slot={id:'H1',planned_at:'2026-11-26T12:00:00Z',specialty:'QA',objective:'Review blocker',state:'BLOCKED',tests:'NOT_RUN',evidence:[],recovery};
+  const payload={schema:'promptvn.progress.v0.1',observed_at:'2026-11-26T12:00:00Z',source:{checkpoint:'STUDIO/ENGINEERING_CHECKPOINT_01.md',revision:'UNKNOWN'},slots:[slot]};
+  const load=async data=>{
+   const transfer=new DataTransfer();transfer.items.add(new File([JSON.stringify(data)],'timeline.json',{type:'application/json'}));input.files=transfer.files;
+   status.textContent='PENDING_TEST';input.dispatchEvent(new Event('change',{bubbles:true}));
+   for(let i=0;i<60&&status.textContent==='PENDING_TEST';i++)await new Promise(r=>setTimeout(r,20));
+  };
+  await load(payload);const good={text:list.textContent,status:status.textContent,images:list.querySelectorAll('img').length};
+  await load({...payload,slots:[{...slot,state:'VERIFIED',tests:'PASS',evidence:['https://example.org/test']}]});
+  const bad={text:list.textContent,status:status.textContent};
+  id('timeline-clear').click();
+  return {good,bad,unchanged:before===storage(),cleared:list.children.length};
+ })()`);
+ assert.match(albr.good.text,/ALBR · P0 \/ ACCESS \/ WAITING_USER/);
+ assert.match(albr.good.text,/Confirm access/);
+ assert.match(albr.good.text,/Local QA/);
+ assert.match(albr.good.text,/<img src=x/);
+ assert.equal(albr.good.images,0,'Recovery content must be text, not HTML');
+ assert.match(albr.good.status,/НЕ ВЕРИФИЦИРОВАНЫ/);
+ assert.match(albr.bad.status,/UNRESOLVED_RECOVERY_REQUIRES_BLOCKED/);
+ assert.equal(albr.bad.text,'');
+ assert.equal(albr.unchanged,true,'Timeline import must not mutate any storage');
+ assert.equal(albr.cleared,0);
+ console.log('PASS ALBR browser: read-only recovery import, literal text, conflicting state rejected');
  // GAP Register: single UI, persistent state, import and export must agree.
  const gap=await evaluate("(()=>{const id=x=>document.getElementById(x);const duplicates=[...document.querySelectorAll('#gap-export')].length;id('gap-summary').value='Test uncertainty';id('gap-owner').value='qa';id('gap-reason').value='test';id('gap-source').value='https://example.org/evidence';id('gap-add').click();const created=id('gap-items').textContent;const resolved=[...id('gap-items').querySelectorAll('button')].find(b=>b.textContent.includes('RESOLVED'));resolved.click();const denied=id('gap-status').textContent;const classified=[...id('gap-items').querySelectorAll('button')].find(b=>b.textContent.includes('GAP'));classified.click();id('gap-save').click();const saved=localStorage.getItem('promptvn.gap-register.v1');id('gap-load').click();return {duplicates,created,denied,saved,loaded:id('gap-items').textContent,status:id('gap-status').textContent}})()");
  assert.equal(gap.duplicates,1,'GAP export must have one unique DOM target');
