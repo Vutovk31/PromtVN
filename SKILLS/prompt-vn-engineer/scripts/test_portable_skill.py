@@ -100,6 +100,42 @@ class PortableSkillTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unreviewed entrypoint dependency"):
                 m.build(root)
 
+    def test_transitive_reference_drift_is_rejected(self):
+        for reference in ("\x60CORE/unreviewed.md\x60", "[new](../../../unreviewed.md)",
+                          "\x60../../../../escape.md\x60", "\x60/etc/passwd.md\x60"):
+            with self.subTest(reference=reference), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                self.fixture(root)
+                target = root / (m.SKILL + "references/engineering-cycles.md")
+                with target.open("a", encoding="utf-8") as f:
+                    f.write("\n" + reference + "\n")
+                with self.assertRaisesRegex(ValueError, "Unreviewed transitive dependency|Unsafe portable reference"):
+                    m.build(root)
+
+    def test_historical_exception_is_source_scoped(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            with (root / (m.SKILL + "references/engineering-cycles.md")).open("a", encoding="utf-8") as f:
+                f.write("\n\x60AGENTS.md\x60\n")
+            with self.assertRaisesRegex(ValueError, "Unreviewed transitive dependency"):
+                m.build(root)
+
+    def test_verify_rejects_unreviewed_reference_even_with_matching_manifest(self):
+        import json
+        buf = io.BytesIO()
+        name = m.SKILL + "references/engineering-cycles.md"
+        with zipfile.ZipFile(io.BytesIO(m.build())) as source, zipfile.ZipFile(buf, "w") as target:
+            payload = {n: source.read(n) for n in source.namelist()}
+            payload[name] += b"\n\x60CORE/unreviewed.md\x60\n"
+            manifest = json.loads(payload[m.MANIFEST])
+            manifest["files"][name].update(sha256=m.digest(payload[name]), size=len(payload[name]))
+            payload[m.MANIFEST] = json.dumps(manifest).encode()
+            for n, data in payload.items():
+                m.entry(target, n, data)
+        with self.assertRaisesRegex(ValueError, "Unreviewed transitive dependency"):
+            m.verify(buf.getvalue())
+
     def test_symlink(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
