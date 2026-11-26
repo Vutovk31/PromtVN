@@ -76,6 +76,41 @@ def check_entrypoint(data):
         if name not in FILES:
             raise ValueError("Unreviewed entrypoint dependency: " + ref)
 
+# Exact historical citations in MASTER_PROTOCOL are not portable dependencies.
+# No wildcard exclusions: an additional reference must be reviewed.
+HISTORICAL_REFS = {
+    "CORE/MASTER_PROTOCOL.md": frozenset((
+        "MATS-UNIVERSAL-PROJECT-RULES.md", "WHAM-PROJECT-RULES.md",
+        "VHM_SEARCH_RULES (1).md", "SQVMCP_...md",
+        "PROJECT_OS_MASTER_v1.0.md", "TOP100_RULES.md",
+        "README.md", "AGENTS.md", "SCOPE.md",
+    ))
+}
+ROOT_PREFIXES = ("CORE/", "SKILLS/", "KNOWLEDGE_SOURCES/",
+                 "STUDIO/", "EVALUATIONS/", "tools/")
+# This is a bounded explicit-reference audit, not inference of prose or code imports.
+FILE_REF = re.compile(r"\x60([^\x60\n]+\.(?:md|json|mjs|py|csv))\x60", re.I)
+LINK_REF = re.compile(r"\]\(([^)\s]+\.(?:md|json|mjs|py|csv)(?:#[^)\s]*)?)\)", re.I)
+
+def check_transitive_refs(payload):
+    import posixpath
+    for source, data in sorted(payload.items()):
+        if not source.endswith(".md"):
+            continue
+        text = data.decode("utf-8-sig")
+        for ref in sorted(set(FILE_REF.findall(text) + LINK_REF.findall(text))):
+            if ref.startswith(("https://", "http://")):
+                continue
+            path = ref.split("#", 1)[0]
+            if path in HISTORICAL_REFS.get(source, ()):
+                continue
+            if path.startswith("/") or "\\" in path or ":" in path:
+                raise ValueError("Unsafe portable reference: " + source + " -> " + ref)
+            target = posixpath.normpath(path if path.startswith(ROOT_PREFIXES)
+                                       else posixpath.join(posixpath.dirname(source), path))
+            if target not in payload:
+                raise ValueError("Unreviewed transitive dependency: " + source + " -> " + ref)
+
 def entry(z, name, data):
     info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
     info.create_system = 3
@@ -85,6 +120,7 @@ def entry(z, name, data):
 def build(root=ROOT):
     payload = {name: read_source(root, name) for name in FILES}
     check_entrypoint(payload[SKILL + "SKILL.md"])
+    check_transitive_refs(payload)
     manifest = {"schema": "promptvn.portable-skill.v1",
                 "files": {name: {"sha256": digest(data), "size": len(data),
                                  "role": "required" if name in REQUIRED else "optional"}
@@ -117,6 +153,7 @@ def verify(archive):
             if manifest["files"][name] != expected:
                 raise ValueError("Integrity mismatch: " + name)
         check_entrypoint(z.read(SKILL + "SKILL.md"))
+        check_transitive_refs({name: z.read(name) for name in FILES})
     return manifest
 
 def main():
