@@ -18,6 +18,7 @@ REQUIRED = (
     SKILL + "SKILL.md",
     SKILL + "references/engineering-cycles.md",
     SKILL + "references/progress-report.md",
+    SKILL + "references/nextcycle.md",
     SKILL + "scripts/validate_skill.py",
     SKILL + "scripts/test_validate_skill.py",
     SKILL + "scripts/build_portable_skill.py",
