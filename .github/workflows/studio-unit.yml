@@ -5,6 +5,12 @@ on:
       - engineering/collab-optimistic-v1
   pull_request:
   workflow_dispatch:
+    inputs:
+      publish_candidate:
+        description: 'Upload the verified private ZIP only after artifact quota is restored'
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 jobs:
@@ -96,10 +102,24 @@ jobs:
           cmp "$delivery/prompt-vn-skill.zip" "$isolated/rebuilt.zip"
           echo "PASS portable Skill clean install and byte-identical rebuild"
       - name: Publish private engineering candidate artifact
-        if: ${{ github.repository == 'Vutovk31/PromtVN' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'engineering/collab-optimistic-v1') || (github.event_name != 'pull_request' && github.ref == 'refs/heads/engineering/collab-optimistic-v1')) }}
+        id: publish_candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_candidate == true && github.repository == 'Vutovk31/PromtVN' && github.ref == 'refs/heads/engineering/collab-optimistic-v1' }}
         uses: actions/upload-artifact@v4
         with:
           name: prompt-vn-skill-candidate-${{ github.event.pull_request.head.sha || github.sha }}
           path: ${{ runner.temp }}/prompt-vn-delivery/
           if-no-files-found: error
           retention-days: 14
+
+      - name: Record portable delivery status (not a release gate waiver)
+        if: ${{ always() }}
+        env:
+          DELIVERY_OUTCOME: ${{ steps.publish_candidate.outcome }}
+        run: |
+          case "$DELIVERY_OUTCOME" in
+            success) status=ARTIFACT_UPLOADED ;;
+            failure) status=ARTIFACT_UPLOAD_FAILED ;;
+            *) status=NOT_PUBLISHED ;;
+          esac
+          echo "PORTABLE_DELIVERY_STATUS=$status"
+          printf 'Portable delivery: %s\n\nA successful quality run without upload is not a delivered release.\n' "$status" >> "$GITHUB_STEP_SUMMARY"
