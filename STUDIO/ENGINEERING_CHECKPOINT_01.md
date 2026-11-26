@@ -1236,3 +1236,9 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - CHANGE: test-only commit 81248d12629d158b700a27cffa5d1b682449b116 adds actual second CDP target, shared draft restore, changed graph save, stale first-tab save/delete rejection and recovery. Existing simulated stale import regression retained. Real two-tab import and simultaneous atomic writes not covered.
 - VERIFY: commit PASS; exact candidate workflow lookup returned no runs at observation; runtime NOT_VERIFIED. No new product implementation or verified cycle. Cumulative count UNKNOWN.
 - NEXT: inspect exact candidate CI; repair any CDP/test or product defect demonstrated; extend real two-tab import coverage. Backend Auth/RBAC/CAS remains BLOCKED per prior checkpoint, not freshly revalidated. No merge/deploy. Rollback: revert test commit and checkpoint append.
+
+
+## 2026-11-26 — PV-04-020 two-tab CI evidence and stale import candidate
+- RESTORE: main a9e56d6140874fd2c98c79806aa10cc634865862; feature 8044da2f726488025bf8390c0d396d7ea911636e. Actions #45820758974 for 81248d12629d158b700a27cffa5d1b682449b116 SUCCESS, job 139912082827 browser step 22 SUCCESS; checkpoint run #45820802025 SUCCESS.
+- ACCEPTANCE DELTA: sequential actual two-tab save/delete conflict and reload recovery verified by CI; simultaneous atomicity not established. Added actual stale-tab import rejection and preservation assertion in test-only commit fae52c6be528eda24913c3d3e01298ff2906ede4. Positive recovery remains existing test. New candidate CI observation: [].
+- NEXT: inspect exact candidate CI, fix demonstrated defects only; then move to independent Skill packaging or P0 security. No new product implementation, cumulative count UNKNOWN. Backend/Safari/Vercel not revalidated. No main merge/deploy. Rollback: revert test and checkpoint commits.
