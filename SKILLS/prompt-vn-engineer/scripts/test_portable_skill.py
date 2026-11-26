@@ -27,6 +27,31 @@ class PortableSkillTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_nextcycle_reference_is_required_and_packaged(self):
+        name = m.SKILL + "references/nextcycle.md"
+        archive = m.build()
+        self.assertIn(name, m.REQUIRED)
+        self.assertEqual(m.verify(archive)["files"][name]["role"], "required")
+        with zipfile.ZipFile(io.BytesIO(archive)) as z:
+            source = z.read(name)
+            self.assertEqual(source, (m.ROOT / name).read_bytes())
+            entrypoint = z.read(m.SKILL + "SKILL.md").decode("utf-8")
+            for marker in ("NEXT CYCLE", "references/nextcycle.md", "G1–G5 fail closed",
+                           "UNKNOWN is not GAP", "ALBR"):
+                self.assertIn(marker, entrypoint)
+            # Static completeness only; not a model-behavior benchmark.
+            text = source.decode("utf-8")
+            for n in range(1, 17):
+                self.assertIn("| NC%02d |" % n, text)
+
+    def test_missing_nextcycle_reference_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            (root / (m.SKILL + "references/nextcycle.md")).unlink()
+            with self.assertRaisesRegex(ValueError, "Missing dependency: .*nextcycle"):
+                m.build(root)
+
     def fixture(self, root):
         for name in m.FILES:
             dest = root / name
