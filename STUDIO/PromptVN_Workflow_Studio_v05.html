@@ -645,17 +645,56 @@ document.getElementById('operation-preview-run').addEventListener('click',()=>{
 <p id="aci-report-status" role="status" aria-live="polite">Отчёт не загружен · NOT_RUN</p>
 <div id="aci-methods" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"></div>
 <ul id="aci-requirements"></ul>
+<h4>Архитектура ACI · справочное представление</h4>
+<p>OWNER → Intent / Autonomy → ACI → IMR → существующий CORE / G1–G5 / MAESTRO → EVE → обратная связь. Next Cycle / ALBR — действующий инженерный контур, не второй исполнитель.</p>
+<p>Исходная ревизия описания: <code id="aci-architecture-source"></code>. Статусы ниже относятся только к импортированному отчёту; не являются результатом CI.</p>
+<div id="aci-architecture" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px"></div>
+<div id="aci-node-detail" role="status" aria-live="polite" style="padding:12px;margin:10px 0;border:1px solid #52658a;border-radius:8px"></div>
+<h4>MPE · P0–P5</h4>
+<div id="aci-prompt-stages" style="display:flex;flex-wrap:wrap;gap:8px"></div>
 </section>
 <script type="module">
-import {projectACIReport, MAX_REPORT_BYTES} from './aci-report-view.mjs';
+import {projectACIReport, projectACIArchitecture, MAX_REPORT_BYTES} from './aci-report-view.mjs';
 (()=>{
  const input=document.getElementById('aci-report-import'), status=document.getElementById('aci-report-status');
  const methods=document.getElementById('aci-methods'), requirements=document.getElementById('aci-requirements');
- let generation=0;
- function reset(message){methods.replaceChildren();requirements.replaceChildren();status.textContent=message;}
+ let generation=0,selectedMethod='IAE';
+ const architecture=document.getElementById('aci-architecture'),detail=document.getElementById('aci-node-detail');
+ let current=projectACIArchitecture();
+ function choose(method){
+  const n=current.nodes.find(x=>x.method===method);if(!n)return;
+  selectedMethod=method;
+  for(const b of architecture.querySelectorAll('button[data-aci-method]'))b.setAttribute('aria-pressed',String(b.dataset.aciMethod===method));
+  detail.replaceChildren();
+  const title=document.createElement('strong');title.textContent=n.method+' — '+n.title;detail.append(title);
+  for(const text of [n.group+' · требования '+n.requirements,n.rule,n.status+' · '+n.authority+' / '+n.acceptance]){
+   const p=document.createElement('p');p.textContent=text;detail.append(p);
+  }
+  const a=document.createElement('a');a.href='https://github.com/Vutovk31/PromtVN/blob/'+current.sourceRevision+'/'+n.source;
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent='Источник правил (зафиксированная ревизия)';detail.append(a);
+ }
+ function drawArchitecture(report=null){
+  current=projectACIArchitecture(report);architecture.replaceChildren();
+  document.getElementById('aci-architecture-source').textContent=current.sourceRevision;
+  for(const group of current.groups){
+   const area=document.createElement('section');area.style.cssText='border:1px solid #52658a;border-radius:8px;padding:8px';
+   const h=document.createElement('h4');h.textContent=group;area.append(h);
+   for(const node of current.nodes.filter(n=>n.group===group)){
+    const b=document.createElement('button');b.type='button';b.dataset.aciMethod=node.method;
+    b.style.cssText='display:block;width:100%;min-height:44px;margin:4px 0;text-align:left;white-space:normal';
+    b.textContent=node.method+' · '+node.status;b.addEventListener('click',()=>choose(node.method));area.append(b);
+   }
+   architecture.append(area);
+  }
+  const stages=document.getElementById('aci-prompt-stages');stages.replaceChildren();
+  for(const [id,label] of current.stages){const s=document.createElement('span');s.style.cssText='padding:7px;border:1px solid #52658a;border-radius:6px';s.textContent=id+' · '+label;stages.append(s);}
+  choose(selectedMethod);
+ }
+ function reset(message){methods.replaceChildren();requirements.replaceChildren();status.textContent=message;drawArchitecture();}
  function render(result){
   if(!result.ok){reset('Отклонено: '+result.code+' · NOT_VERIFIED');return;}
   reset('IMPORTED_UNVERIFIED · evidence заявлено: '+result.evidence+' · NOT_GRANTED / NOT_VERIFIED');
+  drawArchitecture(result);
   for(const row of result.methods){const el=document.createElement('div');el.style.cssText='padding:8px;border:1px solid #52658a;border-radius:8px';el.textContent=row.method+' · '+row.status;methods.append(el);}
   for(const row of result.requirements){const el=document.createElement('li');el.textContent=row.id+' · '+(row.mandatory?'MANDATORY':'OPTIONAL')+' · заявлено: '+row.observed+' · review: '+row.review;requirements.append(el);}
  }

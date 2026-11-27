@@ -83,16 +83,24 @@ try{
    }throw Error('ACI import did not settle');
   })()`);
   const storageBefore=await evaluate("JSON.stringify({...localStorage})");
+  assert.equal(await evaluate("document.querySelectorAll('#aci-architecture button[data-aci-method]').length"),11);
+  assert.equal(await evaluate("document.querySelectorAll('#aci-prompt-stages>span').length"),6);
   const actual=await importACI(raw);
   assert.match(actual.status,/IMPORTED_UNVERIFIED/);
   assert.equal(actual.methods.length,11);
   assert.ok(actual.methods.includes('IMR · REPORTED_PROJECTION'));
   assert.match(actual.requirements,/REQ-001.*NOT_RUN/);
+  const detail=await evaluate(`(()=>{const b=document.querySelector('#aci-architecture button[data-aci-method="IMR"]');b.click();const d=document.getElementById('aci-node-detail');return {pressed:b.getAttribute('aria-pressed'),text:d.textContent,href:d.querySelector('a').href,count:document.querySelectorAll('#canvas .node[data-id]').length}})()`);
+  assert.equal(detail.pressed,'true');assert.match(detail.text,/IMR.*111–120.*REPORTED_PROJECTION.*NOT_GRANTED/s);
+  assert.match(detail.href,/blob\/[a-f0-9]{40}\/SKILLS\/prompt-vn-engineer\/references\/aci\.md$/);
+  assert.equal(detail.count,30);
   const invalid=await importACI(JSON.stringify({...JSON.parse(raw),authority:'GRANTED'}));
   assert.match(invalid.status,/Отклонено/);assert.equal(invalid.methods.length,0);
   await importACI(raw);
   await evaluate("document.getElementById('aci-report-clear').click()");
   assert.equal(await evaluate("document.querySelectorAll('#aci-methods>div').length"),0);
+  assert.equal(await evaluate("document.querySelectorAll('#aci-architecture button[data-aci-method]').length"),11);
+  assert.match(await evaluate("document.getElementById('aci-node-detail').textContent"),/NOT_SUBMITTED/);
   assert.equal(await evaluate("JSON.stringify({...localStorage})"),storageBefore);
   console.log('PASS ACI Studio browser: actual Python CLI output, untrusted projection, invalid authority rejection and no storage mutation');
  }finally{rmSync(aciRoot,{recursive:true,force:true})}

@@ -5,6 +5,34 @@ const sections=Object.freeze([
  ['ARE','are_projection'],['CFE','counterfactual_projection'],['RPE','counterfactual_projection'],
  ['IMR','method_projection'],['KLE','learning_projection']
 ]);
+// Presentation-only descriptions of owner ACI architecture; no new graph authority.
+const descriptions={
+ IAE:['Alignment','Сохранение намерения','11–20','Сопоставить исходный запрос, требования и границы автономности.'],
+ SAE:['Alignment','Стратегическое соответствие','21–30','Анализировать зависимости, обязательные результаты и независимые задачи.'],
+ MPE:['Cognitive Enhancement','Метапромптинг','31–40','Версионировать предложения, сохранять P0/P1; сравнение требует evidence.'],
+ PIE:['Cognitive Enhancement','Экспертная инициативность','41–50','Предлагать улучшения, сохраняя цель и вариант ничего не менять.'],
+ VCE:['Governance','Ценность и сложность','51–60','Сравнивать заявленную пользу, стоимость и риски без автоматического принятия.'],
+ CFE:['Cognitive Enhancement','Альтернативы','61–70','Моделировать гипотезы на копии roadmap, не изменяя оригинал.'],
+ RPE:['Governance','Риски','71–80','Выявлять незакрытые риски, проверять условия остановки и отката.'],
+ EVE:['Governance','Доказательства','81–90','Разделять целостность evidence, заявленный результат и независимую приёмку.'],
+ ARE:['Adaptive Learning','Реинжиниринг','91–100','Анализировать повторные отказы и рекомендовать минимальное вмешательство.'],
+ KLE:['Adaptive Learning','Инженерный опыт','101–110','Сохранять происхождение уроков; изменение правил требует проверки.'],
+ IMR:['Routing','Маршрутизация','111–120','Рекомендовать необходимые методы поверх CORE Router, не выдавая полномочий.']
+};
+export const ACI_SOURCE_REVISION='f3d4cd77226a5166637b19f2e9e52dcff92ab71b';
+export function projectACIArchitecture(report=null){
+ const statuses=new Map(report?.ok===true?report.methods.map(x=>[x.method,x.status]):[]);
+ const nodes=sections.map(([method])=>{
+  const [group,title,requirements,rule]=descriptions[method];
+  const status=statuses.get(method)==='REPORTED_PROJECTION'?'REPORTED_PROJECTION':'NOT_SUBMITTED';
+  return {method,group,title,requirements,rule,status,authority:'NOT_GRANTED',
+          acceptance:'NOT_VERIFIED',source:'SKILLS/prompt-vn-engineer/references/aci.md'};
+ });
+ return {sourceRevision:ACI_SOURCE_REVISION,nodes,stages:[
+ ['P0','Первоначальный запрос'],['P1','Intent Contract'],['P2','Предлагаемый промпт'],
+ ['P3','Предлагаемое исполнение'],['P4','Критерии проверки'],['P5','Заявленная обратная связь']
+ ],groups:['Alignment','Cognitive Enhancement','Governance','Adaptive Learning','Routing']};
+}
 export const MAX_REPORT_BYTES=8*1024*1024;
 const object=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/.test(x);
