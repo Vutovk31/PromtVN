@@ -19,5 +19,5 @@ assert.match(html,/nodes\.push\(\{id,title,x,y,type,meta,el\}\)/,'Nodes must ent
 assert.match(html,/el\.dataset\.id=id/,'Rendered nodes must expose stable ID');
 assert.doesNotMatch(html,/source:'FRAMEWORKS\/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE\.md'/,'Missing source must not be presented as candidate');
 for(const gate of ['G2','G3','G4','G5'])assert.match(html,new RegExp("addNode\\('"+gate+"'[^;]*source:'UNKNOWN \\(source path not present in repository\\)'"),gate+' must fail closed');
-assert.match(html,/if\(!n\.meta\.source\.startsWith\('UNKNOWN'\)\)root\.append\(a\)/,'UNKNOWN source must not create a broken link');
+assert.match(html,/if\(!binding\)\{[^}]*return;\}/,'UNKNOWN returns before creating a provenance link');
 console.log('PASS PV-02-001 actual UI node inventory: '+ids.join(', '));

@@ -1,5 +1,6 @@
 // Verify independently pinned UI and normative sources. No execution or authority.
 import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
@@ -92,6 +93,26 @@ validateSnapshot(read(uiPath));
 assert.throws(()=>validateSnapshot(Buffer.from(read(uiPath).toString().replace(
  snapshotPrefix+'{"schema"',snapshotPrefix+'{"status":"VERIFIED","schema"'))));
 console.log('PASS embedded snapshot equality and rejection of added authority');
+const uiText=read(uiPath).toString('utf8');
+const lookupStart=uiText.indexOf('function makeBindingLookup(manifest){');
+const lookupEnd=uiText.indexOf(snapshotPrefix,lookupStart);
+assert.ok(lookupStart>=0&&lookupEnd>lookupStart);
+const makeLookup=runInNewContext(uiText.slice(lookupStart,lookupEnd)+';makeBindingLookup');
+assert.equal(makeLookup(manifest)('S0').executionStatus,'NOT_VERIFIED');
+for(const [label,change] of [
+ ['execution promotion',m=>m.nodes[0].executionStatus='VERIFIED'],
+ ['gate promotion',m=>m.nodes[25].authorityType='PORTABLE_GUIDANCE'],
+ ['duplicate',m=>m.nodes[1].nodeId='S0'],
+ ['missing node',m=>m.nodes.pop()],
+ ['foreign repository',m=>m.nodes[0].canonicalRepo='other/project']
+]){
+ const candidate=structuredClone(manifest);
+ change(candidate);
+ const resolve=makeLookup(candidate);
+ for(const id of ids)assert.equal(resolve(id),null,label+' '+id);
+}
+console.log('PASS browser lookup rejects five invalid snapshots without partial authority');
+
 
 const bad=(label,change)=>{const m=structuredClone(manifest);change(m);assert.throws(()=>validate(m),label);console.log('PASS negative '+label);};
 bad('schema',m=>m.schema='wrong');
