@@ -743,5 +743,9 @@ try{
   assert.equal(await evaluate("JSON.stringify({...localStorage})"),deliveryStorage);
   assert.equal(await evaluate("document.querySelectorAll('#aci-methods>div').length"),0);
   console.log('PASS delivered standalone actual Python CLI import, authority rejection, clear/no storage mutation, HTTP blocked; SHA256='+deliveryHash);
+  // Only the hard-coded synthetic ACI fixture from this harness is emitted; never user inputs.
+  // Expose exact CLI bytes for UAT-01 handoff without an Actions artifact quota retry.
+  console.log('ACI_UAT_SYNTHETIC_REPORT_SHA256='+createHash('sha256').update(actualACIReport,'utf8').digest('hex'));
+  console.log('ACI_UAT_SYNTHETIC_REPORT_BASE64='+Buffer.from(actualACIReport,'utf8').toString('base64'));
  }finally{await call('Network.setBlockedURLs',{urls:[]});rmSync(standalone,{recursive:true,force:true})}
 }finally{await close()}
