@@ -3,8 +3,8 @@
   "status": "ENGINEERING_CANDIDATE",
   "sourceUi": {
     "path": "STUDIO/PromptVN_Workflow_Studio_v05.html",
-    "revision": "a8eeb042a066598882d4f323685fbf59933c20f9",
-    "blobSha": "e1da4b6d81f8a22b2109dac77e2ddef13e4f7f80"
+    "revision": "663c5d8c5826ebda7ea13f703bf4bc8281cc4462",
+    "blobSha": "87bba8df25502c4ee77b5ce008c28173f60ea094"
   },
   "policy": "Only SOURCE-RECOVERED for exact source text checked; never imply runtime VERIFIED. PORTABLE_GUIDANCE and PROPOSED_CROSSWALK are non-authorizing. UNKNOWN is not GAP. Project-specific canon takes precedence. Local overrides have no normative authority. Gate recoveryEvidence is provenance only, not a binding or approval.",
   "nodes": [
