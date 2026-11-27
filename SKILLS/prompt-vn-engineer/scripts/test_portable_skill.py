@@ -81,6 +81,32 @@ class PortableSkillTests(unittest.TestCase):
             self.assertIn("MASTER CONTROL", nextcycle)
             self.assertEqual(z.read(name), (m.ROOT / name).read_bytes())
 
+
+    def test_master_control_v2_queue_contract_is_packaged(self):
+        # Static contract/clean-package regression, not model execution evidence.
+        name = m.SKILL + "references/progress-report.md"
+        self.assertIn(name, m.REQUIRED)
+        with zipfile.ZipFile(io.BytesIO(m.build())) as z:
+            report = z.read(name).decode("utf-8")
+            entry = z.read(m.SKILL + "SKILL.md").decode("utf-8")
+            nextcycle = z.read(m.SKILL + "references/nextcycle.md").decode("utf-8")
+            for marker in ("Adaptive Mission Queue", "stable project-local ID",
+                           "SELECT & RUN", "EXECUTE ALL", "RESUME QUEUE",
+                           "PENDING", "READY", "IN_PROGRESS", "COMPLETED",
+                           "BLOCKED", "DEFERRED", "SUPERSEDED", "CANCELLED",
+                           "no implicit execution of unselected prerequisites",
+                           "G1–G5 fail closed", "not a global mutex",
+                           "NOT_SAVED", "finite snapshot", "one-slice limit",
+                           "no automatic batch", "behavioral specifications, NOT_RUN"):
+                self.assertIn(marker, report)
+            for n in range(1, 13):
+                self.assertIn("| AMQ%02d |" % n, report)
+            for text in (entry, nextcycle):
+                for marker in ("Adaptive Mission Queue", "SELECT & RUN",
+                               "EXECUTE ALL", "RESUME QUEUE", "NOT_SAVED"):
+                    self.assertIn(marker, text)
+            self.assertEqual(z.read(name), (m.ROOT / name).read_bytes())
+
     def test_missing_nextcycle_reference_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

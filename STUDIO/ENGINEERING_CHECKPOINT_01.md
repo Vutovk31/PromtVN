@@ -1578,3 +1578,255 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
 - Delivered PromptVN_RealFirstWin_II_VI_Hunter.zip, 11145 bytes, SHA256 489d490085a1595217fcd51c491fa4d0c469f0fd57035feda3f87d53420a71fb, seven files, ZIP readback/testzip PASS. Evidence.json SHA256 d313a815716d195320711294d0b07792b720b994acc64d2d59bc9e4e71b6728c; QA_matrix.csv SHA256 12f7e0b12b272b2bf7ad2a14f50d3f1f180fe583d8335a63d65d7b38a5a36d5f. Offline reproducible verify.py with no new dependencies or writes, stdout JSON. Final measured verification wall time 0.086071 seconds including Python/Node subprocesses, not total GPT work time; tokens and total time UNKNOWN; no paid external calls or live catalog requests. Owner integration/use acceptance OPEN; no claim of superiority, controlled C/D NOT_RUN. No product code changes.
 - Related C/D experimental handoff already prepared separately in chat: PromptVN_Benchmark_CD_v1.zip, SHA256 552155e99c53cb6c953a4d1eb90d44acf4825dde35576056c3bf86e587841b64, proposed six cases, 18 pairs/36 sessions, actual model sessions 0, environment still BLOCKED. Not an amendment to existing A/B/C or release gate.
 - NEXT: return to requirement traceability and actual delivery/UAT; avoid repetitive external-project QA unless it addresses a specific unmet owner goal. No new product functionality, main/CORE/target repositories/schedule unchanged. No canon adoption of Adaptive Cognitive Load; benchmark and owner acceptance remain open. This checkpoint records observations only; exact new checkpoint CI not claimed.
+
+
+## 2026-11-27 — MASTER CONTROL v2.0 / Adaptive Mission Queue candidate
+- Owner requested persistence of alternatives, individual/select-all execution and resume; preserve existing MAESTRO one-slice project constraint, no new runtime/SSOT. Existing CORE/main/HTML/schedule unchanged. Historical proposal SKYNET retained as DEFERRED. Latest queue view below is within this existing checkpoint, not a new task store; exact SHA CI pending until independently verified. Candidate only; no claim that model behavioral scenarios AMQ01–12 ran. Seed reflects current conversation, previous checkpoint and proposed CB roadmap, not exhaustive 147-card ledger. Read-only audits completed are distinct from remediation; future mutations need selected scope and actual permission. No automatic batch.
+- Prepublication validation: unique IDs, resolved internal dependency IDs, acyclic dependencies and required fields verified in tool; packaged static regression added. Rollback: revert this scoped candidate commit (do not force or discard subsequent checkpoint entries; preserve unresolved directions), prior Skill/queue behavior and existing schedule unaffected. Exact prior base c5f23a6cd0ec8d6b46ea6bc619042c5390a85285.
+
+```json
+{
+  "schema": "promptvn.master-control.queue.v2",
+  "project": "Vutovk31/PromtVN",
+  "observedBase": "c5f23a6cd0ec8d6b46ea6bc619042c5390a85285",
+  "selectedIds": [
+    "MC-V2"
+  ],
+  "note": "Initial reconciled queue view, not replacement for full MAESTRO task inventory. All selection/authority must be revalidated. No batch authorized by this seed; future snapshots supersede this view, not historical evidence.",
+  "entries": [
+    {
+      "id": "MC-V2",
+      "state": "IN_PROGRESS",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Integrate Adaptive Mission Queue into existing Skill/checkpoint",
+      "scope": "Skill contract/tests/checkpoint only",
+      "acceptance": "Exact-SHA CI and readback; behavior/UAT separately",
+      "resume": "Verify candidate CI",
+      "evidence": "Owner directive in current chat; candidate source change only"
+    },
+    {
+      "id": "CB-P0.1",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [
+        "MC-V2"
+      ],
+      "objective": "Recover existing manifest 25 textual anchors, 30 IDs; gates UNKNOWN",
+      "scope": "Separate owner-selected bounded feature write; no UI/CORE/main",
+      "acceptance": "Schema, exact SHA/anchors, negative authority/drift, exact CI",
+      "resume": "Select and authorize bounded change after MC-V2 verification",
+      "evidence": "Issue #1; Canonical Binding Audit / Architecture Review"
+    },
+    {
+      "id": "RECOVER-GATES",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Recover original AES/PROJECT OS contracts G1–G5",
+      "scope": "Read-only; historical candidate not canon",
+      "acceptance": "Exact source revisions, anchors, explicit UNKNOWN",
+      "resume": "Select read-only task; do not retry unchanged access denial",
+      "evidence": "Issue #1; historical 36fb09e4c8c8c1e08645669773b0717b99e4a76c"
+    },
+    {
+      "id": "COMPAT",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Review four existing JSON formats, storage and offline builder consumers",
+      "scope": "Read-only",
+      "acceptance": "Fixture and compatibility matrix; no schema change",
+      "resume": "Select read-only review",
+      "evidence": "Architecture Review"
+    },
+    {
+      "id": "TRACE",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Trace 147 MAESTRO cards and 150 ACI requirements individually",
+      "scope": "Read-only derivative audit; no second SSOT",
+      "acceptance": "297 source positions, evidence/status/gaps/overlaps and critical path",
+      "resume": "Select traceability audit",
+      "evidence": "MAESTRO plan; ACI requirements; not yet performed individually"
+    },
+    {
+      "id": "CB-P0.2",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [
+        "CB-P0.1",
+        "COMPAT"
+      ],
+      "objective": "Integrate shared binding snapshot into Studio UI",
+      "scope": "Separate bounded owner-approved change",
+      "acceptance": "Consistent 30 statuses, read-only text, fail-closed, preserve notes",
+      "resume": "After accepted prerequisites and permission",
+      "evidence": "Issue #1 / Architecture Review"
+    },
+    {
+      "id": "CB-P0.3",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [
+        "CB-P0.2"
+      ],
+      "objective": "Unify JSON/MD provenance and standalone build integration",
+      "scope": "Separate bounded owner-approved change",
+      "acceptance": "No invalid UNKNOWN URL, stable schemas, verified snapshot",
+      "resume": "After accepted prerequisites and permission",
+      "evidence": "Issue #1 / Architecture Review"
+    },
+    {
+      "id": "CB-P0.4",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [
+        "CB-P0.3"
+      ],
+      "objective": "Run compatibility, security and exact-SHA regression",
+      "scope": "Authorized verification only; fixes separate",
+      "acceptance": "Existing and new tests, actual browser evidence",
+      "resume": "After integrated source candidate",
+      "evidence": "Issue #1 / Architecture Review"
+    },
+    {
+      "id": "CB-P0.5",
+      "state": "PENDING",
+      "priority": "P0",
+      "depends": [
+        "CB-P0.4"
+      ],
+      "objective": "Rebuild and deliver standalone HTML candidate",
+      "scope": "Authorized build/delivery; no production release",
+      "acceptance": "Actual HTML bytes, SHA256, offline checks",
+      "resume": "After accepted regressions and allowed delivery",
+      "evidence": "Issue #1 / Architecture Review"
+    },
+    {
+      "id": "PV-DELIVERY-QUOTA-001",
+      "state": "BLOCKED",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Deliver verified current Portable Skill ZIP",
+      "scope": "Existing authorized delivery only; no quota bypass",
+      "acceptance": "Actual ZIP bytes and SHA256 from exact source CI",
+      "resume": "New authorized transfer or owner local build; no unchanged retry",
+      "evidence": "Delivery Gate checkpoint; NOT_PUBLISHED"
+    },
+    {
+      "id": "UAT-01",
+      "state": "BLOCKED",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Owner local beta acceptance",
+      "scope": "Owner-operated observed UAT, no implied release",
+      "acceptance": "Actual observations, explicit ACCEPT/REJECT/DEFER",
+      "resume": "Owner available with verified artifact and device/browser",
+      "evidence": "Existing UAT contract; owner not yet accepted"
+    },
+    {
+      "id": "FIRST-WIN-KEEP-GOING-ACCEPT",
+      "state": "PENDING",
+      "priority": "P1",
+      "depends": [],
+      "objective": "Obtain owner utility feedback on recovered catalog handoff",
+      "scope": "Review only; target integration separate authorization",
+      "acceptance": "Owner feedback; no new SELECT or catalog claim",
+      "resume": "Owner review; authoritative full catalog needed for import",
+      "evidence": "Checkpoint 1ca8271456618e3faa869eb4c4f22f29c42964e1"
+    },
+    {
+      "id": "FIRST-WIN-VI-HUNTER-ACCEPT",
+      "state": "PENDING",
+      "priority": "P1",
+      "depends": [],
+      "objective": "Obtain owner utility feedback on identifier QA handoff",
+      "scope": "Review only; target integration separate authorization",
+      "acceptance": "Owner feedback; domain requirements before fixes",
+      "resume": "Owner review; domain policy if changes requested",
+      "evidence": "Checkpoint c5f23a6cd0ec8d6b46ea6bc619042c5390a85285"
+    },
+    {
+      "id": "PV-BENCHMARK-RUNNER-001",
+      "state": "BLOCKED",
+      "priority": "P1",
+      "depends": [],
+      "objective": "Independent original A/B/C benchmark",
+      "scope": "Authorized isolated runner/reviewer only; no paid calls",
+      "acceptance": "Actual comparable model sessions and rubric",
+      "resume": "New approved runner and reviewer, freeze conditions",
+      "evidence": "Original ACI benchmark NOT_RUN"
+    },
+    {
+      "id": "BENCHMARK-CD",
+      "state": "DEFERRED",
+      "priority": "P2",
+      "depends": [],
+      "objective": "Adaptive Cognitive Load C/D pilot",
+      "scope": "Research only; no canon adoption",
+      "acceptance": "36 sessions on independent authorized runner, no fabricated results",
+      "resume": "Runner/reviewer available and owner research priority; not a new release gate",
+      "evidence": "Prepared C/D protocol NOT_RUN"
+    },
+    {
+      "id": "AIS-OPTIMIZE",
+      "state": "DEFERRED",
+      "priority": "P2",
+      "depends": [
+        "BENCHMARK-CD"
+      ],
+      "objective": "Review minimal optimization of existing methods",
+      "scope": "Proposal only; no implementation without separate permission",
+      "acceptance": "Independent evidence, reversible diff, explicit owner decision",
+      "resume": "After C/D evidence or separate owner replan",
+      "evidence": "Adaptive Cognitive Load hypothesis"
+    },
+    {
+      "id": "SKYNET-EVOLUTION-RESEARCH",
+      "state": "DEFERRED",
+      "priority": "P2",
+      "depends": [],
+      "objective": "Investigate H01–H05 evidence-backed evolutionary improvements",
+      "scope": "Research only; preserve existing SKYNET canon",
+      "acceptance": "Experiments and explicit owner adoption; no self-modification",
+      "resume": "Prompt VN 1.0 acceptance or explicit owner replan",
+      "evidence": "Previous Master Control alternative; owner asked to preserve"
+    },
+    {
+      "id": "AUDIT-REAL-FIRST-WINS",
+      "state": "COMPLETED",
+      "priority": "P1",
+      "depends": [],
+      "objective": "Comparative audit of two handoffs",
+      "scope": "Read-only",
+      "acceptance": "Comparative report with limits and no superiority claim",
+      "resume": "No repeat absent changed evidence",
+      "evidence": "Completed in current conversation; owner acceptance separate"
+    },
+    {
+      "id": "AUDIT-CANONICAL-BINDING",
+      "state": "COMPLETED",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Audit 30 nodes and Issue #1",
+      "scope": "Read-only",
+      "acceptance": "30-node mapping and concrete findings",
+      "resume": "No repeat absent changed evidence",
+      "evidence": "Completed in current conversation; remediation separate"
+    },
+    {
+      "id": "ARCHITECTURE-REVIEW-CB",
+      "state": "COMPLETED",
+      "priority": "P0",
+      "depends": [],
+      "objective": "Architecture review of binding integration",
+      "scope": "Read-only",
+      "acceptance": "Diff plan, risks, QA, rollback",
+      "resume": "No repeat absent changed evidence",
+      "evidence": "Completed in current conversation; implementation separate"
+    }
+  ]
+}
+```
