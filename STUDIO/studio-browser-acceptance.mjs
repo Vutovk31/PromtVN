@@ -710,17 +710,23 @@ try{
   const deliveryURL=pathToFileURL(deliveryFile).href;
   const cleanStatus='Локальный редактор готов; сохранённого черновика нет';
   const restoredStatus='Сохранённый локальный черновик восстановлен после перезагрузки';
-  let deliveryReady=false,deliveryState;
+  let deliveryReady=false,deliveryState,deliveryGraphMode;
   for(let i=0;i<100;i++){
-   deliveryState=await evaluate("(()=>({href:location.href,ready:document.readyState,graph:document.getElementById('graph-status')?.textContent??null,methods:document.querySelectorAll('#aci-architecture button[data-aci-method]').length,nodes:document.querySelectorAll('#canvas .node[data-id]').length,order:document.getElementById('graph-order-node')?.options.length??0,stages:document.getElementById('aci-prompt-stages')?.children.length??0,source:document.getElementById('standalone-source')?.textContent??null}))()");
+   deliveryState=await evaluate("(()=>({href:location.href,ready:document.readyState,graph:document.getElementById('graph-status')?.textContent??null,edgeCount:document.getElementById('graph-edge-list')?.children.length??-1,methods:document.querySelectorAll('#aci-architecture button[data-aci-method]').length,nodes:document.querySelectorAll('#canvas .node[data-id]').length,order:document.getElementById('graph-order-node')?.options.length??0,stages:document.getElementById('aci-prompt-stages')?.children.length??0,source:document.getElementById('standalone-source')?.textContent??null}))()");
+   // Match the exact status formatter, including its edge count, not an arbitrary prefix.
+   const suffix=' · Связей: '+deliveryState.edgeCount+' · оранжевые линии — локальный черновик';
+   deliveryGraphMode=deliveryState.graph===cleanStatus+suffix&&deliveryState.edgeCount===0?'CLEAN':
+    deliveryState.graph===restoredStatus+suffix&&deliveryState.edgeCount>=0?'RESTORED':null;
    deliveryReady=deliveryState.href===deliveryURL&&deliveryState.ready==='complete'&&
-    [cleanStatus,restoredStatus].includes(deliveryState.graph)&&deliveryState.methods===11&&
+    deliveryGraphMode!==null&&deliveryState.methods===11&&
     deliveryState.nodes===30&&deliveryState.order===30&&deliveryState.stages===6&&
     deliveryState.source?.includes('5d1d91fb0159268d8a87c125e26fe2ddb8e3845b');
    if(deliveryReady)break;await delay(100)
   }
   assert.ok(deliveryReady,'actual delivered file initialized: '+JSON.stringify(deliveryState));
-  console.log('Delivered graph ready state: '+(deliveryState.graph===restoredStatus?'RESTORED':'CLEAN'));
+  assert.equal(await draftPaths(),deliveryState.edgeCount,'rendered graph edges must match the ready status and list');
+  if(deliveryGraphMode==='RESTORED')assert.equal(deliveryState.edgeCount,count,'restored graph must preserve the prior saved edge count');
+  console.log('Delivered graph ready state: '+deliveryGraphMode+'; edges='+deliveryState.edgeCount);
   const offlineImport=async raw=>evaluate("(async(raw)=>{const t=new DataTransfer();t.items.add(new File([raw],'aci.json',{type:'application/json'}));const e=document.getElementById('aci-report-import');e.files=t.files;e.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<80;i++){const status=document.getElementById('aci-report-status').textContent;if(status.includes('IMPORTED_UNVERIFIED')||status.includes('Отклонено'))return {status,requirements:document.getElementById('aci-requirements').textContent,methods:document.querySelectorAll('#aci-methods>div').length};await new Promise(r=>setTimeout(r,50))}throw Error('offline import timeout')})("+JSON.stringify(raw)+")");
   const deliveryStorage=await evaluate("JSON.stringify({...localStorage})");
   const validDelivery=await offlineImport(actualACIReport);
