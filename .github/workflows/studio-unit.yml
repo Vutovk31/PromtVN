@@ -22,6 +22,8 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+          # Binding checks resolve immutable ancestor revisions locally.
+          fetch-depth: 0
       - name: Assert exact source revision
         env:
           EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
@@ -33,6 +35,8 @@ jobs:
         run: node --version
       - name: Verified Studio source blob SHA regression
         run: node STUDIO/source-inventory.test.mjs
+      - name: Canonical binding manifest provenance and authority regression
+        run: node STUDIO/canonical-bindings.test.mjs
       - name: Actual Studio node inventory regression
         run: node STUDIO/node-inventory.test.mjs
       - name: Clean-checkout local Studio packaging smoke
