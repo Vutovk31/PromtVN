@@ -7,6 +7,8 @@ import {join, resolve, extname} from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
 import {writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
+import {buildStandalone,OUTPUT_NAME} from './build-aci-standalone.mjs';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 const root=resolve('STUDIO'), profile=mkdtempSync(join(tmpdir(),'promptvn-browser-'));
@@ -657,4 +659,39 @@ try{
  console.log('PASS GAP Register browser: single UI, UNKNOWN, blocked auto-resolve, explicit GAP and save/reload');
  console.log('PASS PV-04-009 browser: unknown/SHORT/STANDARD/DEEP, missing gates, malformed JSON, unverified approval');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
+ // Separate isolated single-file candidate: no HTTP assets or source directory available.
+ const standalone=mkdtempSync(join(tmpdir(),'promptvn-offline-'));
+ try{
+  const revision=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const built=buildStandalone(root,revision),file=join(standalone,OUTPUT_NAME);
+  writeFileSync(file,built.html);
+  assert.deepEqual(readdirSync(standalone),[OUTPUT_NAME]);
+  await call('Network.enable');
+  await call('Network.setBlockedURLs',{urls:['http://*','https://*']});
+  await call('Page.navigate',{url:pathToFileURL(file).href});
+  let offlineReady=false;
+  for(let i=0;i<100;i++){
+   offlineReady=await evaluate("location.protocol==='file:' && document.readyState==='complete' && document.getElementById('graph-status')?.textContent.includes('Локальный') && document.querySelectorAll('#aci-architecture button').length===11");
+   if(offlineReady)break;await delay(100);
+  }
+  assert.ok(offlineReady,'isolated file:// modules must initialize without HTTP');
+  const offline=await evaluate("(()=>{const id=x=>document.getElementById(x);document.querySelector('#aci-architecture button[data-aci-method=IMR]').click();return {source:id('standalone-source').textContent,detail:id('aci-node-detail').textContent,nodes:document.querySelectorAll('#canvas .node[data-id]').length,stages:id('aci-prompt-stages').children.length,options:id('operation-preview-select').options.length}})()");
+  assert.ok(offline.source.includes(revision));assert.match(offline.detail,/IMR.*NOT_GRANTED/s);
+  assert.equal(offline.nodes,30);assert.equal(offline.stages,6);assert.ok(offline.options>0);
+  await evaluate("document.getElementById('operation-preview-select').value='github.merge.main';document.getElementById('operation-preview-run').click()");
+  assert.match(await evaluate("document.getElementById('operation-preview-result').textContent"),/BLOCKED/);
+  const invalid=await evaluate("(async()=>{const t=new DataTransfer();t.items.add(new File(['{broken'],'bad.json',{type:'application/json'}));const e=document.getElementById('aci-report-import');e.files=t.files;e.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<80;i++){const s=document.getElementById('aci-report-status').textContent;if(s.includes('Отклонено'))return s;await new Promise(r=>setTimeout(r,50))}return ''})()");
+  assert.match(invalid,/INVALID_JSON/);
+  await evaluate("document.getElementById('graph-example-route').click()");
+  const count=await draftPaths();assert.ok(count>0);
+  await evaluate("document.getElementById('graph-save').click()");
+  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Сохранено/);
+  await call('Page.reload',{ignoreCache:true});
+  let restored=false;for(let i=0;i<80;i++){restored=await evaluate("document.getElementById('graph-status')?.textContent.includes('восстановлен')");if(restored)break;await delay(100)}
+  assert.ok(restored,'file:// graph reload');assert.equal(await draftPaths(),count);
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await evaluate("document.querySelector('#aci-architecture button[data-aci-method=KLE]').click()");
+  assert.match(await evaluate("document.getElementById('aci-node-detail').textContent"),/KLE.*NOT_SUBMITTED/s);
+  console.log('PASS standalone file:// Chromium: isolated file, HTTP blocked, graph save/reload, ACI details, malformed report, fail-closed preview, mobile viewport; SHA256='+built.sha256+' SOURCE_SHA='+revision);
+ }finally{await call('Network.setBlockedURLs',{urls:[]});rmSync(standalone,{recursive:true,force:true})}
 }finally{await close()}

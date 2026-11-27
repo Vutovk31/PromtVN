@@ -67,6 +67,8 @@ jobs:
         run: node STUDIO/graph-editor.test.mjs
       - name: Integrated graph edit-save-reload and gate acceptance
         run: node STUDIO/studio-acceptance.test.mjs
+      - name: Standalone ACI build regression
+        run: node STUDIO/build-aci-standalone.test.mjs
       - name: Real Chromium Studio edit-save-reload browser acceptance
         env:
           CHROME_BIN: /usr/bin/google-chrome
