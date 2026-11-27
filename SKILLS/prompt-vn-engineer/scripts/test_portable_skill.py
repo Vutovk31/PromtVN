@@ -60,6 +60,27 @@ class PortableSkillTests(unittest.TestCase):
                            "NOT_CONFIGURED"):
                 self.assertIn(marker, entry)
 
+    def test_master_control_contract_is_packaged(self):
+        # Packaging/spec regression only; no claim of real agent behavior.
+        name = m.SKILL + "references/progress-report.md"
+        self.assertIn(name, m.REQUIRED)
+        with zipfile.ZipFile(io.BytesIO(m.build())) as z:
+            text = z.read(name).decode("utf-8")
+            entry = z.read(m.SKILL + "SKILL.md").decode("utf-8")
+            nextcycle = z.read(m.SKILL + "references/nextcycle.md").decode("utf-8")
+            for marker in ("MASTER CONTROL", "Prompt O1", "one recommended action",
+                           "AUDIT + ANALYTICS", "ALIGN / ROADMAP REVIEW",
+                           "ARE / REENGINEER", "VERIFY / UAT", "DELIVERY",
+                           "RESTORE", "DECIDE / CUSTOM", "STOP",
+                           "read-only", "self-contained actionable prompt",
+                           "restore live state first", "no automatic execution",
+                           "WAITING_USER", "SKYNET evolution proposal"):
+                self.assertIn(marker, text)
+            self.assertIn("MASTER CONTROL", entry)
+            self.assertIn("references/progress-report.md", entry)
+            self.assertIn("MASTER CONTROL", nextcycle)
+            self.assertEqual(z.read(name), (m.ROOT / name).read_bytes())
+
     def test_missing_nextcycle_reference_fails_closed(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

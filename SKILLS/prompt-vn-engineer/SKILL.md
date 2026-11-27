@@ -13,6 +13,10 @@ When the owner issues NEXT CYCLE, «Следующий цикл», or an unambig
 
 For explicit ACTIVATE NEXT CYCLE, follow the v1.1 Hybrid setup in the same reference: reuse the existing authorized hourly automation (60 minutes), or report NOT_CONFIGURED if unavailable. AUTO CYCLE and MANUAL CYCLE share one checkpoint. Ordinary NEXT CYCLE never reschedules; check competing writers and use authorized atomic expected-SHA ref updates or return BUSY. No new scheduler by default. ACI methods apply only when available and authorized.
 
+## MASTER CONTROL (Prompt O1 / Prompt VN)
+
+When Prompt O1 or Prompt VN engineering mode is explicitly active, finish each substantive response with the adaptive MASTER CONTROL panel defined in `references/progress-report.md`. Select one recommended action and relevant alternatives from current evidence; every interactive action submits a concrete task, not only its label. Use the existing checkpoint, revalidate live state on invocation, distinguish read-only analysis and authorized execution, and never invent work at WAITING_USER/BLOCKED/DONE. Host support and actual behavioral acceptance are separate. ASI is an advisory selection label, not a new runtime or authority.
+
 ## Blocker recovery (ALBR)
 
 For a blocked task or failed operation, read `references/albr.md` and apply its bounded recovery, blocker classification, deduplication, resume condition and independent-task selection. CORE and G1–G5 retain authority; an ACCESS or SECURITY denial stops the affected operation immediately. Missing authority or required dependency is not permission to proceed. Use only the existing project checkpoint or GAP Register; no secondary SSOT. The historical hourly-loop reference in ALBR section 9 does not authorize enabling or creating a scheduler: use only the current owner-authorized trigger (including NextCycle where selected). The 12 scenarios in the reference are acceptance specifications, not evidence of actual execution.
