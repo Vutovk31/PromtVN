@@ -1,4 +1,4 @@
-// CB-P0.1: validate the existing manifest only. No execution or authority.
+// Verify independently pinned UI and normative sources. No execution or authority.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
@@ -60,7 +60,6 @@ function validate(m,readCurrent=read){
   assert.equal(n.canonicalRepo,repo);
   assert.equal(n.path,stage?'CORE/MASTER_PROTOCOL.md':'FRAMEWORKS/PROJECT_OS_01_13.md');
   assert.equal(n.path,a.source);
-  assert.equal(n.revision,m.sourceUi.revision);
   assert.equal(n.sourceBlobSha,inv.sources[n.path]);
   assert.equal(n.sourceStatus,'SOURCE-RECOVERED');
   assert.equal(n.authorityType,stage?'PORTABLE_GUIDANCE':'PROPOSED_CROSSWALK');
@@ -81,6 +80,19 @@ function validate(m,readCurrent=read){
  }
 }
 validate(manifest);
+const snapshotPrefix='const lookupCanonicalBinding=makeBindingLookup(';
+function validateSnapshot(bytes){
+ const lines=bytes.toString('utf8').split('\n').filter(line=>line.startsWith(snapshotPrefix));
+ assert.equal(lines.length,1);
+ assert.ok(lines[0].endsWith(');'));
+ assert.deepEqual(JSON.parse(lines[0].slice(snapshotPrefix.length,-2)),
+  {schema:manifest.schema,nodes:manifest.nodes});
+}
+validateSnapshot(read(uiPath));
+assert.throws(()=>validateSnapshot(Buffer.from(read(uiPath).toString().replace(
+ snapshotPrefix+'{"schema"',snapshotPrefix+'{"status":"VERIFIED","schema"'))));
+console.log('PASS embedded snapshot equality and rejection of added authority');
+
 const bad=(label,change)=>{const m=structuredClone(manifest);change(m);assert.throws(()=>validate(m),label);console.log('PASS negative '+label);};
 bad('schema',m=>m.schema='wrong');
 bad('missing node',m=>m.nodes.pop());
@@ -88,6 +100,8 @@ bad('duplicate node',m=>m.nodes[1].nodeId='S0');
 bad('unknown field',m=>m.nodes[0].approved=true);
 bad('mutable revision',m=>m.sourceUi.revision='main');
 bad('wrong revision',m=>m.sourceUi.revision='0'.repeat(40));
+bad('wrong UI blob',m=>m.sourceUi.blobSha='0'.repeat(40));
+bad('wrong normative revision',m=>m.nodes[0].revision='0'.repeat(40));
 bad('wrong blob',m=>m.nodes[0].sourceBlobSha='0'.repeat(40));
 bad('wrong source path',m=>m.nodes[0].path='../CORE/MASTER_PROTOCOL.md');
 bad('wrong anchor',m=>m.nodes[0].anchorOrRuleId='wrong');
@@ -104,4 +118,4 @@ for(const p of [uiPath,'CORE/MASTER_PROTOCOL.md','FRAMEWORKS/PROJECT_OS_01_13.md
  assert.throws(()=>validate(manifest,x=>x===p?Buffer.concat([read(x),Buffer.from('\nDRIFT')]):read(x)));
  console.log('PASS negative drift '+p);
 }
-console.log('PASS CB-P0.1: 30 IDs; 12 PORTABLE_GUIDANCE, 13 PROPOSED_CROSSWALK, 5 UNKNOWN; 25 exact texts; 21 negative cases; execution NOT_VERIFIED');
+console.log('PASS CB-P0.1: 30 IDs; 12 PORTABLE_GUIDANCE, 13 PROPOSED_CROSSWALK, 5 UNKNOWN; 25 exact texts; 23 manifest and drift negative cases; execution NOT_VERIFIED');

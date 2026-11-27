@@ -234,15 +234,52 @@ try{
  await evaluate("document.getElementById('graph-from').value='S11';document.getElementById('graph-to').value='S0';document.getElementById('graph-connect').click()");
  assert.match(await evaluate("document.getElementById('graph-status').textContent"),/Отклонено/);
  assert.equal((await snapshot()).edges.length,6);
- // PV-02-006: real Chromium read-only provenance and fail-closed authority for all 30 nodes.
- const provenance=await evaluate(`(()=>{const out=[];for(const node of document.querySelectorAll('#canvas .node[data-id]')){node.click();const detail=document.getElementById('detail');out.push({id:node.dataset.id,unknown:detail.textContent.includes('UNKNOWN — нормативный статус и полномочия не подтверждены'),editors:detail.querySelectorAll('input,textarea,select,[contenteditable],button,form').length,links:[...detail.querySelectorAll('a')].map(a=>({text:a.textContent,href:a.getAttribute('href'),target:a.target,rel:a.rel}))});}return out})()`);
- assert.equal(provenance.length,30,'All 30 actual nodes must render provenance');
- assert.equal(new Set(provenance.map(x=>x.id)).size,30,'Every node must be unique');
- for(const item of provenance){
-  assert.ok(item.unknown,'No unapproved normative authority: '+item.id);
-  assert.equal(item.editors,0,'Canonical details must be read-only: '+item.id);
-  for(const link of item.links){assert.match(link.text,/UNKNOWN/,'Unverified source label: '+item.id);assert.ok(link.href.startsWith('https://github.com/Vutovk31/PromtVN/blob/'),'Source links must stay on repository: '+item.id);assert.equal(link.target,'_blank');assert.match(link.rel,/noopener/);}
+ // CB-P0.2 addendum. Compare the rendered, actual browser nodes with the checked-in manifest.
+ const expectedManifest=JSON.parse(readFileSync(join(root,'canonical-bindings.v0.1.json'),'utf8'));
+ const candidateSource=readFileSync(join(root,'PromptVN_Workflow_Studio_v05.html'),'utf8');
+ const prefix='const lookupCanonicalBinding=makeBindingLookup(';
+ const literal=candidateSource.split('\n').find(line=>line.startsWith(prefix));
+ assert.ok(literal?.endsWith(');'),'Embedded canonical snapshot must be present');
+ const actualManifest=JSON.parse(literal.slice(prefix.length,-2));
+ assert.deepEqual(actualManifest,{schema:expectedManifest.schema,nodes:expectedManifest.nodes});
+ const rendered=await evaluate(`(()=>Array.from(document.querySelectorAll('#canvas .node[data-id]'),node=>{
+  node.click();
+  const canonical=document.querySelector('#detail .canonical-view');
+  const link=canonical.querySelector('a');
+  const personal=document.querySelector('#personalPanel .canonical-view');
+  return {id:node.dataset.id,header:canonical.querySelector('strong')?.textContent??null,
+   status:canonical.querySelector('p')?.textContent??canonical.textContent,
+   rule:canonical.querySelectorAll('p')[1]?.textContent??null,
+   href:link?.href??null,target:link?.target??null,rel:link?.rel??null,
+   editors:canonical.querySelectorAll('input,textarea,select,[contenteditable],button,form').length,
+   sameAsPersonal:canonical.textContent===personal.textContent};
+ }))()`);
+ assert.equal(rendered.length,30);
+ assert.equal(new Set(rendered.map(node=>node.id)).size,30);
+ const sourceById=new Map(expectedManifest.nodes.map(node=>[node.nodeId,node]));
+ for(const view of rendered){
+  const item=sourceById.get(view.id);
+  assert.ok(item,view.id);
+  assert.equal(view.sameAsPersonal,true,view.id);
+  assert.equal(view.editors,0,view.id+' canonical panel must be read-only');
+  if(item.authorityType==='UNKNOWN'){
+    assert.equal(view.status,'UNKNOWN · UNKNOWN · EXECUTION NOT_VERIFIED',view.id);
+    assert.equal(view.href,null,view.id);
+    assert.equal(view.rule,null,view.id);
+    continue;
+  }
+  assert.match(view.header,/только чтение/,view.id);
+  assert.equal(view.status,item.authorityType+' · '+item.sourceStatus+' · EXECUTION '+item.executionStatus,view.id);
+  assert.equal(view.rule,item.ruleText,view.id);
+  assert.equal(view.href,'https://github.com/'+item.canonicalRepo+'/blob/'+item.revision+'/'+item.path,view.id);
+  assert.equal(view.target,'_blank',view.id);
+  assert.match(view.rel,/noopener/,view.id);
+  const sourceBlob=execFileSync('git',['rev-parse',item.revision+':'+item.path],{encoding:'utf8'}).trim();
+  assert.equal(sourceBlob,item.sourceBlobSha,view.id);
+  const rawSource=execFileSync('git',['show',item.revision+':'+item.path],{encoding:'utf8'});
+  assert.equal(rawSource.split('\n')[item.anchorLine-1],item.ruleText,view.id);
  }
+ console.log('PASS CB-P0.2 rendered canonical panel: all 30 IDs, 25 exact immutable texts/links, 12 guidance, 13 proposed crosswalk and 5 UNKNOWN without links');
  // PV-02-007: personal notes must remain separate from immutable canonical source.
  const canonicalBefore=await evaluate("(()=>{document.querySelector('#canvas .node[data-id=S0]').click();return document.querySelector('#personalPanel .canonical-view')?.textContent||''})()");
  assert.ok(canonicalBefore.includes('INTAKE'),'S0 canonical rule must be displayed');
@@ -661,6 +698,78 @@ try{
  console.log('PASS GAP Register browser: single UI, UNKNOWN, blocked auto-resolve, explicit GAP and save/reload');
  console.log('PASS PV-04-009 browser: unknown/SHORT/STANDARD/DEEP, missing gates, malformed JSON, unverified approval');
  console.log('PASS browser: task scope → plan → graph → undo/redo → save/reload; on-canvas node picking, SVG edges, undo/redo, synthetic gate route, save, undo/redo, reload, cycle rejection');
+ {
+ const manifest=JSON.parse(read(join(root,'canonical-bindings.v0.1.json'),'utf8'));
+ const item=manifest.nodes.find(n=>n.nodeId==='M1');
+ const eventPoint=await evaluate(`(()=>{
+  const node=document.querySelector('#canvas .node[data-id=M1]');
+  node.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+  const rect=node.getBoundingClientRect();
+  const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  return {x,y,visible:document.elementFromPoint(x,y)?.closest('.node')===node};
+ })()`);
+ assert.equal(eventPoint.visible,true,'M1 hit target is visible');
+ const mouse={x:eventPoint.x,y:eventPoint.y,button:'right',clickCount:1};
+ await call('Input.dispatchMouseEvent',{type:'mousePressed',...mouse});
+ await call('Input.dispatchMouseEvent',{type:'mouseReleased',...mouse});
+ const opened=await evaluate(`(()=>{
+   const panel=document.getElementById('nodeContextEditor');
+   return {visible:!panel.hidden,rule:panel.querySelector('.canonical-view p:nth-of-type(2)')?.textContent};
+ })()`);
+ assert.deepEqual(opened,{visible:true,rule:item.ruleText});
+ const draft='Synthetic CB-P0.2 local note.';
+ const color=await evaluate(`(()=>{
+  const panel=document.getElementById('nodeContextEditor');
+  panel.querySelector('#personalNote').value=${JSON.stringify(draft)};
+  const swatch=panel.querySelectorAll('.swatches button')[1];
+  swatch.click();
+  return swatch.getAttribute('aria-label');
+ })()`);
+ assert.ok(color);
+ const downloadDir=join(profile,'candidate-exports');
+ mkdirSync(downloadDir);
+ await call('Page.setDownloadBehavior',{behavior:'allow',downloadPath:downloadDir});
+ const readDownload=async name=>{
+  const path=join(downloadDir,name);
+  for(let attempt=0;attempt<100&&!existsSync(path);attempt++)await delay(50);
+  assert.ok(existsSync(path),'Download missing: '+name);
+  return read(path,'utf8');
+ };
+ await evaluate("document.querySelector('#nodeContextEditor .actions button:nth-of-type(3)').click()");
+ const moduleJSON=await readDownload('promptvn-block-M1.json');
+ const module=JSON.parse(moduleJSON);
+ assert.equal(module.schema,'promptvn.single-block.v1');
+ assert.equal(module.mode,'LOCAL_DRAFT_NOT_CANON');
+ assert.deepEqual(module.personal,{note:draft,color});
+ assert.deepEqual(module.canonicalReference,{path:item.path,commit:item.revision,status:item.sourceStatus,execution:'NOT_VERIFIED'});
+ await evaluate("document.querySelector('#nodeContextEditor .popup-head button').click();document.querySelector('#canvas .node[data-id=G2]').click();document.querySelector('#personalPanel .actions button:nth-of-type(3)').click()");
+ const gateJSON=await readDownload('promptvn-block-G2.json');
+ const gate=JSON.parse(gateJSON);
+ assert.equal(gate.schema,'promptvn.single-block.v1');
+ assert.deepEqual(gate.canonicalReference,{status:'UNKNOWN',execution:'NOT_VERIFIED'});
+ await evaluate("document.getElementById('exportAll').click()");
+ const markdown=await readDownload('promptvn-all-processes.md');
+ assert.equal([...markdown.matchAll(/^## (S\d+|M\d+|G\d+) · /gm)].length,30);
+ assert.match(markdown,/Источник контракта: UNKNOWN/);
+ assert.doesNotMatch(markdown,/github\.com\/[^\n]*UNKNOWN \(source path/);
+ assert.ok(markdown.includes('https://github.com/'+item.canonicalRepo+'/blob/'+item.revision+'/'+item.path));
+ assert.ok(markdown.includes(draft));
+ assert.match(markdown,/локальный черновик, НЕ КАНОН/i);
+ await call('Page.reload',{ignoreCache:true});
+ for(let attempt=0;attempt<60;attempt++){
+  if(await evaluate("document.readyState==='complete'&&!!document.getElementById('personalNote')"))break;
+  await delay(100);
+ }
+ const restoredPreferences=await evaluate(`(()=>{
+  document.querySelector('#canvas .node[data-id=M1]').click();
+  const panel=document.getElementById('personalPanel');
+  return {note:panel.querySelector('#personalNote').value,
+   color:panel.querySelector('.swatches button[aria-pressed=true]').getAttribute('aria-label'),
+   rule:panel.querySelector('.canonical-view p:nth-of-type(2)').textContent};
+ })()`);
+ assert.deepEqual(restoredPreferences,{note:draft,color,rule:item.ruleText});
+ console.log('PASS CB-P0.2 context editor, note/color reload and actual JSON/Markdown downloads');
+ }
  // Separate isolated single-file candidate: no HTTP assets or source directory available.
  const standalone=mkdtempSync(join(tmpdir(),'promptvn-offline-'));
  try{
