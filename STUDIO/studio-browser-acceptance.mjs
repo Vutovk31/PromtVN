@@ -704,9 +704,23 @@ try{
   const deliveryFile=join(deliveryDir,OUTPUT_NAME);writeFileSync(deliveryFile,delivered);
   assert.deepEqual(readdirSync(deliveryDir),[OUTPUT_NAME]);
   await call('Page.navigate',{url:pathToFileURL(deliveryFile).href});
-  let deliveryReady=false;
-  for(let i=0;i<100;i++){deliveryReady=await evaluate("location.protocol==='file:' && document.readyState==='complete' && document.querySelectorAll('#aci-architecture button').length===11 && document.getElementById('graph-status')?.textContent.includes('Локальный')");if(deliveryReady)break;await delay(100)}
-  assert.ok(deliveryReady,'actual delivered file initialized');
+  // file:// storage may be shared by documents in the same browser profile.
+  // Both clean initialization and successful validated restore are valid ready states.
+  // The earlier test only matched uppercase "Локальный", missing the restored status.
+  const deliveryURL=pathToFileURL(deliveryFile).href;
+  const cleanStatus='Локальный редактор готов; сохранённого черновика нет';
+  const restoredStatus='Сохранённый локальный черновик восстановлен после перезагрузки';
+  let deliveryReady=false,deliveryState;
+  for(let i=0;i<100;i++){
+   deliveryState=await evaluate("(()=>({href:location.href,ready:document.readyState,graph:document.getElementById('graph-status')?.textContent??null,methods:document.querySelectorAll('#aci-architecture button[data-aci-method]').length,nodes:document.querySelectorAll('#canvas .node[data-id]').length,order:document.getElementById('graph-order-node')?.options.length??0,stages:document.getElementById('aci-prompt-stages')?.children.length??0,source:document.getElementById('standalone-source')?.textContent??null}))()");
+   deliveryReady=deliveryState.href===deliveryURL&&deliveryState.ready==='complete'&&
+    [cleanStatus,restoredStatus].includes(deliveryState.graph)&&deliveryState.methods===11&&
+    deliveryState.nodes===30&&deliveryState.order===30&&deliveryState.stages===6&&
+    deliveryState.source?.includes('5d1d91fb0159268d8a87c125e26fe2ddb8e3845b');
+   if(deliveryReady)break;await delay(100)
+  }
+  assert.ok(deliveryReady,'actual delivered file initialized: '+JSON.stringify(deliveryState));
+  console.log('Delivered graph ready state: '+(deliveryState.graph===restoredStatus?'RESTORED':'CLEAN'));
   const offlineImport=async raw=>evaluate("(async(raw)=>{const t=new DataTransfer();t.items.add(new File([raw],'aci.json',{type:'application/json'}));const e=document.getElementById('aci-report-import');e.files=t.files;e.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<80;i++){const status=document.getElementById('aci-report-status').textContent;if(status.includes('IMPORTED_UNVERIFIED')||status.includes('Отклонено'))return {status,requirements:document.getElementById('aci-requirements').textContent,methods:document.querySelectorAll('#aci-methods>div').length};await new Promise(r=>setTimeout(r,50))}throw Error('offline import timeout')})("+JSON.stringify(raw)+")");
   const deliveryStorage=await evaluate("JSON.stringify({...localStorage})");
   const validDelivery=await offlineImport(actualACIReport);
