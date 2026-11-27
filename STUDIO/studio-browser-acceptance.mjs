@@ -60,6 +60,7 @@ try{
  const betaDisclosure=await evaluate("(()=>{const e=document.getElementById('beta-disclosure');return {text:e?.textContent?.trim(),visible:!!e && !!e.getClientRects().length,role:e?.getAttribute('role')}})()");
  assert.deepEqual(betaDisclosure,{text:'LOCAL BETA / SIMULATION_ONLY',visible:true,role:'status'},'Local beta simulation limitation must be visible to users');
  // Generate actual CLI output from a synthetic intent; browser only displays untrusted report.
+ let actualACIReport;
  const aciRoot=mkdtempSync(join(tmpdir(),'promptvn-aci-ui-'));
  try{
   const text='Create local card', sha=createHash('sha256').update(text).digest('hex');
@@ -72,6 +73,7 @@ try{
   writeFileSync(join(aciRoot,'candidate.json'),JSON.stringify(candidate));
   const raw=execFileSync('python3',['SKILLS/prompt-vn-engineer/scripts/aci_alignment.py',join(aciRoot,'base.json'),
    join(aciRoot,'candidate.json'),'--evidence-root',aciRoot,'--source-revision','a'.repeat(40)],{encoding:'utf8'});
+  actualACIReport=raw;
   const importACI=async raw=>evaluate(`(async()=>{
    const input=document.getElementById('aci-report-import'),transfer=new DataTransfer();
    transfer.items.add(new File([${JSON.stringify(raw)}],'aci.json',{type:'application/json'}));
@@ -693,5 +695,33 @@ try{
   await evaluate("document.querySelector('#aci-architecture button[data-aci-method=KLE]').click()");
   assert.match(await evaluate("document.getElementById('aci-node-detail').textContent"),/KLE.*NOT_SUBMITTED/s);
   console.log('PASS standalone file:// Chromium: isolated file, HTTP blocked, graph save/reload, ACI details, malformed report, fail-closed preview, mobile viewport; SHA256='+built.sha256+' SOURCE_SHA='+revision);
+  // Test the actual delivered bytes, not only a new build labeled with the current SHA.
+  const delivered=read(join(root,OUTPUT_NAME));
+  const deliveryHash=createHash('sha256').update(delivered).digest('hex');
+  assert.equal(deliveryHash,'70401bdce7a0d17d6a079ee3ecc281b2d5f1a0e18e7d9ab07ab54ce0bb8c4f98','published delivery identity');
+  assert.ok(delivered.toString('utf8').includes('5d1d91fb0159268d8a87c125e26fe2ddb8e3845b'));
+  const deliveryDir=join(standalone,'delivery');mkdirSync(deliveryDir);
+  const deliveryFile=join(deliveryDir,OUTPUT_NAME);writeFileSync(deliveryFile,delivered);
+  assert.deepEqual(readdirSync(deliveryDir),[OUTPUT_NAME]);
+  await call('Page.navigate',{url:pathToFileURL(deliveryFile).href});
+  let deliveryReady=false;
+  for(let i=0;i<100;i++){deliveryReady=await evaluate("location.protocol==='file:' && document.readyState==='complete' && document.querySelectorAll('#aci-architecture button').length===11 && document.getElementById('graph-status')?.textContent.includes('Локальный')");if(deliveryReady)break;await delay(100)}
+  assert.ok(deliveryReady,'actual delivered file initialized');
+  const offlineImport=async raw=>evaluate("(async(raw)=>{const t=new DataTransfer();t.items.add(new File([raw],'aci.json',{type:'application/json'}));const e=document.getElementById('aci-report-import');e.files=t.files;e.dispatchEvent(new Event('change',{bubbles:true}));for(let i=0;i<80;i++){const status=document.getElementById('aci-report-status').textContent;if(status.includes('IMPORTED_UNVERIFIED')||status.includes('Отклонено'))return {status,requirements:document.getElementById('aci-requirements').textContent,methods:document.querySelectorAll('#aci-methods>div').length};await new Promise(r=>setTimeout(r,50))}throw Error('offline import timeout')})("+JSON.stringify(raw)+")");
+  const deliveryStorage=await evaluate("JSON.stringify({...localStorage})");
+  const validDelivery=await offlineImport(actualACIReport);
+  assert.match(validDelivery.status,/IMPORTED_UNVERIFIED.*NOT_GRANTED/);
+  assert.match(validDelivery.requirements,/REQ-001.*NOT_RUN/);
+  assert.equal(validDelivery.methods,11);
+  await evaluate("document.querySelector('#aci-architecture button[data-aci-method=IMR]').click()");
+  assert.match(await evaluate("document.getElementById('aci-node-detail').textContent"),/IMR.*REPORTED_PROJECTION.*NOT_GRANTED/s);
+  const invalidDelivery=await offlineImport(JSON.stringify({...JSON.parse(actualACIReport),authority:'GRANTED'}));
+  assert.match(invalidDelivery.status,/Отклонено/);assert.equal(invalidDelivery.methods,0);
+  assert.match(await evaluate("document.getElementById('aci-node-detail').textContent"),/NOT_SUBMITTED/);
+  await offlineImport(actualACIReport);
+  await evaluate("document.getElementById('aci-report-clear').click()");
+  assert.equal(await evaluate("JSON.stringify({...localStorage})"),deliveryStorage);
+  assert.equal(await evaluate("document.querySelectorAll('#aci-methods>div').length"),0);
+  console.log('PASS delivered standalone actual Python CLI import, authority rejection, clear/no storage mutation, HTTP blocked; SHA256='+deliveryHash);
  }finally{await call('Network.setBlockedURLs',{urls:[]});rmSync(standalone,{recursive:true,force:true})}
 }finally{await close()}
