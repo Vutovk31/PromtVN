@@ -1,4 +1,4 @@
-# ACI — P0 integration candidate (IAE + EVE)
+# ACI — P0–P4 structural integration candidate
  
 Owner request 2026-11-26: integrate ACI into existing Prompt VN. Original six-file package preserved under aci-source/ as source material (not active authority). SHA256 of uploaded ZIP: d675eb487bbb15c2e697afc603dbad602fc06497eacd88a6db81c7573c12d33d. Full 150 requirements in [owner master specification](aci-source/MASTER_INTEGRATION_PROMPT.md). Two additional long owner concept exports were reviewed; their SHA256 values are 20f403d5ccdd8b55d170725963909d75b6e930180da6d00a855f0e0fd6daee50 and c607c640beb599fd45d01fd6924862a9c8f2350bb3022bb22933629f97fb6532. They remain original user attachments; the compact six-file package is the implementation source for this slice, not a replacement for the longer contextual documents. Do not load all material every cycle.
 
@@ -11,20 +11,22 @@ Reuse current project SSOT, CORE, project-definition, Task Cards, verify-evidenc
 | Requirements | Scope | Decision / status |
 |---|---|---|
 | 1–10 | Recovery | local CORE/skills/tree inspected; external full canon UNKNOWN |
-| 11–20 | IAE | EXTEND: P0 baseline + stable IDs, structural trace, drift detection; owner amendments and semantic judgment pending |
-| 21–30 | SAE | REUSE MAESTRO/Task Cards/NextCycle; priority and critical-path projection pending |
-| 31–40 | MPE | EXTEND AIS/Question Engine with versioned P0–P5; pending |
-| 41–50 | PIE | EXTEND discovery; bounded initiative review pending |
-| 51–60 | VCE | EXTEND architecture review/TOTAL; scoring heuristic not calibrated |
-| 61–70 | CFE | REUSE RCA/architecture review; comparable alternatives pending |
-| 71–80 | RPE | REUSE QA/risks; contextual risk records pending |
-| 81–90 | EVE | EXTEND existing verification: linked artifacts/hash/revision; semantic and independent acceptance pending |
-| 91–100 | ARE | REUSE AIS/ALBR/RCA; source restored, bounded reported activation/triage candidate; actual reconfiguration and validation pending |
-| 101–110 | KLE | REUSE CORE Memory/knowledge/ADR; evidence-backed learning pending |
-| 111–120 | IMR | EXTEND CORE Router, not duplicate runtime; pending |
+| 11–20 | IAE | STRUCTURAL_PROJECTION_AVAILABLE (P0.4; additive clarification chain; semantic judgment pending) |
+| 21–30 | SAE | STRUCTURAL_PROJECTION_AVAILABLE (P2.1; read-only roadmap projection; decisions unverified) |
+| 31–40 | MPE | STRUCTURAL_PROJECTION_AVAILABLE (P1.1–P1.2; prompt and comparison projections; rollback NOT_EXECUTED) |
+| 41–50 | PIE | STRUCTURAL_PROJECTION_AVAILABLE (P1.3; bounded initiative review; acceptance NOT_VERIFIED) |
+| 51–60 | VCE | STRUCTURAL_PROJECTION_AVAILABLE (P1.3; ordinal value triage; estimates not calibrated) |
+| 61–70 | CFE | STRUCTURAL_PROJECTION_AVAILABLE (P2.3; hypothetical alternatives; pilot NOT_EXECUTED) |
+| 71–80 | RPE | STRUCTURAL_PROJECTION_AVAILABLE (P2.3; declared contextual risks; mitigation unverified) |
+| 81–90 | EVE | STRUCTURAL_PROJECTION_AVAILABLE (P0.5; requirement evidence and declared reviews; acceptance NOT_VERIFIED) |
+| 91–100 | ARE | STRUCTURAL_PROJECTION_AVAILABLE (P2.2; reported activation and triage; reconfiguration NOT_EXECUTED) |
+| 101–110 | KLE | STRUCTURAL_PROJECTION_AVAILABLE (P3.2; bounded lesson proposals; adoption NOT_EXECUTED) |
+| 111–120 | IMR | STRUCTURAL_PROJECTION_AVAILABLE (P3.1; advisory method selection; behavior NOT_RUN) |
 | 121–130 | Governance | preserve current gates; A0–A5 declarations only, no permission grant |
-| 131–140 | Implementation | first structural validator/test slice; no new product/SSOT; UI and amendment history pending |
+| 131–140 | Implementation | P0–P3 structural projections and P4 Studio candidates; no new product/SSOT; field acceptance pending |
 | 141–150 | Benchmark | three-arm actual experiment NOT_RUN, superiority UNDECIDED |
+
+All eleven modules have structural projections. Independent behavior remains NOT_VERIFIED; no authority or acceptance is granted.
 
 ## Operating interface
 
@@ -124,4 +126,4 @@ Owner update 2026-11-26: final ACI integration must include a downloadable auton
 
 ## Next increments
 
-P0: independently reconcile exact CI, owner-versioned amendments and requirement-level acceptance via existing evidence policy. P1: MPE P0–P5 then PIE/VCE with no-change alternative. P2: SAE/ARE/CFE/RPE with current canonical owners, critical-path evaluation. P3: IMR/KLE using existing router and checkpoint, then three-arm benchmark per [owner benchmark](aci-source/BENCHMARK.md). All stages conditional on user value, dependencies, permission and evidence. Do not use number of requirements or commits as proof of delivery. Actual Local First Win and private package delivery remain existing obligations.
+P0–P3 structural projections already exist. Verify actual host integration, functional acceptance and exact-revision evidence under existing policy. Retain P4 field and delivery gates. Independent three-arm benchmark per [owner benchmark](aci-source/BENCHMARK.md) remains deferred to 1.0. Actual Local First Win and private package delivery remain existing obligations.
