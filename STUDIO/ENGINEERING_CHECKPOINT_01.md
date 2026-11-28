@@ -3106,3 +3106,16 @@ Implement a fail-closed resolver and schema validation for this one S0 binding; 
   ]
 }
 ```
+
+## CF-P0.1 — Portable Skill Workflow Beta candidate (2026-11-28)
+
+- Base: `engineering/collab-optimistic-v1` at `47108afc3806e475f7f3e7010ea935fe280f75ff`, verified locally and against the remote ref. Manual-only candidate in the cloud checkout. Shared writer and hourly runner coordination are unknown. The branch update gate remains open; no candidate commit or push.
+- Scope: reconciled 25 direct Skill entrypoints and the catalog. Registered `design-reference-to-interface` as `PROPOSED_NOT_BROWSER_VERIFIED` and linked the existing prompt templates. The defect route uses `diagnose-rca` for root cause, `tdd-vertical-slice` for a regression test, and `verify-evidence` for acceptance evidence. The design route offers reference-to-interface when relevant.
+- Package: the existing builder ships the 25 Skills, their references, AGENTS, CORE, FRAMEWORKS, TEMPLATES and allowlisted support files. Build and verification check catalog paths and metadata, CORE Router targets and explicit transitive file references. Historical citations and project-local examples retain exact source-scoped exceptions. Existing archive, manifest, path and symlink controls remain active. The current-source Router blob pin was updated without changing historical canonical bindings or their status.
+- Evidence: three new tests initially reproduced the catalog, route and missing-profile-reference failures. Final checkout checks passed 114 Skill tests, 21 receipt tests, 12 decision frontier tests, 21 Node test files, AIS validation and Studio install smoke. The clean extracted ZIP passed the 114 Skill tests and rebuilt byte-for-byte. Archive: `Prompt_VN_Skill_Workflow_Beta_CF-P0.1.zip`, 94 payload files plus manifest, 199310 bytes, SHA-256 `3518d3f3876fc35714c60a0f65aec2d627d701fbf9e54e8c54763bb1e6f22218`.
+- Open release checks: the Chromium suite passed the local HTTP, mobile-emulation and collaboration scenarios before failing standalone `file://` initialization at line 679. A clean export of the exact base SHA failed at the same assertion on this machine. Exact candidate-SHA CI and owner UAT are outstanding. Independent model behavior benchmarks and host integration remain unverified. B01–B12 and the existing release gates retain their prior status and requirements.
+- NEXT_ACTION: confirm branch writer coordination, reconcile the live remote SHA, then commit the reviewed patch on the engineering branch and run exact-SHA CI. Keep the Studio standalone failure and owner acceptance open. Roll back the candidate by reversing its patch; discard only the dedicated unpacked package to uninstall.
+
+### CF-P0.1 finalization preflight
+
+Owner reported automation `Automation_dbce209ed08481918afa68f52ce001a5` disabled, last run COMPLETED. Live engineering ref matched the expected base immediately before commit. One local checkout was present, with no staged or unrelated changes. The full working diff matched the verified delivery patch before this checkpoint entry. Existing ZIP SHA-256 matched the delivery receipt. Local acceptance evidence above remains applicable; GitHub Actions on the new SHA and standalone browser acceptance require their own evidence.

@@ -27,6 +27,65 @@ class PortableSkillTests(unittest.TestCase):
                                     capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_library_catalog_matches_source_and_archive(self):
+        import csv
+        source = {p.parent.name: p.relative_to(m.ROOT).as_posix()
+                  for p in (m.ROOT / "SKILLS").glob("*/SKILL.md")}
+        self.assertIn("design-reference-to-interface", source)
+        with zipfile.ZipFile(io.BytesIO(m.build())) as z:
+            rows = list(csv.DictReader(z.read("KNOWLEDGE_SOURCES/SKILL_CATALOG.csv")
+                                      .decode("utf-8-sig").splitlines()))
+            self.assertEqual(len(rows), len(source))
+            self.assertEqual({r["Skill"]: r["Path"] for r in rows}, source)
+            self.assertTrue(set(source.values()) <= set(z.namelist()))
+            self.assertIn("SKILLS/design-reference-to-interface/references/PROMPT_TEMPLATES.md",
+                          z.namelist())
+
+    def test_bug_route_uses_packaged_regression_methods(self):
+        with zipfile.ZipFile(io.BytesIO(m.build())) as z:
+            router = z.read("CORE/ROUTER.md").decode()
+            self.assertIn("| Ошибка / падение | diagnose-rca | tdd-vertical-slice, verify-evidence |",
+                          router)
+            for name in ("diagnose-rca", "tdd-vertical-slice", "verify-evidence"):
+                self.assertIn(f"SKILLS/{name}/SKILL.md", z.namelist())
+
+    def test_catalog_and_router_drift_fail_closed(self):
+        cases = (
+            (m.CATALOG, "design-reference-to-interface,", "duplicate-skill,",
+             "Skill catalog does not match"),
+            ("CORE/ROUTER.md", "diagnose-rca |", "unknown-skill |",
+             "Unknown CORE Router skill"),
+        )
+        for name, old, new, error in cases:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                self.fixture(root)
+                target = root / name
+                target.write_bytes(target.read_bytes().replace(old.encode(), new.encode()))
+                with self.assertRaisesRegex(ValueError, error):
+                    m.build(root)
+
+    def test_framework_and_template_reference_drift_fail_closed(self):
+        for ref in ("FRAMEWORKS/missing.md", "TEMPLATES/missing.yaml"):
+            with self.subTest(ref=ref), tempfile.TemporaryDirectory() as d:
+                root = Path(d)
+                self.fixture(root)
+                target = root / "SKILLS/design-reference-to-interface/references/PROMPT_TEMPLATES.md"
+                with target.open("a", encoding="utf-8") as f:
+                    f.write(f"\n`{ref}`\n")
+                with self.assertRaisesRegex(ValueError, "Unreviewed transitive dependency"):
+                    m.build(root)
+
+    def test_missing_profile_reference_fails_closed(self):
+        name = "SKILLS/design-reference-to-interface/references/PROMPT_TEMPLATES.md"
+        self.assertIn(name, m.FILES)
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.fixture(root)
+            (root / name).unlink()
+            with self.assertRaisesRegex(ValueError, "Missing dependency: .*PROMPT_TEMPLATES"):
+                m.build(root)
+
     def test_nextcycle_reference_is_required_and_packaged(self):
         name = m.SKILL + "references/nextcycle.md"
         archive = m.build()

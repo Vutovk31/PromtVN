@@ -7,3 +7,5 @@ AIS methodology iteration: [`ais-improvement-cycle`](ais-improvement-cycle/SKILL
 Adaptive project engineering and progress reporting: [`prompt-vn-engineer`](prompt-vn-engineer/SKILL.md). Start with its single `SKILL.md`; load `references/` only when needed. Existing canonical CORE and specialized Skills remain authoritative in their scopes.
 
 Marketing reverse engineering: [`rea-marketing`](rea-marketing/SKILL.md) — evidence-first methodology, not upstream Treg installation. Curated external design references: [`design-skill-landscape`](prompt-vn-engineer/references/design-skill-landscape.md) (reference-only, no external CLI installed).
+
+Design references into original interface specs and QA plans: [`design-reference-to-interface`](design-reference-to-interface/SKILL.md). Proposed methodology, browser validation pending.

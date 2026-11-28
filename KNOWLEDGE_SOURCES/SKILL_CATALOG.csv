@@ -23,3 +23,4 @@ human-approval-wizard,Prepare precise manual steps for actions the agent cannot 
 ais-improvement-cycle,"Run one evidence-linked reversible improvement of existing PromtVN methodology, not a scheduler.",SKILLS/ais-improvement-cycle/SKILL.md,LOCAL_POC_TESTED_METHOD_NOT_BENCHMARKED
 prompt-vn-engineer,"Plan, execute and report evidence-backed adaptive engineering cycles using existing CORE and checkpoint.",SKILLS/prompt-vn-engineer/SKILL.md,PROPOSED_SKILL_FIRST_INTEGRATION_NOT_BENCHMARKED
 rea-marketing,"Evidence-based public marketing reverse engineering and campaign planning; no fabricated attribution.",SKILLS/rea-marketing/SKILL.md,PROPOSED_NOT_RUNTIME_VERIFIED
+design-reference-to-interface,"Translate design references into original interface specifications and test plans.",SKILLS/design-reference-to-interface/SKILL.md,PROPOSED_NOT_BROWSER_VERIFIED

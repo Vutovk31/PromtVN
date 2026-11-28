@@ -3,7 +3,7 @@
   "description": "File Git blob SHA plus exact numbered source anchor checks; textual mapping is not runtime or normative authority verification",
   "sources": {
     "CORE/MASTER_PROTOCOL.md": "45ef2ff211232b0e5eaf0dc1ec57b4803780c199",
-    "CORE/ROUTER.md": "5e9afeba2a4baa3649bc0e18e275ba4e47eb802e",
+    "CORE/ROUTER.md": "4a8820bb0c6c37f7f897033b40ca9449432162e4",
     "FRAMEWORKS/PROJECT_OS_01_13.md": "7758834a621d8333a28d8702cd3b9f05729a5078"
   },
   "nodes": [

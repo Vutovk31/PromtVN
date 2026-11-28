@@ -26,6 +26,8 @@ Consult only relevant records in `../../KNOWLEDGE_SOURCES/DESIGN_PATTERN_LIBRARY
 7. **VERIFY:** run actual lint/unit/browser tests when available; desktop and narrow mobile, iPhone Safari when accessible, keyboard, focus, reduced motion, no horizontal overflow, error/loading/empty states, no dead actions, measurable perf where tools permit.
 8. **RECORD:** add source/provenance, exact code SHA, observed test output, screenshots if obtained, accepted/rejected design decisions and rollback to the existing project checkpoint. Mark NOT_RUN if not executed.
 
+Use the reusable prompts in [PROMPT_TEMPLATES.md](references/PROMPT_TEMPLATES.md) when preparing a spec or QA plan.
+
 ## Pattern card contract
 - `id`, `title`, `reference_urls`, `evidence_level` (DIRECT / PRIMARY / SECONDARY / PROPOSED)
 - `observed` vs `proposed` (separate lists), `duplicate_of`, `target_user_job`
