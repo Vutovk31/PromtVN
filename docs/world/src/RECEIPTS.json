@@ -1,0 +1,22 @@
+[
+  {
+    "id": "e1",
+    "path": "final/RESTORE_RECEIPT.json",
+    "sha256": "7f53c2c6650aed7ddc286ed2f94555087788b1c4f4fb81705319da083d6dc878"
+  },
+  {
+    "id": "e2",
+    "path": "red/FW18_RED.json",
+    "sha256": "da7c20be1b526ebdf9e33622e6f6e18f5ca84cc97b2c42568f2720a749dad569"
+  },
+  {
+    "id": "e3",
+    "path": "final/FW18_GREEN.json",
+    "sha256": "6c92f5ac1301eeb917bacb2caae849dfa70876d4c19e3f46bf71cdfd71230b77"
+  },
+  {
+    "id": "e4",
+    "path": "final/FW18_GREEN.json",
+    "sha256": "6c92f5ac1301eeb917bacb2caae849dfa70876d4c19e3f46bf71cdfd71230b77"
+  }
+]

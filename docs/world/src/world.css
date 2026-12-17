@@ -1,0 +1,31 @@
+#road,#studioFlow{position:absolute;inset:0;width:100%;height:100%;z-index:6;background:var(--bg);border:none}
+#studioFlow:not([hidden]){display:flex;flex-direction:column}
+body:is([data-mode=drive],[data-mode=flow]) :is(.center,.aux){display:none}
+body[data-mode=drive] #theme{display:none}
+.bar{display:flex;align-items:center;gap:6px;padding:9px 14px;flex-wrap:wrap;background:var(--panel);border-bottom:1px solid var(--rim)}
+.bar strong{margin-right:10px}#notice{color:var(--gold)}
+#flowWork{flex:1;min-height:0;display:grid;grid-template-columns:210px minmax(0,1fr) 260px}
+.catalog,.inspector{padding:14px;overflow:auto;background:var(--panel);overflow-wrap:anywhere}
+#lookup{width:100%}
+#found button,#targets button,#canonLinks button{display:block;width:100%;margin:6px 0;text-align:left;overflow-wrap:anywhere}
+#plane{overflow:auto;background:radial-gradient(var(--rim) 1px,transparent 1px) 0 0/22px 22px}
+#board{width:4600px;height:2400px;position:relative}
+#wires{position:absolute;inset:0;pointer-events:none}
+#cards button{position:absolute;width:172px;height:94px;white-space:pre-line;text-align:left;padding:12px 16px;border:1px solid var(--line);cursor:grab;touch-action:none;box-shadow:0 6px 20px #0002}
+#cards button:before,#cards button:after{content:'';position:absolute;top:41px;border-radius:100%;width:10px;height:10px;background:var(--accent)}
+#cards button:before{left:-6px}#cards button:after{right:-6px}
+#cards button.active,#linkMode.active{border-color:var(--accent);box-shadow:0 0 0 2px #487add66}
+#follow,#toDrive,#startFlow{background:#34599f;color:white}
+#explain{white-space:pre-wrap}
+@media(max-width:1390px){header nav{order:3;flex:1 0 100%;justify-content:center}}
+@media(max-width:850px){#flowWork{grid-template-columns:1fr 1fr;grid-template-rows:55% 45%}#plane{grid-column:1/3;grid-row:1}.bar button{padding:5px}.bar strong{display:none}header nav{display:grid;grid-template-columns:repeat(5,1fr)}}
+#goNext button{margin:6px 6px 0 0;border-color:var(--accent)}
+#goNext:not([hidden]):before{content:'Мой маршрут';display:block;color:var(--gold);margin-top:12px}
+body[data-mode=drive] .actions{display:none}
+#studioFlow .inspector p{color:var(--muted)}
+#termTabs{display:none}
+body[data-mode=map][data-terminal=on] #displayPanel:not([hidden]){display:block!important;top:0;left:auto;right:0;width:300px;height:100%;max-height:100%;border-radius:0;padding:15px}
+body[data-terminal=on] #map{width:calc(100% - 300px)}
+body[data-terminal=on] #termTabs{display:flex;gap:3px;margin:10px 0}
+#termTabs button{padding:6px;font-size:12px}
+@media(max-width:970px){body[data-mode=map][data-terminal=on] #displayPanel:not([hidden]){width:100%;height:30%;top:70%}body[data-terminal=on] #map{width:100%;height:70%}}

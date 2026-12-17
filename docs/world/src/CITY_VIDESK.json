@@ -1,0 +1,95 @@
+{
+  "schema": "promptvn.atlas.city-project.v1",
+  "name": "VI-desk",
+  "revision": "696d4a90661857a920dbf4a31b378dc1d1ea9900",
+  "classification": "DERIVED_STATIC_PUBLIC_SOURCE_PROJECTION",
+  "repository": "https://github.com/Vutovk31/VI-desk",
+  "scope": "Статические связи публичных файлов по GitHub readback. Не полный граф бизнес-логики, не runtime, не новый канон. README прямо указывает, что index.html не загружает legacy core.js, demo.js и style.css.",
+  "nodes": [
+    {
+      "id": "README.md",
+      "name": "Описание Workspace и границы",
+      "blob": "faf2acff5289b2396f55493847c42514f87b88cb"
+    },
+    {
+      "id": "docs/index.html",
+      "name": "Самодостаточный Workspace",
+      "blob": "e1d1693707163cc40640659ef364f9abf2076865"
+    },
+    {
+      "id": "docs/core.js",
+      "name": "CP44: legacy расчётный модуль",
+      "blob": "d60c531b20996bcc981cc297046c0666f620fd20"
+    },
+    {
+      "id": "docs/demo.js",
+      "name": "Legacy синтетическое демо",
+      "blob": "713020c99dfe662080b9704da71594886df714f9"
+    },
+    {
+      "id": "tests/core.cjs",
+      "name": "Тесты legacy CP44",
+      "blob": "e8950d16f0f6f870452ad3ffee389597062d89fd"
+    },
+    {
+      "id": "tests/workspace.cjs",
+      "name": "Контроль опубликованного HTML",
+      "blob": "d090da3c4f5b4b25b09a394cd8366ec5d2bf88b7"
+    },
+    {
+      "id": ".github/workflows/pages.yml",
+      "name": "CI / публикация GitHub Pages",
+      "blob": "d5feef6cad4f80c84dce02bc811d159b52406dd9"
+    }
+  ],
+  "edges": [
+    {
+      "from": "README.md",
+      "to": "docs/index.html",
+      "label": "Документирует самостоятельный Workspace",
+      "evidence": "README.md: index.html is self-contained"
+    },
+    {
+      "from": "docs/demo.js",
+      "to": "docs/core.js",
+      "label": "Legacy API CP44",
+      "evidence": "docs/demo.js: CP44.scale / conversion / evaluate; docs/core.js: CP44 export"
+    },
+    {
+      "from": "tests/core.cjs",
+      "to": "docs/core.js",
+      "label": "require()",
+      "evidence": "tests/core.cjs: require('../docs/core.js')"
+    },
+    {
+      "from": "tests/workspace.cjs",
+      "to": "docs/index.html",
+      "label": "Читает и проверяет HTML",
+      "evidence": "tests/workspace.cjs: fs.readFileSync('docs/index.html')"
+    },
+    {
+      "from": ".github/workflows/pages.yml",
+      "to": "tests/core.cjs",
+      "label": "Запуск теста",
+      "evidence": "pages.yml: node tests/core.cjs"
+    },
+    {
+      "from": ".github/workflows/pages.yml",
+      "to": "docs/demo.js",
+      "label": "Проверка синтаксиса",
+      "evidence": "pages.yml: node --check docs/demo.js"
+    },
+    {
+      "from": ".github/workflows/pages.yml",
+      "to": "tests/workspace.cjs",
+      "label": "Запуск теста",
+      "evidence": "pages.yml: node tests/workspace.cjs"
+    },
+    {
+      "from": ".github/workflows/pages.yml",
+      "to": "docs/index.html",
+      "label": "Разрешённый файл Pages",
+      "evidence": "pages.yml: docs allowlist and upload-pages-artifact path docs/"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+from pathlib import Path
+import zipfile,os,json,runpy
+os.chdir(Path(__file__).resolve().parent)
+def read(p):return Path(p).read_text(encoding='utf8')
+physics=read("motion.js")
+game=read("city.html").replace("/*PHYSICS*/",physics).replace("/*ROAD*/",read("city.js"))
+Path('drive.html').write_bytes(game.encode())
+s=read('atlas.js').replace('const pages={',"""const pages={drive:['toDrive','Silent Drive','Дорога в Atlas'],flow:['flowBtn','Atlas Flow','Редактор схем'],""").replace("return key==='space'?", "if(key==='flow'||key==='drive')return 'building';return key==='space'?").replace('refresh();tabs();queue(true);','refresh();tabs();worldSwitch();queue(true);').replace('try{setup()}',read('world.js')+'\ntry{setup()}').replace("function paint(pick=false){","function paint(pick=false){if(mode==='drive'||mode==='flow')return;").replace("if(view==='map')syncMap();queue(true)","if(view==='map')syncMap();queue(true)").replace('STI-005','World 01')
+t=read('atlas.html').replace('</style>',read('world.css')+'</style>').replace('</nav>','<button id="flowBtn">Схема</button><button id="toDrive">За руль</button></nav>').replace('<main>','<main>'+read('shell.html')).replace('<p id="displayBody">','<button id="startFlow">Открыть схему</button><p id="displayBody">').replace('<script id="payload"', '<script type="application/json" id="driveSrc">'+json.dumps(game,ensure_ascii=False).replace('<','\\u003c')+'</script><script id="payload"')
+s=s.replace("function showDisplay(h){panel();","function showDisplay(h){panel();if(by.has(h.id))routeChoices();").replace("function showProject(key){","function showProject(key){$('goNext').hidden=true;").replace("$('diagnose').onclick=()=>{","$('diagnose').onclick=()=>{$('goNext').hidden=true;")
+t=t.replace('<p id="displayBody"></p>','<p id="displayBody"></p><div id="goNext" hidden></div>')
+s=s.replace('function premiumTower(){const M=mats(),C=colors();',read('terrain.js')+'\nfunction premiumTower(){const M=mats(),C=colors();streets(M);')
+s=s.replace("function showDisplay(h){","function showDisplay(h){openTerminal(h)} function fillScreen(h){").replace('function closeDisplay(){',"function closeDisplay(){if(terminal){leaveTerminal();return}")
+s=s.replace("function setView(v){v=route(v);","function setView(v){if(terminal&&v!=='map'){terminal=null;document.body.dataset.terminal='off';$('displayClose').textContent='Закрыть'}v=route(v);")
+s=s.replace("node=id;refresh()","node=id;refresh();if(terminal)fillScreen({id:node,display:terminal.kind})")
+s=s.replace("try{setup()}",read('terminal.js')+"\ntry{setup()}").replace("if(view!=='room')setView('room');showDisplay","if(view!=='room'&&mode!=='clock')setView('room');showDisplay")
+s=s.replace("$('displayClose').focus()}\nfunction closeDisplay","if(!terminal)$('displayClose').focus()}\nfunction closeDisplay")
+s=s.replace("window.atlasTowerBridge={","document.addEventListener(\"keydown\",e=>{if(e.key===\"Escape\")parent.postMessage(\"close-atlas-monitor\",\"*\")});window.atlasTowerBridge={")
+s=s.replace("STI-005","World 03").replace("World 01","World 03")
+t=t.replace('World 01','World 03').replace('<button id="startFlow">','<div id="termTabs"><button id="term-rule">Правило</button><button id="term-source">Источник</button><button id="term-links">Связи</button></div><button id="startFlow">')
+a=s.index('gl.FRAGMENT_SHADER,')+len('gl.FRAGMENT_SHADER,')
+b=s.index('));gl.linkProgram',a)
+s=s[:a]+json.dumps(read('atlas.frag'))+s[b:]
+s=s.replace("let bridge=", "html=html.replace('</body></html>',()=>'<script>'+ "+json.dumps(read('overview.js'))+" +'</script></body></html>');let bridge=")
+s+='\nlaunchScene()\n'
+Path('app.js').write_bytes(s.encode());Path('template.html').write_bytes(t.encode())
+runpy.run_path('build.py')

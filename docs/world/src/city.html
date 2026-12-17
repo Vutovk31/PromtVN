@@ -1,0 +1,40 @@
+<!doctype html><html lang="ru"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141c30;color:#fff;font:13px system-ui;overflow:hidden}canvas{width:100%;height:100%;position:fixed;inset:0;touch-action:none}header,footer{position:fixed;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;pointer-events:none}header{top:12px}footer{bottom:14px}
+button,select,label,.plate{pointer-events:auto;display:inline-block;background:#111a2dec;border:1px solid #ffffff36;color:#eef4ff;padding:9px;border-radius:10px;font:inherit}button,label,select{cursor:pointer}button:hover{background:#355692}b{letter-spacing:1px}strong{font-size:22px}#info{font-size:12px;color:#ffd395}#door{background:#1e6685}#pad{display:none}#pad button{touch-action:none;padding:13px}#hint{max-width:300px}
+@media(max-width:950px),(pointer:coarse){#pad{display:block}#guide{display:none}button,select,label,.plate{font-size:11px;padding:6px}header,footer{left:6px;right:6px}}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif}
+header,footer{left:2%;right:2%}
+header{top:16px;align-items:flex-start}
+footer{bottom:18px;align-items:flex-end}
+header>div,footer .plate,#door{background:linear-gradient(120deg,#0f1829ee,#171a24d4);border:1px solid #fbdcb529;border-radius:15px;padding:6px;box-shadow:0 9px 22px #090d1826;backdrop-filter:blur(12px)}
+header .plate{padding:9px 16px;border-left:3px solid #f0ab68}
+header b{font-style:italic;font-weight:800;letter-spacing:.12em}
+#info{margin-top:2px;color:#e2bf99}
+button,select,label{background:transparent;border:1px solid transparent;padding:8px 9px;border-radius:10px;transition:background .16s}
+select{background:#ffffff13}option{color:#151921;background:white}
+#ride,#door:enabled{background:#f5bd81;color:#221b1e;font-weight:650}
+#ride:hover{background:#ffda9c}
+#door{padding:12px 20px}
+#door:disabled{color:#b6c7df;cursor:default}
+footer .plate{padding:10px 17px}
+#speed{font-size:32px;font-weight:750;line-height:1;font-style:italic;font-variant-numeric:tabular-nums}
+#hint{margin-top:6px;color:#ffcd9d}
+#guide{font-size:12px;background:#101929b0;color:#f1e4d4}
+@media(max-width:1200px){#guide{display:none}header,footer{left:8px;right:8px}header{top:6px}button,select,label{padding:6px}}
+@media(max-width:720px){header .plate,footer .plate,header>div{padding:4px 6px}header,footer{gap:3px}header b{font-size:10px}#info{font-size:10px}#speed{font-size:18px}#door{padding:7px}#pad button{padding:10px}}
+</style>
+<canvas id="city"></canvas>
+<header><div class="plate"><b>SILENT DRIVE　/　33</b><div id="info"></div></div>
+<div><select id="model" aria-label="Модель"><option>ВАЗ-2107</option><option>Нива 4×4</option><option>Лада Веста</option></select>
+<button id="cam">Камера · V</button> <button id="ride">К башне</button> <button id="repair">Сброс · R</button>
+<button id="sound">Звук</button> <button id="pause" title="Пауза и продолжение">Ⅱ</button></div>
+<div><button id="osm">Владимир · OSM</button> <label>Файл карты<input hidden id="file" type=file accept=".osm,.xml,.json"></label> <label><input id="safe" type=checkbox checked>Цензура</label></div></header>
+<footer><div class="plate"><strong id="speed"></strong> км/ч <span id="state"></span><div id="hint"></div></div>
+<div id="guide" class="plate">W / S · газ и реверс　 A / D · руль　 Пробел · тормоз　 Esc · пауза</div>
+<div id="pad"><button data-k="KeyA">◀</button><button data-k="KeyD">▶</button><button data-k="KeyS">S</button><button data-k="Space">■</button><button data-k="KeyW">W</button></div>
+<button id="door">Atlas</button></footer>
+<script>
+/*PHYSICS*/
+/*ROAD*/
+</script></html>
