@@ -9,7 +9,7 @@ function viewGeo(){
  const a=real?40.397652+p.x/62060:lon,b=real?56.127111-p.y/111320:lat
  const box=boundsGeo(i)
  const mark=real&&a>=box[0]&&a<=box[2]&&b>=box[1]&&b<=box[3]
- $('osmView').src='https://www.openstreetmap.org/export/embed.html?bbox='+box.join('%2C')+'&layer=mapnik'+(mark?'&marker='+b+'%2C'+a:'')
+ zoomCity=i?16:12;centerCity=mercator(lon,lat);tilesCity()
  $('externalMap').href='https://www.openstreetmap.org/#map='+(i?16:12)+'/'+lat+'/'+lon
  $('geoMsg').textContent=(mark?'Метка — автомобиль. ':'')+(i?'Загрузится участок около 1,3 × 1,1 км.':'Для поездки выберите участок.')
  $('loadArea').disabled=!i
@@ -30,7 +30,7 @@ function planGeo(fit=true){
 }
 function switchGeo(city){
  online=city
- for(let id of ['area','loadArea','osmView','externalMap'])$(id).hidden=!city
+ for(let id of ['area','loadArea','mapContainer','externalMap'])$(id).hidden=!city
  $('plan').hidden=$('zoomPlan').hidden=city
  $('street').className=city?'on':'';$('diagram').className=city?'':'on'
  if(city)viewGeo();else planGeo()
@@ -62,7 +62,7 @@ $('loadArea').onclick=async()=>{
  $('geoMsg').textContent='Загрузка улиц…'
  try{
  const query='[out:json][timeout:18];way["highway"~"^(trunk|primary|secondary|tertiary|residential|living_street|unclassified|primary_link)$"]('+[s,w,n,e].join(',')+');out geom;'
- const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),{signal:controller.signal})
+ let raw;try{const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent(query),{signal:controller.signal})
  if(!res.ok)throw Error()
  const data=await res.json(),elements=[]
  let id=0
@@ -76,10 +76,52 @@ $('loadArea').onclick=async()=>{
  finish()
  }
  if(requestGeo!==controller)return
- const raw=JSON.stringify({elements});readMap(raw)
+ raw=JSON.stringify({elements});readMap(raw)
+ }catch(err){if(controller.signal.aborted)throw err;const alt=await fetch('https://api.openstreetmap.org/api/0.6/map.json?bbox='+[w,s,e,n].join(','),{signal:controller.signal});if(!alt.ok)throw Error();raw=await alt.text();readMap(raw)}
  try{localStorage.setItem('atlasVladimir1',raw)}catch{}
  previousPause=false;switchGeo(false)
  }catch{if(requestGeo===controller)$('geoMsg').textContent='Улицы не загружены. Прежняя поездка сохранена. Попробуйте позже или откройте файл OSM.'}
  finally{clearTimeout(timer);if(requestGeo===controller)requestGeo=null;$('area').disabled=$('diagram').disabled=$('street').disabled=false;$('loadArea').disabled=!+$('area').value}
 }
 addEventListener('message',e=>{if(e.source===parent&&e.data==='vladimir')showGeo()})
+
+// Raster slippy map. Only visible tiles are requested, browser caching stays enabled.
+let zoomCity=12,centerCity,panCity
+const tileBox=$('osmView')
+function mercator(lon,lat){
+ const d=256*2**zoomCity
+ return [(lon+180)*d/360,(1-Math.asinh(Math.tan(lat*PI/180))/PI)*d/2]
+}
+function tilesCity(){
+ const w=tileBox.clientWidth,h=tileBox.clientHeight
+ if(!w||!h)return
+ let [x,y]=centerCity
+ const left=x-w/2,top=y-h/2,keep=new Set()
+ for(let i=Math.floor(left/256);i<(left+w)/256;i++)for(let j=Math.floor(top/256);j<(top+h)/256;j++){
+ const id='tile-'+zoomCity+'-'+i+'-'+j
+ let img=$(id)
+ if(!img){
+ img=document.createElement('img');img.id=id;img.draggable=false;img.alt=''
+ img.src='https://tile.openstreetmap.org/'+zoomCity+'/'+i+'/'+j+'.png'
+ img.onerror=()=>{if(img.isConnected&&online)$('geoMsg').textContent='Часть карты недоступна. Откройте схему поездки или карту отдельно.'}
+ tileBox.append(img)
+ }
+ img.style.cssText='position:absolute;width:256px;height:256px;left:'+Math.round(i*256-left)+'px;top:'+Math.round(j*256-top)+'px'
+ keep.add(id)
+ }
+ for(const img of [...tileBox.children])if(!keep.has(img.id))img.remove()
+ const pin=$('pinCity')
+ pin.hidden=!real
+ if(real){const [px,py]=mercator(40.397652+p.x/62060,56.127111-p.y/111320);pin.style.left=(px-left)+'px';pin.style.top=(py-top)+'px'}
+}
+function cityScale(d){
+ let z=clamp(zoomCity+d,10,18)
+ centerCity=centerCity.map(a=>a*2**(z-zoomCity));zoomCity=z;tilesCity()
+}
+$('cityPlus').onclick=()=>cityScale(1);$('cityMinus').onclick=()=>cityScale(-1)
+tileBox.onpointerdown=e=>{tileBox.setPointerCapture(e.pointerId);panCity=[e.clientX,e.clientY,...centerCity]}
+tileBox.onpointermove=e=>{if(panCity){centerCity=[panCity[2]+panCity[0]-e.clientX,panCity[3]+panCity[1]-e.clientY];tilesCity()}}
+tileBox.onpointerup=tileBox.onpointercancel=()=>panCity=null
+let wheelTimer
+tileBox.onwheel=e=>{e.preventDefault();clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>cityScale(e.deltaY>0?-1:1),120)}
+addEventListener('resize',()=>{if(geoOpen)online?tilesCity():planGeo()})
