@@ -22,6 +22,9 @@ a=s.index('gl.FRAGMENT_SHADER,')+len('gl.FRAGMENT_SHADER,')
 b=s.index('));gl.linkProgram',a)
 s=s[:a]+json.dumps(read('atlas.frag'))+s[b:]
 s=s.replace("let bridge=", "html=html.replace('</body></html>',()=>'<script>'+ "+json.dumps(read('overview.js'))+" +'</script></body></html>');let bridge=")
+s=s.replace('</script>',r'<\/script>')
+assert '</script>' not in s.lower()
+t=t.replace('Atlas Tower · STI-005','Atlas World 03 · Владимир')
 s+='\nlaunchScene()\n'
 Path('app.js').write_bytes(s.encode());Path('template.html').write_bytes(t.encode())
 runpy.run_path('build.py')
