@@ -38,3 +38,15 @@ readMap(JSON.stringify(fake));assert(real&&roads.length===1&&roads[0].a<0)
 assert.throws(()=>readMap('{"elements":[]}'))
 console.log('3 models, brakes, impact, curb, damage, pedestrians, OSM fixture OK')
 `,w)
+assert(sd.includes('id="geo"'))
+Object.assign(w,{AbortController,setTimeout,clearTimeout,fetch:async()=>({ok:true,json:async()=>({elements:[{tags:{highway:'primary'},geometry:[{lon:40.401,lat:56.128},{lon:40.405,lat:56.129}]}]})})})
+vm.runInNewContext(`(async()=>{
+$('network').setAttribute=(k,v)=>{assert(!v.includes('NaN'))}
+$('area').value='0';showGeo();assert(paused&&$('osmView').src.includes('openstreetmap.org/export'))
+for(let i=1;i<=4;i++){let [a,b,c,d]=boundsGeo(i);assert(a<c&&b<d)}
+$('area').value='1';viewGeo();await $('loadArea').onclick()
+assert(real&&!online&&$('network').innerHTML.includes('circle'))
+let prior=span;scaleGeo(.75);assert(span<prior)
+closeGeo();assert(!paused)
+console.log('Vladimir: 4 zones, synthetic geometry, SVG, zoom and resume OK')
+})()`,w)

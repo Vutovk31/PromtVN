@@ -342,6 +342,8 @@ let muted=true
 $('sound').onclick=()=>{if(!audio){audio=new AudioContext();tone=audio.createOscillator();let vol=audio.createGain();tone.type='triangle';vol.gain.value=.045;tone.connect(vol).connect(audio.destination);tone.start()}
  muted=!muted;syncSound();$('sound').textContent=muted?'Звук':'Выкл. звук'}
 onkeydown=e=>{
+ if(geoOpen){if(e.code==="Escape")closeGeo();return}
+ if(e.code==="KeyM"&&!e.repeat){showGeo();return}
  if(e.code==='KeyE')enter()
  if(e.code==='KeyR')reset()
  if(e.code==='KeyV'&&!e.repeat)over=!over

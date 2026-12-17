@@ -3,7 +3,7 @@ import zipfile,os,json,runpy
 os.chdir(Path(__file__).resolve().parent)
 def read(p):return Path(p).read_text(encoding='utf8')
 physics=read("motion.js")
-game=read("city.html").replace("/*PHYSICS*/",physics).replace("/*ROAD*/",read("city.js"))
+game=read("city.html").replace("<!--GEO-->",read("vladimir.html")).replace("/*PHYSICS*/",physics).replace("/*ROAD*/",read("city.js")+'\n'+read('vladimir.js'))
 Path('drive.html').write_bytes(game.encode())
 s=read('atlas.js').replace('const pages={',"""const pages={drive:['toDrive','Silent Drive','Дорога в Atlas'],flow:['flowBtn','Atlas Flow','Редактор схем'],""").replace("return key==='space'?", "if(key==='flow'||key==='drive')return 'building';return key==='space'?").replace('refresh();tabs();queue(true);','refresh();tabs();worldSwitch();queue(true);').replace('try{setup()}',read('world.js')+'\ntry{setup()}').replace("function paint(pick=false){","function paint(pick=false){if(mode==='drive'||mode==='flow')return;").replace("if(view==='map')syncMap();queue(true)","if(view==='map')syncMap();queue(true)").replace('STI-005','World 01')
 t=read('atlas.html').replace('</style>',read('world.css')+'</style>').replace('</nav>','<button id="flowBtn">Схема</button><button id="toDrive">За руль</button></nav>').replace('<main>','<main>'+read('shell.html')).replace('<p id="displayBody">','<button id="startFlow">Открыть схему</button><p id="displayBody">').replace('<script id="payload"', '<script type="application/json" id="driveSrc">'+json.dumps(game,ensure_ascii=False).replace('<','\\u003c')+'</script><script id="payload"')

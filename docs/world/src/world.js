@@ -108,7 +108,8 @@ function routeChoices(){
 
 // Shareable entry points, resolved only after Atlas initialization.
 function launchScene(){
- const dest={drive:'drive',tower:'building',office:'room',floor:'floor',map:'map',flow:'flow',time:'clock'}[location.hash.slice(1)]
+ const dest={vladimir:'drive',drive:'drive',tower:'building',office:'room',floor:'floor',map:'map',flow:'flow',time:'clock'}[location.hash.slice(1)]
  if(typeof dest==='string')setView(dest)
+ if(location.hash==='#vladimir'){const frame=$("road"),openGeo=()=>frame.contentWindow.postMessage('vladimir','*');frame.addEventListener?.('load',openGeo,{once:true});openGeo()}
 }
 window.addEventListener('hashchange',launchScene)
