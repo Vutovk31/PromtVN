@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "project_id": "EXAMPLE",
+  "original_prompt": {
+    "text": "Создать CRM",
+    "immutable": true
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "text": "Работающая карточка клиента",
+      "source": "owner",
+      "mandatory": true,
+      "acceptance": "Создание и повторное открытие карточки"
+    }
+  ],
+  "autonomy": {
+    "level": "A1",
+    "approved": false,
+    "prohibited": [
+      "change_goal",
+      "increase_budget",
+      "weaken_security",
+      "irreversible_action"
+    ]
+  },
+  "task": {
+    "id": "TASK-001",
+    "requirement_ids": [
+      "REQ-001"
+    ],
+    "status": "NOT RUN"
+  },
+  "evidence": [],
+  "blockers": [],
+  "next_action": "Verify canonical project contracts"
+}

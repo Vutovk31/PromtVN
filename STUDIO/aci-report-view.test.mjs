@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {projectACIReport,projectACIArchitecture,ACI_SOURCE_REVISION,MAX_REPORT_BYTES} from './aci-report-view.mjs';
+const report={schema:'promptvn.aci.preflight.v1',alignment:'MATCHED',errors:[],authority:'NOT_GRANTED',
+ acceptance:'NOT_VERIFIED',evidence_integrity:'NOT_RUN',requirement_results:[{requirement_id:'REQ-001',
+ mandatory:true,in_scope:true,observed_status:'NOT_RUN',review_status:'UNKNOWN',acceptance:'NOT_VERIFIED'}]};
+const run=r=>projectACIReport(JSON.stringify(r));
+const baseline=run(report);assert.equal(baseline.ok,true);assert.equal(baseline.methods.length,11);
+assert.equal(baseline.methods.filter(x=>x.status==='REPORTED_PROJECTION').length,2);
+assert.equal(baseline.trust,'IMPORTED_UNVERIFIED');
+assert.equal(run({...report,authority:'GRANTED'}).ok,false);
+assert.equal(run({...report,errors:['FAIL']}).ok,false);
+assert.equal(run({...report,requirement_results:[...report.requirement_results,...report.requirement_results]}).ok,false);
+assert.equal(run({...report,requirement_results:[{...report.requirement_results[0],requirement_id:'<img>'}]}).ok,false);
+assert.equal(run({...report,method_projection:{authority:'GRANTED',acceptance:'NOT_VERIFIED'}}).ok,false);
+const p=run({...report,method_projection:{authority:'NOT_GRANTED',acceptance:'NOT_VERIFIED',secret:'untrusted text'}});
+assert.equal(p.methods.find(x=>x.method==='IMR').status,'REPORTED_PROJECTION');
+assert.ok(!JSON.stringify(p).includes('untrusted text'));
+assert.equal(projectACIReport('{').code,'INVALID_JSON');
+assert.equal(projectACIReport(' '.repeat(MAX_REPORT_BYTES+1)).code,'INVALID_SIZE');
+const map=projectACIArchitecture();assert.equal(map.nodes.length,11);assert.equal(new Set(map.nodes.map(x=>x.method)).size,11);
+assert.equal(map.sourceRevision,ACI_SOURCE_REVISION);assert.match(ACI_SOURCE_REVISION,/^[a-f0-9]{40}$/);
+assert.deepEqual(map.stages.map(x=>x[0]),['P0','P1','P2','P3','P4','P5']);
+assert.equal(map.groups.length,5);assert.ok(map.nodes.every(x=>x.status==='NOT_SUBMITTED'&&x.authority==='NOT_GRANTED'));
+const withReport=projectACIArchitecture(p);assert.equal(withReport.nodes.find(x=>x.method==='IMR').status,'REPORTED_PROJECTION');
+assert.equal(withReport.nodes.find(x=>x.method==='KLE').status,'NOT_SUBMITTED');
+assert.ok(!JSON.stringify(withReport).includes('untrusted text'));
+assert.ok(projectACIArchitecture({ok:false}).nodes.every(x=>x.status==='NOT_SUBMITTED'));
+assert.ok(withReport.nodes.every(x=>x.acceptance==='NOT_VERIFIED'&&x.source.endsWith('/aci.md')));
+console.log('PASS ACI architecture map: 11 selectable descriptors, P0-P5, report status only, pinned source and no authority');
+console.log('PASS ACI report view: bounded untrusted import, 11 method rows, negative authority/schema and no payload echo');

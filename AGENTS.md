@@ -14,3 +14,5 @@
 - For question dependency validation, `tools/decision_frontier.py` is a **read-only local reference**, not a permission engine or live agent/router.
 
 - For AIS behavior evaluations read `EVALUATIONS/BEHAVIOR_CONTRACT.md`; static receipt integrity is not behavioral evidence.
+
+- For iterative engineering, beta delivery, adaptive specialty cycles and evidence-backed progress timelines, load `SKILLS/prompt-vn-engineer/SKILL.md` on demand. It is a portable adapter, not a second master protocol or executor.

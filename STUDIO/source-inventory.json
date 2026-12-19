@@ -1,0 +1,291 @@
+{
+  "schema": "promptvn.studio.source-inventory.v1",
+  "description": "File Git blob SHA plus exact numbered source anchor checks; textual mapping is not runtime or normative authority verification",
+  "sources": {
+    "CORE/MASTER_PROTOCOL.md": "45ef2ff211232b0e5eaf0dc1ec57b4803780c199",
+    "CORE/ROUTER.md": "4a8820bb0c6c37f7f897033b40ca9449432162e4",
+    "FRAMEWORKS/PROJECT_OS_01_13.md": "7758834a621d8333a28d8702cd3b9f05729a5078"
+  },
+  "nodes": [
+    {
+      "id": "S0",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 1,
+        "label": "INTAKE"
+      }
+    },
+    {
+      "id": "S1",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 2,
+        "label": "RESTORE"
+      }
+    },
+    {
+      "id": "S2",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 3,
+        "label": "CLASSIFY"
+      }
+    },
+    {
+      "id": "S3",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 4,
+        "label": "QUESTION"
+      }
+    },
+    {
+      "id": "S4",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 5,
+        "label": "RESEARCH"
+      }
+    },
+    {
+      "id": "S5",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 6,
+        "label": "DEFINE"
+      }
+    },
+    {
+      "id": "S6",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 7,
+        "label": "DECOMPOSE"
+      }
+    },
+    {
+      "id": "S7",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 8,
+        "label": "EXECUTE"
+      }
+    },
+    {
+      "id": "S8",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 9,
+        "label": "VERIFY"
+      }
+    },
+    {
+      "id": "S9",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 10,
+        "label": "EVIDENCE"
+      }
+    },
+    {
+      "id": "S10",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 11,
+        "label": "DELIVER"
+      }
+    },
+    {
+      "id": "S11",
+      "source": "CORE/MASTER_PROTOCOL.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "routine_numbered_step",
+        "number": 12,
+        "label": "LEARN"
+      }
+    },
+    {
+      "id": "M1",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 1,
+        "label": "Intake & Validation"
+      }
+    },
+    {
+      "id": "M2",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 2,
+        "label": "Research & Alternatives"
+      }
+    },
+    {
+      "id": "M3",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 3,
+        "label": "Product Strategy"
+      }
+    },
+    {
+      "id": "M4",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 4,
+        "label": "Requirements"
+      }
+    },
+    {
+      "id": "M5",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 5,
+        "label": "Architecture"
+      }
+    },
+    {
+      "id": "M6",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 6,
+        "label": "Roadmap & Decomposition"
+      }
+    },
+    {
+      "id": "M7",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 7,
+        "label": "AES Integration"
+      }
+    },
+    {
+      "id": "M8",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 8,
+        "label": "Audit & Verification"
+      }
+    },
+    {
+      "id": "M9",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 9,
+        "label": "Release Readiness"
+      }
+    },
+    {
+      "id": "M10",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 10,
+        "label": "Evolution"
+      }
+    },
+    {
+      "id": "M11",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 11,
+        "label": "Canon Recovery"
+      }
+    },
+    {
+      "id": "M12",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 12,
+        "label": "Change & Drift Control"
+      }
+    },
+    {
+      "id": "M13",
+      "source": "FRAMEWORKS/PROJECT_OS_01_13.md",
+      "status": "ANCHOR_TEXT_VERIFIED_SEMANTIC_RUNTIME_UNVERIFIED",
+      "anchor": {
+        "kind": "project_os_table_row",
+        "number": 13,
+        "label": "Execution Observatory"
+      }
+    },
+    {
+      "id": "G1",
+      "source": "CORE/ROUTER.md",
+      "status": "PATH_AND_BLOB_VERIFIED_SEMANTIC_UNKNOWN",
+      "anchor": null
+    },
+    {
+      "id": "G2",
+      "source": null,
+      "status": "UNKNOWN",
+      "anchor": null
+    },
+    {
+      "id": "G3",
+      "source": null,
+      "status": "UNKNOWN",
+      "anchor": null
+    },
+    {
+      "id": "G4",
+      "source": null,
+      "status": "UNKNOWN",
+      "anchor": null
+    },
+    {
+      "id": "G5",
+      "source": null,
+      "status": "UNKNOWN",
+      "anchor": null
+    }
+  ]
+}

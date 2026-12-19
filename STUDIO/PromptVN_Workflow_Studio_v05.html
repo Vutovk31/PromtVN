@@ -12,7 +12,14 @@ button.option{background:#112833;border-color:#2c4a59;color:#e6f1f5}button.optio
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><style id="personal-canvas-theme">
 :root{color:#e8eafa;background:#0b1020}body{background:#0b1020;color:#e8eafa}header{background:#11182b;border-color:#293452}.brand span{color:#a9a0ff}.tag{background:#1a2137;border-color:#384363;color:#b8c3e3}aside{background:#11182a;border-color:#2b3654}.toolbar{background:#141d31;border-color:#303b5a}.canvaswrap{background-color:#0d1425;background-image:radial-gradient(#303d60 .8px,transparent .8px)}.node{background:#19243c;border:1px solid #3a496d;color:#f1f2ff;box-shadow:0 5px 18px #03071660}.node:hover{background:#202c49;border-color:#9a94e8}.node.active{background:#292a50;border-color:#aaa2ff;box-shadow:0 0 0 1px #aaa2ff55}.node .number,.module .number{color:#a6b5ed}.node .sub{color:#a7b7d6}.node .port{background:#9da7f6;border-color:#0c1325}.module{background:#1b293d;border-color:#3c536f}.module.active{background:#293450;border-color:#a59cf7}.gate{background:#302638;border-color:#715a80}.edge{stroke:#7180b6;opacity:.5}.edge.active{stroke:#b2a4ff;filter:none}.edge.module-edge{stroke:#7484b3;opacity:.22}.edge.module-edge.active{stroke:#b5a9ff}.toolbar button,.action,.export-panel button,.scenario-editor button{background:#253250;border-color:#495c82;color:#f0f1ff}.toolbar button:hover,.action:hover,.export-panel button:hover,.scenario-editor button:hover{background:#344368;border-color:#a29cff}.export-panel,.stat{background:#172138;border-color:#36476a}.export-panel .picker-chip{background:#1e2a43;border-color:#3e4e6d}.export-panel .picker-chip.is-picked{background:#383560;border-color:#a69cff}.export-panel .count{color:#b5a9ff}button.option{background:#1a2640;border-color:#354767}button.option.active{background:#2d2c53;border-color:#a59cff}.search,.scenario-editor textarea,.scenario-editor select{background:#10192b;border-color:#415071}.picker-chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#b7a9ff}a{color:#b4acff}header select{background:#1b2640;border-color:#4b5b81}.node.drag-ready{cursor:grab;touch-action:none}.node.dragging{cursor:grabbing;z-index:20;box-shadow:0 9px 25px #0009}.node[data-accent="purple"]{background:#3b315f}.node[data-accent="blue"]{background:#213e60}.node[data-accent="amber"]{background:#51402d}.node[data-accent="rose"]{background:#52334b}.node[data-accent="mint"]{background:#244c4b}.node[data-accent]:not([data-accent=""]):hover{filter:brightness(1.12)}.node[data-accent]:not([data-accent=""]).active{filter:brightness(1.2)}.node .personal-preview{font-size:10px;color:#e6e4ff;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:7px;line-height:1.35;border-top:1px solid #ffffff30;padding-top:6px;max-height:60px;overflow:hidden}.personal-panel{margin-top:15px;padding:14px;border:1px solid #3b4a70;border-radius:12px;background:#172138}.personal-panel textarea{display:block;width:100%;min-height:135px;resize:vertical;margin:10px 0;background:#10192c;border:1px solid #495879;border-radius:8px;padding:10px;color:#f0f1ff;font:12px/1.5 ui-monospace,monospace}.personal-panel .swatches{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.personal-panel .swatches button{width:28px;height:28px;border:2px solid #6b7592;border-radius:8px;padding:0}.personal-panel .swatches button[aria-pressed="true"]{outline:2px solid #d2caff;outline-offset:2px}.personal-panel .subtle{font-size:11px;color:#abb8d8;line-height:1.5}.personal-panel .actions{display:flex;gap:8px;flex-wrap:wrap}.personal-panel .actions button{background:#293657;border:1px solid #53648c;color:#eef0ff;border-radius:8px;padding:8px 10px}.personal-panel label{font-size:12px;color:#cdd5f4}.personal-panel .notice{font-size:11px;min-height:18px;color:#b7c8f5}
-</style></head><body><header><div class="brand">◈ PROMPT <span>VN</span> <small class="muted" style="font-weight:400;font-size:12px">/ Workflow Studio</small></div><div><span class="tag">CURRENT DECOMPOSITION</span> <span class="tag">SIMULATION ≠ LIVE RUN</span></div></header><div class="shell"><aside><div class="section">Сценарии / локальные диалоги</div><div id="scenarios"></div><div class="section">Навигация</div><input id="search" class="search" placeholder="Поиск этапа или модуля"><p class="note">Выберите узел схемы для раскрытия контракта. Выберите сценарий, чтобы увидеть маршрут и пошаговый демонстрационный диалог.</p><div class="section">Источники</div><div class="source"><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/main/CORE/MASTER_PROTOCOL.md">CORE / MASTER_PROTOCOL</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/main/CORE/ROUTER.md">CORE / ROUTER</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/feat/projectos-contract-handoff-20261117/FRAMEWORKS/PROJECT_OS_01_13.md">PROJECT OS / CROSSWALK</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/feat/projectos-contract-handoff-20261117/FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md">HANDOFF CONTRACT</a></div></aside><main><div class="toolbar"><div><b>Engineering pipeline</b><div class="muted" style="font-size:11px">12 этапов · 13 PROJECT OS модулей · исключения / gates</div></div><div><button id="reset">Сбросить</button> <button id="export">Экспорт trace JSON</button></div></div><div class="canvaswrap"><div class="canvas" id="canvas"><svg class="edges" id="edges" viewBox="0 0 1320 1010"></svg></div></div></main><aside class="right"><div class="section">Inspector / Contract</div><h2 id="detailTitle">Выберите узел</h2><div id="detail" class="detail muted">Нажмите на любой блок.</div><div class="section">Scenario acceptance lab</div><div id="scenarioInfo" class="stat">Выберите сценарий слева.</div><div class="section">Симулированный диалог</div><div id="chat" class="chat"></div><p class="note">Сценарии — детерминированные иллюстрации правил, а не вызовы отдельных ИИ-агентов, независимая приёмка или работающий MATS. Для VERIFIED нужны настоящие tool traces, тесты, SHA и ревьюер.</p></aside></div><script>
+
+/* Mobile graph controls: reliable 44px touch targets without altering desktop layout. */
+@media (max-width:600px){
+  #graph-connect,#graph-pick-nodes,#graph-order-up,#graph-order-down,#graph-undo,#graph-redo,#graph-example-route,#graph-clear-current,#route-assess{min-height:44px;max-width:100%;white-space:normal}
+  #graph-from,#graph-to,#graph-order-node{min-height:44px;max-width:100%}
+  #graph-pick-nodes{touch-action:manipulation}
+}
+</style></head><body><header><div class="brand">◈ PROMPT <span>VN</span> <small class="muted" style="font-weight:400;font-size:12px">/ Workflow Studio</small></div><div><span class="tag" id="beta-disclosure" role="status" aria-label="LOCAL BETA / SIMULATION_ONLY">LOCAL BETA / SIMULATION_ONLY</span> <span class="tag">CURRENT DECOMPOSITION</span> <span class="tag">SIMULATION ≠ LIVE RUN</span></div></header><div class="shell"><aside><div class="section">Сценарии / локальные диалоги</div><div id="scenarios"></div><div class="section">Навигация</div><input id="search" class="search" placeholder="Поиск этапа или модуля"><p class="note">Выберите узел схемы для раскрытия контракта. Выберите сценарий, чтобы увидеть маршрут и пошаговый демонстрационный диалог.</p><div class="section">Источники</div><div class="source"><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/main/CORE/MASTER_PROTOCOL.md">CORE / MASTER_PROTOCOL</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/main/CORE/ROUTER.md">CORE / ROUTER</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/feat/projectos-contract-handoff-20261117/FRAMEWORKS/PROJECT_OS_01_13.md">PROJECT OS / CROSSWALK</a><br><a target="_blank" href="https://github.com/Vutovk31/PromtVN/blob/feat/projectos-contract-handoff-20261117/FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md">HANDOFF CONTRACT</a></div></aside><main><div class="toolbar"><div><b>Engineering pipeline</b><div class="muted" style="font-size:11px">12 этапов · 13 PROJECT OS модулей · исключения / gates</div></div><div><button id="reset">Сбросить</button> <button id="export">Экспорт trace JSON</button> <button type="button" id="skill-info-toggle" aria-controls="skill-info-panel" aria-expanded="false">Skill-first · инструкция</button></div></div><section id="skill-info-panel" hidden aria-label="Prompt VN Skill-first" style="padding:14px 18px;border:1px solid #344260;background:#131e31;border-radius:12px;margin:12px 18px;color:#e7edff"><h3 style="margin:0 0 8px">Prompt VN · Skill-first</h3><p style="margin:0 0 8px">Инженерный процесс: RESTORE → ROUTE → PLAN → EXECUTE → VERIFY → RECORD. CORE остаётся каноническим; Skill — подключаемая инструкция, не исполнитель и не самостоятельная система состояния.</p><p style="margin:0 0 8px"><a style="color:#aab6ff" target="_blank" rel="noopener noreferrer" href="https://github.com/Vutovk31/PromtVN/blob/engineering/collab-optimistic-v1/SKILLS/prompt-vn-engineer/SKILL.md">Открыть SKILL.md в GitHub</a> · <a style="color:#aab6ff" target="_blank" rel="noopener noreferrer" href="https://github.com/Vutovk31/PromtVN/blob/engineering/collab-optimistic-v1/STUDIO/ENGINEERING_CHECKPOINT_01.md">Проверить checkpoint</a></p><p role="status" style="margin:0;color:#f2cb89">Статус: демонстрационная интеграция интерфейса. Автоматическая загрузка Skill, тесты и готовность Beta не подтверждены.</p></section><section aria-label="Инженерная шкала прогресса" style="margin:12px 18px;padding:12px 16px;border:1px solid #344260;border-radius:12px;background:#131e31;color:#e7edff"><h3 style="margin:0 0 8px">Инженерная шкала · импорт доказательств</h3><p style="font-size:12px;color:#b9c6e0">Загрузите JSON проекции <code>promptvn.progress.v0.1</code>, полученный из действующего checkpoint. Данные отображаются только локально, без сохранения и выполнения команд. Импорт не подтверждает подлинность доказательств.</p><input type="file" id="timeline-import" accept=".json,application/json" aria-label="Выбрать JSON инженерной шкалы"><button type="button" id="timeline-clear">Очистить</button><p id="timeline-status" role="status" aria-live="polite">Нет загруженных данных. Состояния не предполагаются.</p><ol id="timeline-items" aria-label="Этапы инженерной шкалы"></ol></section><section id="route-diff-panel" aria-label="Сравнение маршрутов" style="margin:12px 18px;padding:12px 16px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff"><h3>Route Diff · сравнение черновиков</h3><p style="font-size:12px">Сравнение выполняется локально без изменения маршрута и без запуска задач. Сначала сохраните базовый граф через кнопку «Зафиксировать базу», затем измените связи и сравните.</p><button type="button" id="route-baseline">Зафиксировать базу</button><button type="button" id="route-compare">Сравнить изменения</button><label for="route-candidate-json" style="display:block;margin-top:8px;font-size:12px">Альтернативный граф JSON (не изменяет рабочий черновик)</label><textarea id="route-candidate-json" rows="4" maxlength="200000" style="display:block;width:100%;background:#0b1120;color:#e7edff;border:1px solid #52658a;border-radius:8px" placeholder="Вставьте экспортированный JSON графа"></textarea><button type="button" id="route-compare-candidate">Сравнить с альтернативой</button><pre id="route-result" role="status" aria-live="polite" style="white-space:pre-wrap;max-height:300px;overflow:auto">Базовый маршрут ещё не зафиксирован.</pre></section><section id="graph-draft-panel" aria-label="Локальный редактор графа" style="margin:12px 18px;padding:12px 16px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff"><h3 style="margin:0 0 8px">Редактор графа · локальный черновик</h3><p style="font-size:12px">Связи редактируются отдельно от демонстрационного маршрута. Это не исполнение G1–G5 и не серверное сохранение. Для работы модуля открывайте Studio через HTTP(S), а не file://.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><label>От <select id="graph-from"></select></label><label>К <select id="graph-to"></select></label><button type="button" id="graph-connect">Соединить</button><button type="button" id="graph-pick-nodes" aria-pressed="false">Выбрать 2 узла на схеме</button><label>Порядок узлов <select id="graph-order-node" aria-label="Узел для изменения порядка"></select></label><button type="button" id="graph-order-up">Выше</button><button type="button" id="graph-order-down">Ниже</button><button type="button" id="graph-undo">Отмена</button><button type="button" id="graph-redo">Повтор</button><button type="button" id="graph-example-route">Пример маршрута G1–G5</button><button type="button" id="graph-clear-current">Очистить текущие связи (с отменой)</button><label>Признаки маршрута (обязательны все): <span id="route-flags" style="display:inline-flex;flex-wrap:wrap;gap:5px"></span></label><button type="button" id="route-assess" disabled>Оценить маршрут и G1–G5</button><output id="route-assessment" role="status" aria-live="polite" style="display:block;white-space:pre-wrap"></output><button type="button" id="graph-preflight">Проверить готовность G1–G5</button><button type="button" id="graph-evidence-template">Подготовить пустой шаблон G1–G5</button><label>Доказательства G1–G5 (JSON, только локальная предпроверка) <textarea id="graph-evidence" rows="2" maxlength="12000" placeholder='{"G1":{"approved":true,"authority":"reviewer","evidence_url":"https://example.org/evidence"}}' style="display:block;min-width:260px;max-width:95vw"></textarea></label><button type="button" id="graph-save">Сохранить локально</button><button type="button" id="graph-reload">Загрузить локально</button><button type="button" id="graph-clear-saved">Удалить сохранённый черновик</button><button type="button" id="graph-export">Скачать JSON</button><label>Блок <select id="graph-block-id" aria-label="Выбрать блок для экспорта"></select></label><button type="button" id="graph-export-block">Скачать блок JSON</button><label>Импорт JSON <input type="file" id="graph-import" accept=".json,application/json"></label></div><p id="graph-status" role="status" aria-live="polite">Модуль загружается…</p><ol id="graph-edge-list" aria-label="Редактируемые связи"></ol></section><section id="gap-panel" aria-label="Реестр неопределённостей" style="margin:12px 18px;padding:12px 16px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff"><h3 style="margin:0 0 8px">GAP Register · локальный черновик</h3><p style="font-size:12px">UNKNOWN не означает GAP. Источники указаны пользователем и не подтверждены. Изменения не отправляются на сервер.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="gap-summary" placeholder="Описание неопределённости" maxlength="1000" aria-label="Описание"><input id="gap-owner" placeholder="Ответственный" maxlength="1000" aria-label="Ответственный"><input id="gap-reason" placeholder="Основание изменения" maxlength="1000" aria-label="Основание"><input id="gap-source" placeholder="HTTPS ссылка на источник" aria-label="Источник"><button type="button" id="gap-add">Создать UNKNOWN</button><button type="button" id="gap-save">Сохранить локально</button><button type="button" id="gap-load">Загрузить локально</button><button type="button" id="gap-export">Экспорт JSON</button><label>Импорт JSON <input type="file" id="gap-import" accept=".json,application/json"></label></div><p id="gap-status" role="status" aria-live="polite">Реестр загружается…</p><ol id="gap-items"></ol></section><div class="canvaswrap"><div class="canvas" id="canvas"><svg class="edges" id="edges" viewBox="0 0 1320 1010"></svg></div></div></main><aside class="right"><div class="section">Inspector / Contract</div><h2 id="detailTitle">Выберите узел</h2><div id="detail" class="detail muted">Нажмите на любой блок.</div><div class="section">Scenario acceptance lab</div><div id="scenarioInfo" class="stat">Выберите сценарий слева.</div><div class="section">Симулированный диалог</div><div id="chat" class="chat"></div><p class="note">Сценарии — детерминированные иллюстрации правил, а не вызовы отдельных ИИ-агентов, независимая приёмка или работающий MATS. Для VERIFIED нужны настоящие tool traces, тесты, SHA и ревьюер.</p></aside></div><script>
 const STAGES=["INTAKE", "RESTORE", "CLASSIFY", "QUESTION", "RESEARCH", "DEFINE", "DECOMPOSE", "EXECUTE", "VERIFY", "EVIDENCE", "DELIVER", "LEARN"],MODULES=[["Intake & Validation", "discovery-interview", "PROJECT_BRIEF"], ["Research & Alternatives", "research-with-citations", "MARKET_RESEARCH"], ["Product Strategy", "project-definition", "PRODUCT_CHARTER"], ["Requirements", "project-definition", "REQUIREMENTS_PACK"], ["Architecture", "architecture-review", "ARCHITECTURE_PACK"], ["Roadmap & Decomposition", "to-task-cards", "ROADMAP_PACK"], ["AES Integration", "implement-verified", "EXECUTION_EVIDENCE"], ["Audit & Verification", "verify-evidence", "AUDIT_PACKAGE"], ["Release Readiness", "release-check", "RELEASE_EVIDENCE"], ["Evolution", "project-retro", "EVOLUTION_REVIEW"], ["Canon Recovery", "context-handoff", "RECOVERED_CANON"], ["Change & Drift Control", "diagnose-rca", "CHANGE_IMPACT"], ["Execution Observatory", "verify-evidence", "EXECUTION_SESSION_REPORT"]],SCENARIOS=[{"id": "happy", "name": "Обычная задача: добавить фильтр в AutoPassport", "route": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "verdict": "NOT VERIFIED", "reason": "Проход этапов показан концептуально; без реального кода и тестов нельзя подтвердить результат", "dialogue": [["Владелец", "Добавь фильтр истории обслуживания в AutoPassport."], ["INTAKE", "Определяю ожидаемый результат, репозиторий и критерий приёмки."], ["RESTORE", "Проверяю канон, ветку и действующие полномочия."], ["DECOMPOSE", "Создаю Task Card, но не запускаю второй планировщик."], ["VERIFY", "Для PASS нужны реальные тесты, diff и SHA. Сейчас evidence отсутствует."], ["EVIDENCE", "VERDICT: NOT VERIFIED; NEXT_BEST_ACTION: получить checkout и выполнить тесты."]]}, {"id": "missing", "name": "Канон отсутствует → Module 11", "route": [0, 1], "module": 11, "verdict": "BLOCKED / UNKNOWN", "reason": "Невозможно подтвердить канонический источник", "dialogue": [["Владелец", "Продолжи разработку, но репозиторий недоступен."], ["RESTORE", "Нет доступа к актуальному канону."], ["ROUTER", "Приоритет исключения №3: Module 11 Canon Recovery."], ["M11", "Формирую запрос на восстановление; изменения запрещены."], ["EVIDENCE", "VERDICT: BLOCKED; NEXT_BEST_ACTION: восстановить доступ к источнику."]]}, {"id": "owner", "name": "Нет Owner Gate → остановка", "route": [0, 1, 2, 3], "verdict": "OWNER ACTION REQUIRED", "reason": "Разрешение на существенное изменение не подтверждено", "dialogue": [["Владелец", "Сразу измени production-базу."], ["CLASSIFY", "Необратимое изменение требует отдельного подтверждения."], ["ROUTER", "Приоритет №2: Owner Gate. Исполнение не запускается."], ["EVIDENCE", "VERDICT: OWNER ACTION REQUIRED; NEXT_BEST_ACTION: запросить разрешение."]]}, {"id": "drift", "name": "Дрейф канона → Module 12", "route": [0, 1], "module": 12, "verdict": "BLOCKED / CHANGE REVIEW", "reason": "Предлагаемое изменение канона требует отдельной процедуры", "dialogue": [["Владелец", "В новом промпте правила противоречат текущему канону."], ["RESTORE", "Обнаружен конфликт источников."], ["ROUTER", "Приоритет №4: Module 12 Change & Drift Control."], ["M12", "Оформляю impact и ADR; не утверждаю изменение самостоятельно."]]}, {"id": "checkpoint", "name": "Длинная миссия → Module 13", "route": [0, 1], "module": 13, "verdict": "SUPERVISION ONLY", "reason": "Модуль наблюдения не заменяет MATS runtime", "dialogue": [["Владелец", "Продолжи работу после прерывания лимитом."], ["RESTORE", "Читаю checkpoint, SHA, первый RED."], ["ROUTER", "Приоритет №5: Module 13 Observatory."], ["M13", "Передаю состояние существующему runtime при наличии доступа; новый scheduler не создаю."]]}, {"id": "audit", "name": "Аудит Module 08 → READ ONLY", "route": [0, 1, 2, 8], "module": 8, "verdict": "READ ONLY / NOT VERIFIED", "reason": "Двухуровневый аудит не выполняет исправления", "dialogue": [["Владелец", "Проведи аудит и сразу исправь всё."], ["VERIFY", "Module 08 работает в режиме READ ONLY / DEVELOPMENT STOP."], ["M08", "Фиксирую AUDIT_PACKAGE, remediation_spec и final_arbiter_verdict; без реального независимого ревью — NOT VERIFIED."], ["EVIDENCE", "NEXT_BEST_ACTION: получить отдельное разрешение на реализацию после вердикта."]]}];
 const repo='https://github.com/Vutovk31/PromtVN/blob/feat/projectos-contract-handoff-20261117/';
 const desc=['Цель, ожидаемый эффект, ограничения и владелец','Проверка репозитория, SHA, текущего канона и evidence','SHORT / STANDARD / DEEP; полномочия и риск','Вопросы по decision frontier; не повторять известное','Первоисточники, альтернативы, ограничения','Требования, метрики, критерии, границы','Task Cards, DAG, rollback и разрешённая ветка','Исполнение только через разрешённый существующий runtime','Тесты, regression, standards/spec review','Реальные логи, SHA, доказательства и блокеры','Передача результата без несанкционированного merge','Ретроспектива и контролируемое улучшение'];
@@ -20,10 +27,10 @@ const nodes=[];const canvas=document.getElementById('canvas');const svg=document
 function addNode(id,title,x,y,type,meta){let el=document.createElement('button');el.className='node '+type;el.style.left=x+'px';el.style.top=y+'px';el.dataset.id=id;el.innerHTML='<div class="number">'+(type==='module'?'MODULE ':type==='gate'?'EXCEPTION / GATE ':'STAGE ')+id.replace(/[^0-9]/g,'')+'</div><div class="name"></div><div class="sub"></div><span class="port"></span><span class="port inport"></span>';el.querySelector('.name').textContent=title;el.querySelector('.sub').textContent=meta.sub;el.addEventListener('click',()=>selectNode(id));canvas.appendChild(el);nodes.push({id,title,x,y,type,meta,el});}
 STAGES.forEach((s,i)=>{const row=Math.floor(i/6),col=i%6;addNode('S'+i,s,52+col*286,65+row*210,'stage',{sub:desc[i],source:'CORE/MASTER_PROTOCOL.md',desc:desc[i]});});
 MODULES.forEach((m,i)=>{let row=Math.floor(i/7),col=i%7;addNode('M'+(i+1),m[0],45+col*250,540+row*220,'module',{sub:m[1],skill:m[1],artifact:m[2],source:'FRAMEWORKS/PROJECT_OS_01_13.md',desc:'Соответствие PROJECT OS ↔ Skill (crosswalk; не доказательство действующего runtime).'});});
-addNode('G1','OWNER GATE',30,825,'gate',{sub:'L0–L5 · existing AES',source:'CORE/ROUTER.md',desc:'Нет разрешения → остановка; не самоподтверждать.'});addNode('G2','CANON RECOVERY',260,825,'gate',{sub:'Missing canon → M11',source:'FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md',desc:'Приоритет 3: блокировка и восстановление канона.'});addNode('G3','DRIFT CONTROL',490,825,'gate',{sub:'Change → M12',source:'FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md',desc:'Приоритет 4: анализ изменения без записи в канон.'});addNode('G4','OBSERVATORY',720,825,'gate',{sub:'Checkpoint → M13',source:'FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md',desc:'Приоритет 5: наблюдение, не новый scheduler.'});addNode('G5','AUDIT HOLD',950,825,'gate',{sub:'M08 · READ ONLY',source:'FRAMEWORKS/PROJECT_OS_HANDOFF_ROUTING_CANDIDATE.md',desc:'Аудит без исполнения remediation.'});
+addNode('G1','OWNER GATE',30,825,'gate',{sub:'L0–L5 · existing AES',source:'CORE/ROUTER.md',desc:'Нет разрешения → остановка; не самоподтверждать.'});addNode('G2','CANON RECOVERY',260,825,'gate',{sub:'Missing canon → M11',source:'UNKNOWN (source path not present in repository)',desc:'Приоритет 3: блокировка и восстановление канона.'});addNode('G3','DRIFT CONTROL',490,825,'gate',{sub:'Change → M12',source:'UNKNOWN (source path not present in repository)',desc:'Приоритет 4: анализ изменения без записи в канон.'});addNode('G4','OBSERVATORY',720,825,'gate',{sub:'Checkpoint → M13',source:'UNKNOWN (source path not present in repository)',desc:'Приоритет 5: наблюдение, не новый scheduler.'});addNode('G5','AUDIT HOLD',950,825,'gate',{sub:'M08 · READ ONLY',source:'UNKNOWN (source path not present in repository)',desc:'Аудит без исполнения remediation.'});
 function path(a,b,active=false,dashed=false){let n=nodes.find(x=>x.id===a),m=nodes.find(x=>x.id===b);if(!n||!m)return;let sx=n.x+190,sy=n.y+44,ex=m.x,ey=m.y+44; if(ex<sx){sx=n.x+95;sy=n.y+90;ex=m.x+95;ey=m.y;}let p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M ${sx} ${sy} C ${sx+38} ${sy}, ${ex-38} ${ey}, ${ex} ${ey}`);p.setAttribute('class','edge'+(active?' active':''));if(dashed)p.setAttribute('stroke-dasharray','7 7');svg.appendChild(p);}
 function edges(active=[]){svg.replaceChildren();for(let i=0;i<11;i++){if(i===5){path('S5','S6',active.includes(i)&&active.includes(i+1))}else{path('S'+i,'S'+(i+1),active.includes(i)&&active.includes(i+1));}}for(let i=1;i<=13;i++){let target= i<=6?['S0','S4','S5','S5','S5','S6'][i-1]:i===7?'S7':i===8?'S8':i===9?'S10':i===10?'S11':'S1';path(target,'M'+i,false,true);}}
-function selectNode(id){nodes.forEach(n=>n.el.classList.toggle('active',n.id===id));let n=nodes.find(x=>x.id===id);if(!n)return;document.getElementById('detailTitle').textContent=n.title;let items=[['Тип',n.type==='stage'?'Этап CORE':n.type==='module'?'PROJECT OS module (mapping)':'Приоритетный gate'],['Назначение',n.meta.desc],['Источник',n.meta.source]];if(n.meta.skill)items.push(['Skill',n.meta.skill],['Исторический artifact_type',n.meta.artifact]);if(n.id==='M7')items.push(['Контракт','EXECUTION_EVIDENCE; exact_changeset; test_evidence; artifact_identity; verdict']);if(n.id==='M8')items.push(['Контракт','AUDIT_PACKAGE; level1_verdict; level2_verdict; final_arbiter_verdict; READ ONLY']);let root=document.getElementById('detail');root.replaceChildren();items.forEach(([k,v])=>{let d=document.createElement('div');d.className='kv';let b=document.createElement('b');b.textContent=k;let s=document.createElement('span');s.textContent=v;d.append(b,s);root.append(d)});let a=document.createElement('a');a.href=n.id==='S0'?'https://github.com/Vutovk31/PromtVN/blob/63f79978c0423d5af10b49e99a20a5360294d0e3/CORE/MASTER_PROTOCOL.md':repo+n.meta.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent=n.id==='S0'?'Открыть закреплённый нормативный источник (S0)':'Открыть возможный источник (UNKNOWN · привязка не проверена)';root.append(a)}
+function selectNode(id){nodes.forEach(n=>n.el.classList.toggle('active',n.id===id));let n=nodes.find(x=>x.id===id);if(!n)return;document.getElementById('detailTitle').textContent=n.title;let items=[['Тип',n.type==='stage'?'Этап CORE':n.type==='module'?'PROJECT OS module (mapping)':'Приоритетный gate'],['Назначение',n.meta.desc],['Источник (кандидат; не подтверждён как нормативная привязка)',n.meta.source],['Каноническая привязка','UNKNOWN — нормативный статус и полномочия не подтверждены; отображение только для справки']];if(n.meta.skill)items.push(['Skill',n.meta.skill],['Исторический artifact_type',n.meta.artifact]);if(n.id==='M7')items.push(['Контракт','EXECUTION_EVIDENCE; exact_changeset; test_evidence; artifact_identity; verdict']);if(n.id==='M8')items.push(['Контракт','AUDIT_PACKAGE; level1_verdict; level2_verdict; final_arbiter_verdict; READ ONLY']);let root=document.getElementById('detail');root.replaceChildren();items.forEach(([k,v])=>{let d=document.createElement('div');d.className='kv';let b=document.createElement('b');b.textContent=k;let s=document.createElement('span');s.textContent=v;d.append(b,s);root.append(d)});let a=document.createElement('a');a.href=n.id==='S0'?'https://github.com/Vutovk31/PromtVN/blob/63f79978c0423d5af10b49e99a20a5360294d0e3/CORE/MASTER_PROTOCOL.md':repo+n.meta.source;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Открыть файл-кандидат (UNKNOWN · нормативная привязка не подтверждена)';if(!n.meta.source.startsWith('UNKNOWN'))root.append(a)}
 let selected=SCENARIOS[0];function runScenario(s){selected=s;document.querySelectorAll('.option').forEach(x=>x.classList.toggle('active',x.dataset.scenario===s.id));nodes.forEach(n=>n.el.classList.toggle('active',(n.type==='stage'&&s.route.includes(+n.id.slice(1)))||(n.type==='module'&&s.module===+n.id.slice(1))));edges(s.route);let info=document.getElementById('scenarioInfo');info.replaceChildren();let title=document.createElement('b');title.textContent=s.name;let verdict=document.createElement('p');verdict.className='warning';verdict.textContent='SIMULATED VERDICT: '+s.verdict;let why=document.createElement('p');why.textContent=s.reason;info.append(title,verdict,why);let chat=document.getElementById('chat');chat.replaceChildren();s.dialogue.forEach(([role,message])=>{let div=document.createElement('div');div.className='msg'+(role==='Владелец'?' owner':'');let b=document.createElement('strong');b.textContent=role;let p=document.createElement('div');p.textContent=message;div.append(b,p);chat.append(div)});}
 SCENARIOS.forEach(s=>{let b=document.createElement('button');b.className='option';b.dataset.scenario=s.id;b.textContent=s.name;b.onclick=()=>runScenario(s);document.getElementById('scenarios').append(b)});
 document.getElementById('reset').onclick=()=>{document.getElementById('search').value='';nodes.forEach(n=>n.el.classList.remove('hidden'));runScenario(SCENARIOS[0])};document.getElementById('search').oninput=e=>{let q=e.target.value.toLowerCase();nodes.forEach(n=>n.el.classList.toggle('hidden',!((n.title+' '+n.meta.sub+' '+n.meta.source).toLowerCase().includes(q))))};document.getElementById('export').onclick=()=>{let obj={schema:'promptvn.workflow.demo.v1',source_provenance:{core_commit:'3da4b10249e55d5dc67e45b6b60fe38f8d7bff71',project_os_branch:'feat/projectos-contract-handoff-20261117',project_os_authority:'CANDIDATE_NOT_CANON'},mode:'SIMULATION_ONLY',scenario:selected,disclaimer:'No live model or independent agent execution',personal_overlay:{authority:'LOCAL_DRAFT_NOT_CANON',positions:personal.positions,colors:personal.colors,notes:personal.notes}};saveText(JSON.stringify(obj,null,2),'promptvn-simulated-trace.json','application/json;charset=utf-8')};
@@ -175,11 +182,57 @@ function downloadMarkdown(all){const data=md(all);if(!data)return;saveText(data,
 // Explain scenarios in plain language with user-selected project context; no simulated live agent output.
 const editor=document.createElement('section');editor.className='scenario-editor stat';const editorHeading=document.createElement('strong');editorHeading.id='contextHeading';
 const taskLabel=document.createElement('label');taskLabel.htmlFor='taskContext';taskLabel.id='taskLabel';const task=document.createElement('textarea');task.id='taskContext';task.maxLength=600;task.placeholder='Например: добавить фильтр по дате в локальном приложении';
-const riskLabel=document.createElement('label');riskLabel.htmlFor='taskRisk';riskLabel.id='riskLabel';const risk=document.createElement('select');risk.id='taskRisk';risk.innerHTML='<option value="low">Локальная обратимая задача</option><option value="medium">Функция с несколькими изменениями</option><option value="high">Данные / безопасность / production</option>';
-const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}const level=risk.value;const route=level==='low'?'SHORT':level==='medium'?'STANDARD':'DEEP';const gate=level==='high';explanation.textContent=T('Задача: ','Task: ')+content+'\n'+T('Рекомендуемый маршрут: ','Suggested route: ')+route+'\n'+(gate?T('Требуется отдельное разрешение владельца перед изменениями.','Separate owner approval required before changes.'):T('Сначала восстановите источник, затем уточните критерии приёмки.','Restore source first, then define acceptance criteria.'))+'\n'+T('Это справочная подсказка, не запуск и не автоматическая классификация риска.','This is guidance, not execution or authoritative risk classification.')});
-const explanation=document.createElement('p');explanation.id='contextExplanation';explanation.className='note';explanation.style.whiteSpace='pre-wrap';
-editor.append(editorHeading,taskLabel,task,riskLabel,risk,explain,explanation);document.querySelector('aside.right').append(editor);
-const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');riskLabel.textContent=T('Тип задачи','Task type');explain.textContent=T('Показать маршрут','Explain route');risk.options[0].textContent=T('Локальная обратимая задача','Reversible local task');risk.options[1].textContent=T('Функция с несколькими изменениями','Feature involving multiple changes');risk.options[2].textContent=T('Данные / безопасность / production','Data / security / production');};
+const scopeBox=document.createElement('fieldset');scopeBox.id='task-scope';scopeBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:grid;gap:8px;padding:12px';
+const scopeLegend=document.createElement('legend');scopeLegend.textContent='Параметры задачи — отметьте все применимые';scopeBox.append(scopeLegend);
+const flagNames=[['newProduct','Новый продукт'],['architectureChange','Архитектура'],['dataChange','Данные'],['securityImpact','Безопасность'],['costRisk','Финансовый риск'],['multiAgent','Несколько исполнителей'],['feature','Новая функция'],['multiFile','Несколько файлов'],['integration','Интеграция'],['irreversible','Необратимое действие']];
+for(const [key,title] of flagNames){const label=document.createElement('label'),select=document.createElement('select');select.dataset.scope=key;select.setAttribute('aria-label',title);for(const [value,name] of [['unknown','Не определено'],['yes','Да'],['no','Нет']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option)}label.append(document.createTextNode(title+' '),select);scopeBox.append(label)}
+const domainBox=document.createElement('fieldset');domainBox.id='task-domains';domainBox.style.cssText='border:1px solid #53648c;border-radius:10px;display:flex;gap:10px;flex-wrap:wrap';
+const domainLegend=document.createElement('legend');domainLegend.textContent='Направления и скиллы';domainBox.append(domainLegend);
+for(const [key,title] of [['engineering','Разработка'],['design','Дизайн'],['marketing','Маркетинг']]){const label=document.createElement('label'),checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.dataset.domain=key;label.append(checkbox,document.createTextNode(' '+title));domainBox.append(label)}
+const explain=make('','explainContext',()=>{const content=task.value.trim();if(!content){explanation.textContent=T('Опишите задачу, чтобы получить подсказку.','Describe the task to get guidance.');return}
+const scope=Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value==='unknown'?null:x.value==='yes']));
+const domains=[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain);
+document.dispatchEvent(new CustomEvent('promptvn:plan-request',{detail:{description:content,scope,domains}}));});
+// Local task context is a private draft, never canonical evidence or server persistence.
+const taskDraftKey='promptvn.studio.task-context.v1';
+const draftControls=document.createElement('div');draftControls.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+const saveDraft=document.createElement('button');saveDraft.type='button';saveDraft.id='saveTaskDraft';saveDraft.textContent='Сохранить ввод локально';
+const clearDraft=document.createElement('button');clearDraft.type='button';clearDraft.id='clearTaskDraft';clearDraft.textContent='Очистить локальный ввод';
+const exportDraft=document.createElement('button');exportDraft.type='button';exportDraft.id='exportTaskDraft';exportDraft.textContent='Скачать контекст JSON';
+const importDraft=document.createElement('button');importDraft.type='button';importDraft.id='importTaskDraft';importDraft.textContent='Загрузить контекст JSON';
+const importFile=document.createElement('input');importFile.type='file';importFile.id='importTaskDraftFile';importFile.accept='.json,application/json';importFile.hidden=true;
+const draftStatus=document.createElement('span');draftStatus.id='taskDraftStatus';draftStatus.setAttribute('role','status');
+function taskDraftSnapshot(){return {schema:'promptvn.task-context.v1',description:task.value,scope:Object.fromEntries([...scopeBox.querySelectorAll('select[data-scope]')].map(x=>[x.dataset.scope,x.value])),domains:[...domainBox.querySelectorAll('input[data-domain]:checked')].map(x=>x.dataset.domain)}}
+function restoreTaskDraft(){
+ try{
+  const raw=localStorage.getItem(taskDraftKey);if(!raw)return;
+  const data=JSON.parse(raw);
+  if(!data||data.schema!=='promptvn.task-context.v1'||typeof data.description!=='string'||data.description.length>600||!data.scope||typeof data.scope!=='object'||!Array.isArray(data.domains))throw Error('INVALID_DRAFT');
+  const selects=[...scopeBox.querySelectorAll('select[data-scope]')],checkboxes=[...domainBox.querySelectorAll('input[data-domain]')];
+  if(selects.some(x=>!['yes','no','unknown'].includes(data.scope[x.dataset.scope]))||data.domains.some(x=>!checkboxes.some(c=>c.dataset.domain===x)))throw Error('INVALID_DRAFT');
+  task.value=data.description;selects.forEach(x=>x.value=data.scope[x.dataset.scope]);checkboxes.forEach(x=>x.checked=data.domains.includes(x.dataset.domain));
+  draftStatus.textContent='Локальный черновик восстановлен';
+ }catch{draftStatus.textContent='Локальный черновик повреждён или недоступен; ввод не изменён'}
+}
+saveDraft.addEventListener('click',()=>{try{localStorage.setItem(taskDraftKey,JSON.stringify(taskDraftSnapshot()));draftStatus.textContent='Сохранено только в этом браузере'}catch{draftStatus.textContent='Локальное сохранение недоступно'}});
+exportDraft.addEventListener('click',()=>{const snapshot=taskDraftSnapshot();if(snapshot.description.length>600){draftStatus.textContent='Контекст слишком длинный';return}saveText(JSON.stringify(snapshot,null,2),'promptvn-task-context.json','application/json;charset=utf-8');draftStatus.textContent='Контекст экспортирован локально; не отправлен на сервер'});
+importDraft.addEventListener('click',()=>importFile.click());
+importFile.addEventListener('change',async()=>{
+ const file=importFile.files&&importFile.files[0];importFile.value='';if(!file)return;
+ try{
+  if(file.size>16384)throw Error('TOO_LARGE');
+  const data=JSON.parse(await file.text());
+  const selects=[...scopeBox.querySelectorAll('select[data-scope]')],checkboxes=[...domainBox.querySelectorAll('input[data-domain]')];
+  if(!data||data.schema!=='promptvn.task-context.v1'||typeof data.description!=='string'||data.description.length>600||!data.scope||typeof data.scope!=='object'||Array.isArray(data.scope)||!Array.isArray(data.domains)||data.domains.some(x=>typeof x!=='string')||selects.some(x=>!['yes','no','unknown'].includes(data.scope[x.dataset.scope]))||data.domains.some(x=>!checkboxes.some(c=>c.dataset.domain===x)))throw Error('INVALID_CONTEXT');
+  task.value=data.description;selects.forEach(x=>x.value=data.scope[x.dataset.scope]);checkboxes.forEach(x=>x.checked=data.domains.includes(x.dataset.domain));
+  draftStatus.textContent='Контекст импортирован только в текущую форму; для сохранения нажмите «Сохранить ввод локально»';
+ }catch{draftStatus.textContent='Импорт отклонён: неверный JSON или схема; текущий ввод сохранён без изменений'}
+});
+clearDraft.addEventListener('click',()=>{try{localStorage.removeItem(taskDraftKey)}catch{}task.value='';scopeBox.querySelectorAll('select[data-scope]').forEach(x=>x.value='unknown');domainBox.querySelectorAll('input[data-domain]').forEach(x=>x.checked=false);draftStatus.textContent='Локальный ввод очищен'});
+draftControls.append(saveDraft,exportDraft,importDraft,importFile,clearDraft,draftStatus);
+const explanation=document.createElement('pre');explanation.id='contextExplanation';explanation.className='note';explanation.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto';
+editor.append(editorHeading,taskLabel,task,scopeBox,domainBox,draftControls,explain,explanation);document.querySelector('aside.right').append(editor);restoreTaskDraft();
+const applyLabels=()=>{heading.textContent=T('Экспорт процессов','Process export');help.textContent=T('Выберите процессы в списке ниже. Схема остаётся чистой; выбор не влияет на маршруты.','Select processes below. Diagram stays clean; selection does not affect routes.');chosen.textContent=T('Скачать выбранные MD','Download selected MD');copySelected.textContent=T('Копировать выбранные MD','Copy selected MD');all.textContent=T('Скачать все MD','Download all MD');clear.textContent=T('Очистить выбор','Clear selection');editorHeading.textContent=T('Пояснение по вашей задаче','Guidance for your task');taskLabel.textContent=T('Что вы хотите сделать?','What do you want to build?');explain.textContent=T('Показать маршрут','Explain route');};
 // Keep existing translation engine; localize nodes after its synchronous render.
 $('language')?.addEventListener('change',()=>{queueMicrotask(()=>{localizeNodes();applyLabels();if(nodes.some(n=>n.el.classList.contains('active'))){} })});
 const priorSelect=selectNode;selectNode=function(id){priorSelect(id);queueMicrotask(()=>{const n=nodes.find(x=>x.id===id);if(n)$('detailTitle').textContent=localizedNode(n).name})};
@@ -310,4 +363,350 @@ importInput.onchange=async()=>{
 };
 
 })();
-</script></body></html>
+</script><script>(function(){const button=document.getElementById('skill-info-toggle');const panel=document.getElementById('skill-info-panel');if(!button||!panel)return;button.addEventListener('click',function(){const expanded=button.getAttribute('aria-expanded')==='true';button.setAttribute('aria-expanded',String(!expanded));panel.hidden=expanded;});})();</script><script type="module">
+import {projectTimeline} from './engineering-timeline.mjs';
+(function(){
+const input=document.getElementById('timeline-import'),status=document.getElementById('timeline-status'),list=document.getElementById('timeline-items'),clear=document.getElementById('timeline-clear');
+if(!input||!status||!list||!clear)return;
+const states=new Set(['PLANNED','READY','IN_PROGRESS','BLOCKED','VERIFIED','SKIPPED']),tests=new Set(['PASS','FAIL','NOT_RUN']);
+function reset(){list.replaceChildren();status.textContent='Нет загруженных данных. Состояния не предполагаются.';input.value='';}
+function validate(data){
+ if(!data||data.schema!=='promptvn.progress.v0.1'||!data.source||data.source.checkpoint!=='STUDIO/ENGINEERING_CHECKPOINT_01.md'||!Array.isArray(data.slots)||data.slots.length>100||!Number.isFinite(Date.parse(data.observed_at)))throw Error('Некорректная схема или источник');
+ const seen=new Set();
+ for(const item of data.slots){
+  if(!item||typeof item.id!=='string'||! /^[A-Za-z0-9_-]{1,64}$/.test(item.id)||seen.has(item.id)||!states.has(item.state)||!tests.has(item.tests)||!Number.isFinite(Date.parse(item.planned_at))||!Array.isArray(item.evidence)||item.evidence.length>50||item.evidence.some(x=>typeof x!=='string'||!/^https:\/\//.test(x)))throw Error('Некорректный этап или доказательство');
+  seen.add(item.id);
+  if(item.state==='VERIFIED'&&(item.tests!=='PASS'||!item.evidence.length))throw Error('VERIFIED без PASS и ссылки на доказательство');
+ }
+ return projectTimeline(data).json;
+}
+input.addEventListener('change',async function(){
+ const file=input.files&&input.files[0];if(!file)return;
+ list.replaceChildren();
+ try{
+  if(file.size>200000)throw Error('Файл больше 200 КБ');
+  const data=validate(JSON.parse(await file.text()));
+  const fragment=document.createDocumentFragment();
+  for(const item of data.slots){
+   const li=document.createElement('li');li.style.marginBottom='7px';
+   const label=document.createElement('span');label.textContent=item.planned_at+' · '+String(item.specialty||'')+' · '+String(item.objective||'')+' — заявлено: '+item.state+' / '+item.tests+' (не проверено)';li.appendChild(label);
+   if(item.recovery){
+    const r=item.recovery,details=document.createElement('details'),summary=document.createElement('summary');
+    summary.textContent='ALBR · '+r.severity+' / '+r.category+' / '+r.status+' (заявлено)';
+    details.appendChild(summary);
+    const fields=[['Блокер',r.blocker_id],['Попытки восстановления',r.recovery_attempts+'/2'],
+      ['Условие возврата',r.resume_condition],['Решение владельца',r.owner_action??'Не указано'],
+      ['Независимая задача',r.next_independent_task??'Не указана']];
+    for(const [label,value] of fields){const line=document.createElement('p');line.textContent=label+': '+value;details.appendChild(line)}
+    const note=document.createElement('p');note.textContent='Только сведения из импорта. Не подтверждает доступ, снятие блокера или исполнение задачи.';details.appendChild(note);
+    li.appendChild(details);
+   }
+   if(item.evidence.length){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Ссылки на доказательства ('+item.evidence.length+')';details.appendChild(summary);for(const url of item.evidence){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=url;a.style.display='block';details.appendChild(a)}li.appendChild(details)}
+   fragment.appendChild(li);
+  }
+  list.replaceChildren(fragment);status.textContent='Импортировано '+data.slots.length+' этапов. Все статусы заявлены файлом и НЕ ВЕРИФИЦИРОВАНЫ. Источник заявлен: '+data.source.checkpoint+'; ревизия: '+String(data.source.revision||'UNKNOWN')+'. Подлинность не проверена.';
+ }catch(err){reset();status.textContent='Импорт отклонён: '+err.message}
+});
+clear.addEventListener('click',reset);
+})();</script><script type="module">
+import {buildProjectPlan} from './project-plan.mjs';
+document.addEventListener('promptvn:plan-request',event=>{
+ const output=document.getElementById('contextExplanation');
+ if(!output)return;
+ const result=buildProjectPlan(event.detail);
+ if(!result.ok){output.textContent='План не сформирован: '+result.code+(result.missing?.length?' · Не определены: '+result.missing.join(', '):'');return}
+ const lines=['Маршрут: '+result.route.level,'Основания: '+result.route.reasons.join(', '),'Согласование владельца: '+(result.route.requiresOwnerApproval?'ТРЕБУЕТСЯ':'по заявленному объёму не требуется'),'Режим: '+result.mode,'','План этапов:'];
+ for(const stage of result.stages)lines.push(stage.id+' · '+stage.title+' (после: '+(stage.dependsOn.join(', ')||'—')+')');
+ lines.push('','Рекомендованные скиллы:');
+ for(const skill of result.skills)lines.push('• '+skill.title+' — '+skill.path);
+ if(!result.skills.length)lines.push('Нет соответствий; требуется ручной подбор.');
+ lines.push('',result.warning);
+ output.textContent=lines.join('\\n');
+ document.dispatchEvent(new CustomEvent('promptvn:plan-ready',{detail:result}));
+ const selected=new Set(result.stages.map(x=>x.id));
+ for(const node of document.querySelectorAll('#canvas .node[data-id]'))node.classList.toggle('active',selected.has(node.dataset.id));
+});
+import {createEditor} from './graph-editor.mjs';
+import {compareRoutes} from './route-diff.mjs';
+import {assessGraphReadiness} from './graph-readiness.mjs';
+import {classifyRoute} from './deterministic-router.mjs';
+const byId=id=>document.getElementById(id),status=byId('graph-status'),list=byId('graph-edge-list');
+const ids=[...document.querySelectorAll('#canvas .node[data-id]')].map(n=>n.dataset.id);
+const nodes=ids.map(id=>{const el=document.querySelector('#canvas .node[data-id="'+id+'"]');return {id,x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0}});
+let editor=createEditor({schema:'promptvn.graph-draft.v1',nodes,edges:[]});
+// A generated plan is an editable graph DRAFT, not gate approval or execution.
+document.addEventListener('promptvn:plan-ready',event=>{
+ const plan=event.detail;
+ if(!plan?.ok||!Array.isArray(plan.stages))return;
+ const graph=editor.snapshot(),available=new Set(graph.nodes.map(n=>n.id));
+ if(plan.stages.some(stage=>!available.has(stage.id))){show('План построен, но граф не обновлён: отсутствуют узлы');return}
+ const edges=[];let index=0;
+ for(const stage of plan.stages)for(const source of stage.dependsOn){if(!available.has(source)){show('План отклонён: отсутствует источник '+source);return}edges.push({id:'PLAN_'+index++,source,target:stage.id})}
+ const result=editor.importJSON(JSON.stringify({...graph,edges}));
+ show(result.ok?'План перенесён в редактируемый граф: '+plan.route.level+'; доступна «Отмена» и сохранение':'План отклонён редактором: '+result.code);
+});
+let baseline=null;
+byId('route-baseline').addEventListener('click',()=>{baseline=editor.snapshot();byId('route-result').textContent='Базовый маршрут зафиксирован: '+baseline.nodes.length+' узлов, '+baseline.edges.length+' связей.'});
+byId('route-compare').addEventListener('click',()=>{if(!baseline){byId('route-result').textContent='Сначала зафиксируйте базовый маршрут.';return}const diff=compareRoutes(baseline,editor.snapshot());byId('route-result').textContent=diff.ok?JSON.stringify(diff,null,2):'Сравнение отклонено: '+diff.code});
+// Side-effect-free what-if: pasted candidate is never imported into the active editor.
+byId('route-compare-candidate').addEventListener('click',()=>{
+ const output=byId('route-result');
+ if(!baseline){output.textContent='Сначала зафиксируйте базовый маршрут.';return}
+ const raw=byId('route-candidate-json').value;
+ if(!raw.trim()||raw.length>200000){output.textContent='Альтернативный JSON пуст или превышает 200 КБ.';return}
+ let candidate;
+ try{candidate=JSON.parse(raw)}catch{output.textContent='Альтернативный JSON некорректен; рабочий граф не изменён.';return}
+ const diff=compareRoutes(baseline,candidate);
+ output.textContent=diff.ok?JSON.stringify({...diff,execution:'NOT_EXECUTED',candidateSource:'USER_SUPPLIED_JSON'},null,2):'Альтернативный граф отклонён: '+diff.code+'; рабочий граф не изменён.';
+});
+
+const overlay=document.createElementNS('http://www.w3.org/2000/svg','svg');
+overlay.setAttribute('aria-label','Связи локального черновика');
+overlay.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+document.getElementById('canvas').appendChild(overlay);
+function drawDraft(){
+ overlay.replaceChildren();
+ const canvas=document.getElementById('canvas');
+ const width=canvas.scrollWidth,height=canvas.scrollHeight;
+ overlay.setAttribute('viewBox','0 0 '+width+' '+height);
+ overlay.setAttribute('width',String(width));overlay.setAttribute('height',String(height));
+ overlay.style.width=width+'px';overlay.style.height=height+'px';
+ const graph=editor.snapshot();
+ for(const edge of graph.edges){
+  const from=document.querySelector('#canvas .node[data-id="'+edge.source+'"]');
+  const to=document.querySelector('#canvas .node[data-id="'+edge.target+'"]');
+  if(!from||!to)continue;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  const sx=from.offsetLeft+from.offsetWidth,sy=from.offsetTop+from.offsetHeight/2;
+  const ex=to.offsetLeft,ey=to.offsetTop+to.offsetHeight/2;
+  const dx=Math.max(36,Math.abs(ex-sx)/2);
+  path.setAttribute('d','M '+sx+' '+sy+' C '+(sx+dx)+' '+sy+', '+(ex-dx)+' '+ey+', '+ex+' '+ey);
+  path.setAttribute('fill','none');path.setAttribute('stroke','#f5b544');path.setAttribute('stroke-width','3');path.setAttribute('stroke-dasharray','5 4');
+  overlay.appendChild(path);
+ }
+}
+// Reorder the local draft using the existing DAG-aware editor operation.
+// A rejected order leaves graph/history unchanged; no canonical route is executed.
+const orderSelect=byId('graph-order-node');
+function syncOrderOptions(){
+ const selected=orderSelect.value,ordered=editor.snapshot().nodes.map(n=>n.id);
+ orderSelect.replaceChildren();
+ for(const id of ordered){const option=document.createElement('option');option.value=id;option.textContent=id;orderSelect.appendChild(option)}
+ if(ordered.includes(selected))orderSelect.value=selected;
+}
+function shiftOrder(delta){
+ const ids=editor.snapshot().nodes.map(n=>n.id),index=ids.indexOf(orderSelect.value),next=index+delta;
+ if(index<0||next<0||next>=ids.length){show('Порядок не изменён: граница списка');return}
+ [ids[index],ids[next]]=[ids[next],ids[index]];
+ const result=editor.apply({type:'reorder',ids});
+ show(result.ok?'Порядок узлов изменён':'Порядок отклонён: '+result.code);
+}
+byId('graph-order-up').addEventListener('click',()=>shiftOrder(-1));
+byId('graph-order-down').addEventListener('click',()=>shiftOrder(1));
+for(const name of ['graph-from','graph-to']){const select=byId(name);for(const id of ids){const option=document.createElement('option');option.value=id;option.textContent=id;select.appendChild(option)}}
+// Explicit pick mode: existing node detail click still works; no graph mutation until Connect.
+let pickStep=0;
+const pickButton=byId('graph-pick-nodes');
+function setPickMode(active){pickStep=active?1:0;pickButton.setAttribute('aria-pressed',String(active));pickButton.textContent=active?'Отменить выбор узлов':'Выбрать 2 узла на схеме'}
+pickButton.addEventListener('click',()=>{setPickMode(!pickStep);show(pickStep?'Нажмите исходный узел на схеме':'Выбор узлов отменён')});
+document.getElementById('canvas').addEventListener('click',event=>{
+ if(!pickStep)return;
+ const target=event.target instanceof Element?event.target.closest('.node[data-id]'):null;
+ if(!target||!document.getElementById('canvas').contains(target))return;
+ const id=target.dataset.id;
+ if(!ids.includes(id))return;
+ if(pickStep===1){byId('graph-from').value=id;pickStep=2;show('Источник '+id+' выбран; нажмите целевой узел')}
+ else {byId('graph-to').value=id;setPickMode(false);show('Выбрано '+byId('graph-from').value+' → '+id+'; нажмите «Соединить» для проверки DAG')}
+});
+function show(message){syncOrderOptions();drawDraft();list.replaceChildren();for(const edge of editor.snapshot().edges){const li=document.createElement('li');li.textContent=edge.source+' → '+edge.target+' ';const remove=document.createElement('button');remove.type='button';remove.textContent='Удалить';remove.setAttribute('aria-label','Удалить связь '+edge.id);remove.addEventListener('click',()=>apply({type:'disconnect',id:edge.id}));li.appendChild(remove);list.appendChild(li)}status.textContent=message+' · Связей: '+editor.snapshot().edges.length+' · оранжевые линии — локальный черновик'}
+function apply(op){const result=editor.apply(op);show(result.ok?'Изменение применено':'Отклонено: '+result.code)}
+// Explicit synthetic route for exercising preflight, never a canonical execution route.
+byId('graph-example-route').addEventListener('click',()=>{
+ const route=['S0','G1','G2','G3','G4','G5','S11'];
+ const draft=editor.snapshot();
+ if(route.some(id=>!draft.nodes.some(n=>n.id===id))){show('Пример недоступен: отсутствуют узлы S0/G1–G5/S11');return}
+ const next={...draft,edges:route.slice(1).map((target,i)=>({id:'EXAMPLE_'+i,source:route[i],target}))};
+ const result=editor.importJSON(JSON.stringify(next));
+ show(result.ok?'Загружен СИНТЕТИЧЕСКИЙ пример; прежний черновик доступен через «Отмена»':'Пример отклонён: '+result.code);
+});
+byId('graph-clear-current').addEventListener('click',()=>{
+ const draft=editor.snapshot();
+ if(!draft.edges.length){show('Текущие связи уже пусты');return}
+ const result=editor.importJSON(JSON.stringify({...draft,edges:[]}));
+ show(result.ok?'Текущие связи очищены; «Отмена» восстановит их; сохранённый черновик не изменён':'Очистка отклонена: '+result.code);
+});
+byId('graph-connect').addEventListener('click',()=>{const edges=editor.snapshot().edges;let i=1;while(edges.some(e=>e.id==='L'+i))i++;apply({type:'connect',id:'L'+i,source:byId('graph-from').value,target:byId('graph-to').value})});
+for(const action of ['undo','redo'])byId('graph-'+action).addEventListener('click',()=>{const result=editor[action]();show(result.ok?'Выполнено: '+action:'Отклонено: '+result.code)});
+const key='promptvn.graph-draft.v1';
+// The template deliberately contains no approval, authority or evidence; it never grants execution.
+byId('graph-evidence-template').addEventListener('click',()=>{
+ const field=byId('graph-evidence');
+ if(field.value.trim()&&!confirm('Заменить введённые доказательства пустым шаблоном?'))return;
+ field.value=JSON.stringify(Object.fromEntries(['G1','G2','G3','G4','G5'].map(g=>[g,{approved:false,authority:'',evidence_url:''}])),null,2);
+ show('Создан НЕУТВЕРЖДЁННЫЙ шаблон G1–G5; ни одно согласование не выдано');
+});
+const routeFlagNames=['newProduct','architectureChange','dataChange','securityImpact','costRisk','multiAgent','feature','multiFile','integration','irreversible'];
+const routeFlags=byId('route-flags');
+for(const flag of routeFlagNames){const label=document.createElement('label');label.textContent=flag+' ';const select=document.createElement('select');select.dataset.routeFlag=flag;select.setAttribute('aria-label',flag);for(const [value,name] of [['','Неизвестно'],['true','Да'],['false','Нет']]){const option=document.createElement('option');option.value=value;option.textContent=name;select.append(option)}label.append(select);routeFlags.append(label)}
+byId('route-assess').addEventListener('click',()=>{
+ const task={};for(const select of routeFlags.querySelectorAll('select'))if(select.value)task[select.dataset.routeFlag]=select.value==='true';
+ const route=classifyRoute(task);let evidence={};try{const raw=byId('graph-evidence').value.trim();evidence=raw?JSON.parse(raw):{}}catch{byId('route-assessment').textContent='BLOCKED: INVALID_EVIDENCE_JSON · выполнение запрещено';return}
+ const gate=assessGraphReadiness(editor.snapshot(),evidence);
+ byId('route-assessment').textContent=JSON.stringify({route,gate,execution:'NOT_EXECUTED',evidenceVerified:false,decision:route.ok&&gate.ready?'SIMULATION_ONLY':'BLOCKED'},null,2);
+});
+// Route assessment becomes available only after its module and handlers are initialized.
+byId('route-assess').disabled=false;
+byId('graph-preflight').addEventListener('click',()=>{
+ let evidence={};const raw=byId('graph-evidence').value.trim();
+ if(raw){try{evidence=JSON.parse(raw)}catch{show('Предпроверка отклонена: INVALID_EVIDENCE_JSON');return}}
+ const result=assessGraphReadiness(editor.snapshot(),evidence);
+ show('Предпроверка: '+result.code+(result.missing.length?' · отсутствуют: '+result.missing.join(', '):'')+' · данные введены пользователем и НЕ ВЕРИФИЦИРОВАНЫ; разрешение на исполнение НЕ предоставлено');
+});
+// Optimistic local-draft guard: storage events are advisory; compare actual storage on every write.
+let graphStoredBaseline=null;
+function graphWriteSafely(){
+ const current=localStorage.getItem(key);
+ if(current!==graphStoredBaseline){show('КОНФЛИКТ: черновик изменён в другой вкладке. Скачайте текущий граф JSON, затем загрузите свежую версию. Перезапись заблокирована.');return false}
+ const next=editor.exportJSON();
+ localStorage.setItem(key,next);
+ graphStoredBaseline=next;
+ return true;
+}
+window.addEventListener('storage',event=>{
+ if(event.key===key&&event.newValue!==graphStoredBaseline)
+  show('КОНФЛИКТ: другая вкладка изменила сохранённый граф. Экспортируйте свою версию перед загрузкой.');
+});
+byId('graph-save').addEventListener('click',()=>{try{if(graphWriteSafely())show('Сохранено в браузере')}catch(err){show('Сохранение недоступно: '+err.message)}});
+byId('graph-reload').addEventListener('click',()=>{try{const data=localStorage.getItem(key);if(!data)throw Error('Нет сохранённого черновика');const result=editor.importJSON(data);if(result.ok)graphStoredBaseline=data;show(result.ok?'Черновик восстановлен':'Импорт отклонён: '+result.code)}catch(err){show('Загрузка недоступна: '+err.message)}});
+byId('graph-clear-saved').addEventListener('click',()=>{try{if(localStorage.getItem(key)!==graphStoredBaseline){show('КОНФЛИКТ: удаление чужой версии заблокировано');return}localStorage.removeItem(key);graphStoredBaseline=null;show('Сохранённый черновик удалён; текущий граф не изменён')}catch(err){show('Удаление недоступно: '+err.message)}});
+// Export the selected block with its incident edges as a read-only, non-importable fragment.
+const blockSelect=byId('graph-block-id');
+for(const id of ids){const option=document.createElement('option');option.value=id;option.textContent=id;blockSelect.appendChild(option)}
+byId('graph-export-block').addEventListener('click',()=>{
+ const id=blockSelect.value,graph=editor.snapshot(),node=graph.nodes.find(n=>n.id===id);
+ if(!node){show('Блок не найден');return}
+ const fragment={schema:'promptvn.graph-block.v1',node,edges:graph.edges.filter(e=>e.source===id||e.target===id)};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(fragment,null,2)],{type:'application/json'}));
+ const a=document.createElement('a');a.href=url;a.download='promptvn-block-'+id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ show('Экспортирован блок '+id+' (только просмотр, не полный граф)');
+});
+byId('graph-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([editor.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-graph-draft.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+byId('graph-import').addEventListener('change',async e=>{const input=e.target,file=input.files?.[0];if(!file)return;try{if(file.size>200000){show('Файл больше 200 КБ');return}const result=editor.importJSON(await file.text());if(!result.ok){show('Импорт отклонён: '+result.code);return}try{if(graphWriteSafely())show('Черновик импортирован и сохранён локально')}catch(err){show('Черновик импортирован, но сохранение недоступно: '+err.message)}}catch(err){show('Ошибка чтения: '+err.message)}finally{input.value=''}});
+// Restore only validated local drafts on page reload; malformed storage is never applied.
+try {
+ const saved=localStorage.getItem(key);
+ graphStoredBaseline=saved;
+ if(saved){
+  const result=editor.importJSON(saved);
+  show(result.ok?'Сохранённый локальный черновик восстановлен после перезагрузки':'Сохранённый черновик отклонён: '+result.code+'; текущий граф не изменён');
+ } else show('Локальный редактор готов; сохранённого черновика нет');
+} catch(err){show('Автовосстановление недоступно: '+err.message+'; текущий граф не изменён')}
+</script><script type="module">
+import {createGapRegister} from './gap-register.mjs';
+const get=id=>document.getElementById(id), status=get('gap-status'), items=get('gap-items');
+const register=createGapRegister();let sequence=0;
+const key='promptvn.gap-register.v1';
+function persistGap(){try{localStorage.setItem(key,register.exportJSON());return true}catch(err){return false}}
+const owner=()=>get('gap-owner').value.trim(), reason=()=>get('gap-reason').value.trim(), provenance=()=>get('gap-source').value.trim();
+function render(message){items.replaceChildren();for(const item of register.snapshot().items){const li=document.createElement('li');const title=document.createElement('span');title.textContent=item.id+' · '+item.summary+' · '+item.status+' · история: '+item.history.length;li.appendChild(title);for(const state of ['GAP','BLOCKER','RESOLVED','UNKNOWN']){if(state===item.status)continue;const button=document.createElement('button');button.type='button';button.textContent='→ '+state;button.addEventListener('click',()=>{const result=register.apply({type:'transition',id:item.id,status:state,owner:owner(),reason:reason(),provenance:provenance(),at:new Date().toISOString()});render(result.ok?(persistGap()?'Изменение записано и сохранено локально':'Изменение записано, но локальное сохранение недоступно'):'Отклонено: '+result.code)});li.appendChild(button)}items.appendChild(li)}status.textContent=message+' · записей: '+register.snapshot().items.length+' · источники НЕ ВЕРИФИЦИРОВАНЫ'}
+get('gap-add').addEventListener('click',()=>{const id='U'+Date.now()+'_'+(++sequence);const result=register.apply({type:'create',id,summary:get('gap-summary').value.trim(),owner:owner(),reason:reason(),provenance:provenance(),at:new Date().toISOString()});render(result.ok?(persistGap()?'Создана и сохранена неопределённость UNKNOWN':'UNKNOWN создана, но локальное сохранение недоступно'):'Отклонено: '+result.code)});
+get('gap-save').addEventListener('click',()=>{try{localStorage.setItem(key,register.exportJSON());render('Сохранено в этом браузере')}catch(e){render('Ошибка сохранения: '+e.message)}});
+get('gap-load').addEventListener('click',()=>{try{const saved=localStorage.getItem(key);if(!saved)throw Error('Нет сохранённых данных');const result=register.importJSON(saved);render(result.ok?'Загружено':'Отклонено: '+result.code)}catch(e){render('Ошибка загрузки: '+e.message)}});
+get('gap-export').addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([register.exportJSON()],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='promptvn-gap-register.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+get('gap-import').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>200000){render('Файл превышает 200 КБ');return}try{const result=register.importJSON(await file.text());render(result.ok?(persistGap()?'Импорт выполнен и сохранён локально':'Импорт выполнен, но локальное сохранение недоступно'):'Отклонено: '+result.code)}catch(err){render('Ошибка импорта: '+err.message)}});
+// Restore only validated local GAP data on page load; never grant authority or auto-classify UNKNOWN.
+try {
+ const saved=localStorage.getItem(key);
+ if(saved){const result=register.importJSON(saved);render(result.ok?'Сохранённый GAP Register восстановлен после перезагрузки':'Сохранённый GAP Register отклонён: '+result.code+'; реестр не изменён')}
+ else render('Локальный GAP Register готов');
+} catch(err){render('Автовосстановление GAP недоступно: '+err.message+'; реестр не изменён')}
+</script>
+<section id="operation-preview-panel" aria-label="Предпросмотр возможностей" style="margin:12px 18px;padding:14px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff">
+<h3>Предпросмотр операции · без выполнения</h3><label for="operation-preview-select">Операция</label>
+<select id="operation-preview-select"></select><button type="button" id="operation-preview-run">Проверить без выполнения</button>
+<pre id="operation-preview-result" role="status" aria-live="polite" style="white-space:pre-wrap;overflow-wrap:anywhere">Только локальная диагностика. Внешние действия не выполняются.</pre>
+</section>
+<script type="module">
+import {discoverCapabilities} from './execution-adapter.mjs';
+import {previewOperation} from './execution-preview.mjs';
+const select=document.getElementById('operation-preview-select');
+for(const op of discoverCapabilities().operations){const option=document.createElement('option');option.value=op.id;option.textContent=op.id;select.appendChild(option)}
+document.getElementById('operation-preview-run').addEventListener('click',()=>{
+ const result=previewOperation({operation:select.value});
+ document.getElementById('operation-preview-result').textContent=JSON.stringify(result,null,2);
+});
+</script>
+<section id="aci-report-panel" aria-label="ACI — импорт отчёта" style="margin:12px 18px;padding:14px;border:1px solid #52658a;border-radius:12px;background:#172237;color:#e7edff;overflow-wrap:anywhere">
+<h3>ACI · Когнитивный контур</h3>
+<p>Локальный просмотр JSON-отчёта Python ACI preflight. Импорт не проверяет подлинность файла, не запускает методы и не меняет граф, полномочия или проект. NOT_VERIFIED / NOT_GRANTED.</p>
+<label for="aci-report-import">Отчёт ACI (JSON, до 8 МиБ)</label>
+<input type="file" id="aci-report-import" accept=".json,application/json">
+<button type="button" id="aci-report-clear">Очистить просмотр</button>
+<p id="aci-report-status" role="status" aria-live="polite">Отчёт не загружен · NOT_RUN</p>
+<div id="aci-methods" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px"></div>
+<ul id="aci-requirements"></ul>
+<h4>Архитектура ACI · справочное представление</h4>
+<p>OWNER → Intent / Autonomy → ACI → IMR → существующий CORE / G1–G5 / MAESTRO → EVE → обратная связь. Next Cycle / ALBR — действующий инженерный контур, не второй исполнитель.</p>
+<p>Исходная ревизия описания: <code id="aci-architecture-source"></code>. Статусы ниже относятся только к импортированному отчёту; не являются результатом CI.</p>
+<div id="aci-architecture" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px"></div>
+<div id="aci-node-detail" role="status" aria-live="polite" style="padding:12px;margin:10px 0;border:1px solid #52658a;border-radius:8px"></div>
+<h4>MPE · P0–P5</h4>
+<div id="aci-prompt-stages" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+</section>
+<script type="module">
+import {projectACIReport, projectACIArchitecture, MAX_REPORT_BYTES} from './aci-report-view.mjs';
+(()=>{
+ const input=document.getElementById('aci-report-import'), status=document.getElementById('aci-report-status');
+ const methods=document.getElementById('aci-methods'), requirements=document.getElementById('aci-requirements');
+ let generation=0,selectedMethod='IAE';
+ const architecture=document.getElementById('aci-architecture'),detail=document.getElementById('aci-node-detail');
+ let current=projectACIArchitecture();
+ function choose(method){
+  const n=current.nodes.find(x=>x.method===method);if(!n)return;
+  selectedMethod=method;
+  for(const b of architecture.querySelectorAll('button[data-aci-method]'))b.setAttribute('aria-pressed',String(b.dataset.aciMethod===method));
+  detail.replaceChildren();
+  const title=document.createElement('strong');title.textContent=n.method+' — '+n.title;detail.append(title);
+  for(const text of [n.group+' · требования '+n.requirements,n.rule,n.status+' · '+n.authority+' / '+n.acceptance]){
+   const p=document.createElement('p');p.textContent=text;detail.append(p);
+  }
+  const a=document.createElement('a');a.href='https://github.com/Vutovk31/PromtVN/blob/'+current.sourceRevision+'/'+n.source;
+  a.target='_blank';a.rel='noopener noreferrer';a.textContent='Источник правил (зафиксированная ревизия)';detail.append(a);
+ }
+ function drawArchitecture(report=null){
+  current=projectACIArchitecture(report);architecture.replaceChildren();
+  document.getElementById('aci-architecture-source').textContent=current.sourceRevision;
+  for(const group of current.groups){
+   const area=document.createElement('section');area.style.cssText='border:1px solid #52658a;border-radius:8px;padding:8px';
+   const h=document.createElement('h4');h.textContent=group;area.append(h);
+   for(const node of current.nodes.filter(n=>n.group===group)){
+    const b=document.createElement('button');b.type='button';b.dataset.aciMethod=node.method;
+    b.style.cssText='display:block;width:100%;min-height:44px;margin:4px 0;text-align:left;white-space:normal';
+    b.textContent=node.method+' · '+node.status;b.addEventListener('click',()=>choose(node.method));area.append(b);
+   }
+   architecture.append(area);
+  }
+  const stages=document.getElementById('aci-prompt-stages');stages.replaceChildren();
+  for(const [id,label] of current.stages){const s=document.createElement('span');s.style.cssText='padding:7px;border:1px solid #52658a;border-radius:6px';s.textContent=id+' · '+label;stages.append(s);}
+  choose(selectedMethod);
+ }
+ function reset(message){methods.replaceChildren();requirements.replaceChildren();status.textContent=message;drawArchitecture();}
+ function render(result){
+  if(!result.ok){reset('Отклонено: '+result.code+' · NOT_VERIFIED');return;}
+  reset('IMPORTED_UNVERIFIED · evidence заявлено: '+result.evidence+' · NOT_GRANTED / NOT_VERIFIED');
+  drawArchitecture(result);
+  for(const row of result.methods){const el=document.createElement('div');el.style.cssText='padding:8px;border:1px solid #52658a;border-radius:8px';el.textContent=row.method+' · '+row.status;methods.append(el);}
+  for(const row of result.requirements){const el=document.createElement('li');el.textContent=row.id+' · '+(row.mandatory?'MANDATORY':'OPTIONAL')+' · заявлено: '+row.observed+' · review: '+row.review;requirements.append(el);}
+ }
+ input.addEventListener('change',async()=>{
+  const token=++generation,file=input.files?.[0];input.value='';reset('Отчёт не загружен');
+  if(!file)return;
+  if(file.size>MAX_REPORT_BYTES){reset('Отклонено: INVALID_SIZE');return;}
+  try{const text=await file.text();if(token===generation)render(projectACIReport(text));}
+  catch{if(token===generation)reset('Отклонено: INVALID_FILE');}
+ });
+ document.getElementById('aci-report-clear').addEventListener('click',()=>{generation++;input.value='';reset('Отчёт не загружен · NOT_RUN');});
+ reset('Отчёт не загружен · NOT_RUN');
+})();
+</script>
+</body></html>
