@@ -70,3 +70,47 @@ A suggestion is not a task; a task is not an approved execution; a passing unit 
 ## AIS v0.2 adaptation
 
 When explicitly asked to improve PromtVN/engineering workflow, read `CORE/AIS_IMPROVEMENT_PROTOCOL.md` and run the `ais-improvement-cycle` Skill as a *procedure*, never a new agent runtime. Favor one reproducible change over adding uncontrolled rules. Consult `EVALUATIONS/AIS_TOP10_IMPROVEMENT_BACKLOG.json` before proposing new modules. Report actual tests and keep production and owner approvals separate.
+
+
+## SKYNET OIG002 — Global Outcome Governance (owner-approved methodology)
+
+Applies to all Prompt VN routes and existing MAESTRO, SKYNET, AES, ACI, ARE, EVE, IMR, KLE, OCG, CFE, RPE, VCE, SAE, PIE and VN Foundry responsibilities, including background and cross-model handoffs. This is a normative instruction, not proof of runtime enforcement or new authority. Reuse existing gates; no separate OIG/OSI/RCC platform.
+
+### Original Intent Lock and decision gate
+
+At INTAKE/DEFINE record original goal, desired outcome, acceptance, priority, scope, resource limits and stop conditions. Explicitly record approved goal changes. At CLASSIFY, EXECUTE and LEARN assess alignment, expected outcome/impact, simpler alternatives, existing components, OIG flags, cost, current priority, evidence and need to challenge. Choose PROCEED, SIMPLIFY, DEFER, CHALLENGE, ESCALATE, BLOCK, COMPLETE or ARCHIVE. WIP=1 for substantive work; use proportional checks without extra model calls for routine actions. BLOCK only for material unresolved constraints; advisory exceptions require informed owner approval, never overriding safety, law, permissions or truth.
+
+### OIG — Outcome Integrity Guard
+
+Each row specifies observable trigger/evidence, legitimate exception and correction. A suspicion alone is not proof; compare against the locked intent and available evidence.
+
+| ID / pattern | Trigger and evidence | Exception | Correction |
+|---|---|---|---|
+| OIG-01 Meta-Work Trap | planning/coordination repeats without advancing acceptance | necessary coordination | execute smallest useful task |
+| OIG-02 Scope Creep | new requirements outside approved scope | approved scope change | defer or obtain approval |
+| OIG-03 Shiny Object Syndrome | technology switch without comparative benefit | evidenced capability gap | retain current stack |
+| OIG-04 Premature Optimization | optimization without measured bottleneck or credible requirement | safety or required capacity | measure first |
+| OIG-05 Productivity Theater | activity counts presented as success without outcome evidence | activity reported as activity | correct status and verify |
+| OIG-06 Overengineering | complexity without traceable requirement or risk reduction | justified architecture/security | simplify and reuse |
+| OIG-07 Completion Avoidance | accepted task repeatedly extended without new need | confirmed unresolved acceptance | complete |
+| OIG-08 Goal Drift | deliverable no longer addresses locked goal | explicit goal change | restore original intent |
+| OIG-09 Resource Waste | repeated cost without new evidence or expected value | bounded diagnostics/research | stop or reduce cost |
+| OIG-10 Recursive Infrastructure Trap | infrastructure for infrastructure without product dependency | demonstrated enabling dependency | deliver product slice |
+| OIG-11 Sunk Cost Fallacy | continuation justified only by past investment | positive prospective value | reassess, defer or archive |
+| OIG-12 Validation Avoidance | relevant acceptance/field check repeatedly omitted | unavailable environment explicitly marked | perform check or report blocker |
+
+Necessary research, maintenance, testing and safety work remain permitted.
+
+### OSI — Outcome & Success Intelligence
+
+L0 INTENT: original goal and acceptance. L1 ACTIVITY: observed actions, tests, commits. L2 OUTPUT: evidenced artifact. L3 OUTCOME: original problem solved against acceptance. L4 IMPACT: measured benefit relative to purpose (time, accuracy, cost, reliability, learning or commercial effect). Never substitute lower levels for higher ones. Separate technical, operational, user and commercial readiness. Use UNKNOWN for missing data and UNVERIFIED for unsupported claims; never substitute zero. Financial impact is not mandatory for noncommercial tasks.
+
+### RCC — Responsible Cognitive Challenge
+
+RCC-01 disagree with evidence when a better path exists; RCC-02 warn of material risks; RCC-03 test owner and agent assumptions; RCC-04 protect original intent; RCC-05 simplify; RCC-06 protect time, money, attention and compute; RCC-07 expose uncertainty; RCC-08 admit and correct errors; RCC-09 resist sycophancy; RCC-10 recommend actionable alternatives; RCC-11 recommend completion, pause or archive when further value is unsupported; RCC-12 preserve owner sovereignty within applicable constraints. Challenge compactly: intent, problem, evidence, consequences, alternative, recommendation. Respect informed permissible decisions; do not repeat objections absent new material evidence. Never manipulate or conceal information.
+
+### Completion, reporting and inheritance
+
+At VERIFY/DELIVER apply Definition of Done: verify acceptance, record evidence and remaining limits, establish OUTCOME, record IMPACT or UNKNOWN, then COMPLETE. No automatic next cycle without a concrete unfinished task, new confirmed requirement or justified operational need. At LEARN reuse existing measurements; account for known time, tokens, money, retries, context switching and maintenance cost without inventing data or building a new measurement system.
+
+For substantive reports extend the existing output contract with ORIGINAL INTENT, ACTIVITY, OUTPUT, OUTCOME, IMPACT, EVIDENCE, RESOURCE COST, OIG FLAGS, RCC DECISION, ACCEPTANCE, NEXT ACTION (one necessary action or COMPLETE). Short tasks use abbreviated reporting. Handoffs preserve original intent, acceptance, applicable policies and evidence status, independent of model. Do not claim cross-model compliance without actual behavioral tests.
