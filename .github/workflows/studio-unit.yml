@@ -1,0 +1,133 @@
+name: Prompt VN Studio checks
+on:
+  push:
+    branches:
+      - engineering/collab-optimistic-v1
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish_candidate:
+        description: 'Upload the verified private ZIP only after artifact quota is restored'
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+jobs:
+  studio-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+          # Binding checks resolve immutable ancestor revisions locally.
+          fetch-depth: 0
+      - name: Assert exact source revision
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_SHA"
+          echo "PASS exact source SHA: $actual"
+      - name: Check Node runtime
+        run: node --version
+      - name: Verified Studio source blob SHA regression
+        run: node STUDIO/source-inventory.test.mjs
+      - name: Canonical binding manifest provenance and authority regression
+        run: node STUDIO/canonical-bindings.test.mjs
+      - name: Actual Studio node inventory regression
+        run: node STUDIO/node-inventory.test.mjs
+      - name: Clean-checkout local Studio packaging smoke
+        run: node STUDIO/local-install-smoke.mjs
+      - name: Execution capability policy fail-closed regression
+        run: node STUDIO/execution-capabilities.test.mjs
+      - name: Capability scoped adapter boundary regression
+        run: node STUDIO/execution-adapter.test.mjs
+      - name: Live Node runtime capability discovery regression
+        run: node STUDIO/runtime-capability-probe.test.mjs
+      - name: Side-effect-free execution preview regression
+        run: node STUDIO/execution-preview.test.mjs
+      - name: Collaboration core regression
+        run: node STUDIO/collaboration-core.test.mjs
+      - name: Engineering timeline regression
+        run: node STUDIO/engineering-timeline.test.mjs
+      - name: Deterministic router regression
+        run: node STUDIO/deterministic-router.test.mjs
+      - name: Scope to project plan regression
+        run: node STUDIO/project-plan.test.mjs
+      - name: First Win project plan CLI regression
+        run: node STUDIO/first-win.test.mjs
+      - name: Route Diff regression
+        run: node STUDIO/route-diff.test.mjs
+      - name: GAP register regression
+        run: node STUDIO/gap-register.test.mjs
+      - name: DD knowledge provenance and privacy regression
+        run: node STUDIO/dd-knowledge-intake.test.mjs
+      - name: Graph gate preflight regression
+        run: node STUDIO/graph-readiness.test.mjs
+      - name: Graph draft editor regression
+        run: node STUDIO/graph-editor.test.mjs
+      - name: Integrated graph edit-save-reload and gate acceptance
+        run: node STUDIO/studio-acceptance.test.mjs
+      - name: Standalone ACI build regression
+        run: node STUDIO/build-aci-standalone.test.mjs
+      - name: Real Chromium Studio edit-save-reload browser acceptance
+        env:
+          CHROME_BIN: /usr/bin/google-chrome
+        run: node STUDIO/studio-browser-acceptance.mjs
+      - name: ACI read-only report view regression
+        run: node STUDIO/aci-report-view.test.mjs
+      - name: Studio UI JavaScript and progress contract
+        run: node STUDIO/studio-ui-contract.test.mjs
+      - name: Behavior case coverage and receipt integrity (offline fixtures only)
+        run: python3 -m unittest discover -s tools -p 'test_behavior_receipt_integrity.py'
+      - name: Validate Prompt VN Skill package
+        run: python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
+      - name: Skill package regression
+        run: python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'
+
+      - name: Build and verify portable Skill ZIP
+        run: |
+          delivery="$RUNNER_TEMP/prompt-vn-delivery"
+          mkdir "$delivery"
+          archive="$delivery/prompt-vn-skill.zip"
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build "$archive"
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py verify "$archive"
+          (cd "$delivery" && sha256sum prompt-vn-skill.zip > SHA256SUMS && cat SHA256SUMS)
+          git rev-parse HEAD > "$delivery/SOURCE_SHA"
+      - name: Install and test portable Skill outside checkout
+        run: |
+          delivery="$RUNNER_TEMP/prompt-vn-delivery"
+          isolated="$(mktemp -d "$RUNNER_TEMP/prompt-vn-install.XXXXXX")"
+          python3 -m zipfile -e "$delivery/prompt-vn-skill.zip" "$isolated"
+          cd "$isolated"
+          test ! -e .git
+          python3 SKILLS/prompt-vn-engineer/scripts/validate_skill.py
+          python3 -m unittest discover -s SKILLS/prompt-vn-engineer/scripts -p 'test_*.py'
+          python3 SKILLS/prompt-vn-engineer/scripts/build_portable_skill.py build "$isolated/rebuilt.zip"
+          cmp "$delivery/prompt-vn-skill.zip" "$isolated/rebuilt.zip"
+          echo "PASS portable Skill clean install and byte-identical rebuild"
+      - name: Publish private engineering candidate artifact
+        id: publish_candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_candidate == true && github.repository == 'Vutovk31/PromtVN' && github.ref == 'refs/heads/engineering/collab-optimistic-v1' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: prompt-vn-skill-candidate-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/prompt-vn-delivery/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Record portable delivery status (not a release gate waiver)
+        if: ${{ always() }}
+        env:
+          DELIVERY_OUTCOME: ${{ steps.publish_candidate.outcome }}
+        run: |
+          case "$DELIVERY_OUTCOME" in
+            success) status=ARTIFACT_UPLOADED ;;
+            failure) status=ARTIFACT_UPLOAD_FAILED ;;
+            *) status=NOT_PUBLISHED ;;
+          esac
+          echo "PORTABLE_DELIVERY_STATUS=$status"
+          printf 'Portable delivery: %s\n\nA successful quality run without upload is not a delivered release.\n' "$status" >> "$GITHUB_STEP_SUMMARY"

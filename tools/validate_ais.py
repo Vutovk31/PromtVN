@@ -15,7 +15,9 @@ for x in items:
         assert x[key],(x['id'],key)
 assert all(x['status'] in ['PROPOSED','LOCAL_POC_TESTED'] for x in items)
 with (ROOT/'KNOWLEDGE_SOURCES/SKILL_CATALOG.csv').open(encoding='utf-8-sig',newline='') as f:catalog=list(csv.DictReader(f))
-assert len(catalog)==22
-assert all((ROOT / r['Path']).is_file() for r in catalog)
+skills = {path.parent.name: path.relative_to(ROOT).as_posix()
+          for path in (ROOT / 'SKILLS').glob('*/SKILL.md')}
+assert len(catalog) == len(skills)
+assert {row['Skill']: row['Path'] for row in catalog} == skills
 assert (ROOT/'CORE/AIS_IMPROVEMENT_PROTOCOL.md').is_file()
-print('PASS AIS static: 10 complete change hypotheses; 22 skill paths exist; publication=false; no external commands run.')
+print(f'PASS AIS static: 10 complete change hypotheses; {len(skills)} catalogued skills; publication=false; no external commands run.')

@@ -101,13 +101,13 @@ A suggestion is not a task; a task is not an approved execution; a passing unit 
 | Перевести разговор в требования | project-definition | to-task-cards |
 | Спланировать несколько задач | to-task-cards | project-preflight |
 | Написать код | implement-verified | tdd-vertical-slice, two-axis-review |
-| Ошибка / падение | diagnose-rca | regression-proof |
+| Ошибка / падение | diagnose-rca | tdd-vertical-slice, verify-evidence |
 | Провести приёмку | verify-evidence | two-axis-review, design-system-review |
 | Неясно, какой Skill выбрать | ask-promtvn | project-preflight |
 | Передать проект другому ИИ | context-handoff | knowledge-ingest |
 | Извлечь опыт из ZIP/видео | knowledge-ingest | research-with-citations, skill-evaluation |
 | Рефакторинг | architecture-review | diagnose-rca, verify-evidence |
-| Вопрос дизайна | design-system-review | prototype-decision |
+| Вопрос дизайна | design-system-review | prototype-decision, design-reference-to-interface |
 
 ## Контроль переходов
 
