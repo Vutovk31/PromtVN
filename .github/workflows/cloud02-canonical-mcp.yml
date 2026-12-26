@@ -1,0 +1,46 @@
+name: CLOUD02 canonical MCP acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  canonical-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUNTIME_B64: ${{ secrets.PROMPTVN_CLOUD02_RUNTIME_B64 }}
+    steps:
+      - name: Check runtime availability (fail closed)
+        shell: bash
+        run: |
+          test -n "$RUNTIME_B64" || { echo "::error::PROMPTVN_CLOUD02_RUNTIME_B64 secret is missing; no canonical test was executed"; exit 1; }
+      - name: Restore and verify approved runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$RUNTIME_B64" | base64 --decode > runtime.tar.gz
+          echo "e06576b5959e30d851d721cff6a6d91ef4c097bce010efce37df75992154be51  runtime.tar.gz" | sha256sum -c -
+          mkdir runtime
+          tar -tzf runtime.tar.gz | grep -Eq '^\./RUN\.sh$'
+          tar -xzf runtime.tar.gz -C runtime --no-same-owner --no-same-permissions
+          test -f runtime/gs01.json
+          test -f runtime/INTEGRATIONS/prompt_vn_mcp.py
+          test -f runtime/INTEGRATIONS/prompt_vn_http.py
+      - name: Canonical stdio and HTTP acceptance (MCP 1.29.0)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd runtime
+          bash RUN.sh
+          grep -q 'PASS' stdio.log
+          grep -q 'PASS' http.log
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloud02e-evidence
+          path: |
+            runtime/stdio.log
+            runtime/http.log
+          retention-days: 7
+          if-no-files-found: ignore
