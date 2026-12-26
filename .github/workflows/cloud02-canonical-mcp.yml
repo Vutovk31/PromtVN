@@ -7,18 +7,15 @@ jobs:
   canonical-mcp:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      RUNTIME_B64: ${{ secrets.PROMPTVN_CLOUD02_RUNTIME_B64 }}
     steps:
-      - name: Check runtime availability (fail closed)
+      - name: Restore approved runtime (fail closed)
         shell: bash
-        run: |
-          test -n "$RUNTIME_B64" || { echo "::error::PROMPTVN_CLOUD02_RUNTIME_B64 secret is missing; no canonical test was executed"; exit 1; }
-      - name: Restore and verify approved runtime
-        shell: bash
+        env:
+          RUNTIME_URL: ${{ secrets.PROMPTVN_CLOUD02_RUNTIME_URL }}
         run: |
           set -euo pipefail
-          printf '%s' "$RUNTIME_B64" | base64 --decode > runtime.tar.gz
+          test -n "$RUNTIME_URL" || { echo "::error::Private runtime URL not configured; canonical test NOT RUN"; exit 1; }
+          curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 --output runtime.tar.gz "$RUNTIME_URL"
           echo "e06576b5959e30d851d721cff6a6d91ef4c097bce010efce37df75992154be51  runtime.tar.gz" | sha256sum -c -
           mkdir runtime
           tar -tzf runtime.tar.gz | grep -Eq '^\./RUN\.sh$'
